@@ -5,11 +5,11 @@ import {sandbox} from './board/sandbox.js'
 import {schema,digest} from './board/design.js'
 import {indexProject} from './board/model.js'
 
-export async function launch(profile){
+export async function launch(profile,args){
   const {chromium}=await import('playwright')
   const executablePath=process.env.STUDIO_CHROMIUM
-  if(profile)return chromium.launchPersistentContext(profile,{executablePath,reducedMotion:'reduce'})
-  return chromium.launch({executablePath})
+  if(profile)return chromium.launchPersistentContext(profile,{executablePath,args,reducedMotion:'reduce'})
+  return chromium.launch({executablePath,args})
 }
 // Compare the starting frame and observed responses. Headings, filenames and
 // implementation details alone are insufficient evidence of a new approach.

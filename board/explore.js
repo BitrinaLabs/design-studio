@@ -19,7 +19,7 @@ const menu=(root,title,options,value,change)=>{
   return s
 }
 
-export function explore({project,book,data,index,cards,prefs,target,show,close,change,origin,load,desk}){
+export function explore({project,book,data,index,cards,prefs,target,show,close,change,origin,load,desk,brief:openBrief}){
   let kit,ticket=0,stopped=false,saving=false,items=[],y=0,blind=false,opening=true,returnTo
   const pool=new Map()
   const original=data.exploration
@@ -273,6 +273,7 @@ export function explore({project,book,data,index,cards,prefs,target,show,close,c
     entry('Макеты проекта',()=>page('project'),'stack')
     if(history.length)entry('История выбора',()=>page('history'),'branch')
     if(excluded.length)entry('Исключённые · '+excluded.length,()=>page('hidden'),'minus')
+    entry('Бриф нового проекта',openBrief,'brief')
     entry('Как выбирать',()=>$('guide').showModal(),'help')
     entry('Закрыть идеи',close,'close')
   }

@@ -1,6 +1,6 @@
-import {$,node,button,field,tick,select} from './ui.js'
+import {$,node,button,field,tick,select,pressed} from './ui.js'
 import {draftText,readJSON,saveJSON,durable,withLocal} from './storage.js'
-import {guide,roles,tasks,compose,channel} from './brief.js'
+import {guide,roles,tasks,compose,channel,initialQuestions,briefText} from './brief.js'
 import {contextLines,groups,kitOf,schema,system,transfer,lineage} from './design.js'
 import {verify} from './frames.js'
 
@@ -17,14 +17,51 @@ const toggle=(array,k,on)=>on?[...array,k]:array.filter(i=>i!==k)
 export function history(project){
   return Object.values(readJSON(archive(project.id),{})).sort((a,b)=>b.time-a.time)
 }
-export function draft(action,project,files,{data,index,cards,edit},savedId){
-  const key=archive(project.id),id=savedId||idFor(action,files)
+const countInput=$('briefCount').querySelector('input')
+function drawQuestions(brief,update){
+  const root=$('briefFields')
+  root.replaceChildren()
+  countInput.value=brief.count??''
+  countInput.oninput=()=>{
+    brief.count=countInput.value?countInput.valueAsNumber:undefined
+    update()
+  }
+  for(const [i,q] of brief.questions.entries()){
+    const answer=brief.answers[i]
+    const group=node(root,'fieldset')
+    const heading=node(group,'legend',q.question)
+    node(heading,'small',q.multiSelect?'Можно несколько':'Один вариант')
+    const choices=node(group,'div','','briefChoices')
+    for(const {label,description} of q.options){
+      const option=button(choices,'',()=>{
+        const remove=answer.selected.includes(label)
+        answer.selected=q.multiSelect?toggle(answer.selected,label,!remove):remove?[]:[label]
+        for(const [j,b] of [...choices.children].entries())pressed(b,answer.selected.includes(q.options[j].label))
+        update()
+      })
+      pressed(option,answer.selected.includes(label))
+      const copy=node(option,'span',label)
+      if(description)node(copy,'small',description)
+      option.className=q.multiSelect?'multiple':'single'
+    }
+    const custom=node(group,'input')
+    custom.setAttribute('aria-label','Свой ответ · '+q.question)
+    custom.placeholder='Свой ответ или уточнение'
+    custom.value=answer.text
+    custom.oninput=()=>{answer.text=custom.value;update()}
+  }
+}
+export function draft(action,project,files,{data,index,cards,edit},savedId,request){
+  const key=archive(project.id),id=savedId||(request?'new:'+crypto.randomUUID():idFor(action,files))
   const saved=readJSON(key,{})[id]
   const legacy='studio:draft:'+action+':'+(action==='new'?'':project.id+':'+files.join('|'))
   const oldText=draftText(legacy)??(['new','edit','more'].includes(action)?draftText('draft:'+action+':'+(files[0]||'')):'')
   const [title,question]=tasks[action]
   const root=$('sources'),constraints=$('constraints'),product=$('product')
   const merge=action==='merge',build=action==='build'
+  const questions=request?.questions??initialQuestions
+  const brief=action==='new'?(saved?.brief??{questions,answers:questions.map(()=>({selected:[],text:''})),count:request?.count}):null
+  let reviewing=false
   const make=(file,i)=>{
     const c=cards.get(file),v=c?.item
     const spec=schema(v)
@@ -37,22 +74,28 @@ export function draft(action,project,files,{data,index,cards,edit},savedId){
   const defaults=()=>merge||action==='edit'?[...(cards.get(base()?.file)?.item.locks??(base()?.kit==='calendar'&&merge?['poster','date','title','action']:[]))]:[]
   let locks=saved?.locks||defaults(),freedom=saved?.freedom||'',stamp=saved?.time
   let checked=action==='new',failure=''
-  let previous=history(project).find(d=>d.action===action&&d.id!==id)
+  let previous=!brief&&history(project).find(d=>d.action===action&&d.id!==id)
   $('destination').hidden=!build
   product.value=saved?.destination??draftText(legacy+':destination')??''
   $('task').textContent=title
   $('question').textContent=question
-  prompt.placeholder=action==='more'?'Необязательно':'Задача и условия проверки'
-  prompt.value=saved?.prompt??oldText??''
+  prompt.placeholder=brief?'Например, страница тарифов, где предприниматель выберет план для своего магазина':action==='more'?'Необязательно':'Задача и условия проверки'
+  prompt.value=saved?.prompt??request?.topic??oldText??''
+  $('draft').classList.toggle('brief',!!brief)
+  $('briefFields').hidden=!brief
+  $('skipBrief').hidden=!request
+  if(brief)drawQuestions(brief,update)
   function save(){
+    if(brief&&!saved&&!stamp&&!prompt.value&&!brief.count&&!brief.answers.some(a=>a.selected.length||a.text))return
     const drafts=readJSON(key,{})
     if(drafts[id]?.time!==stamp){
       $('problem').textContent='Черновик изменён в другой вкладке. Скопируйте свой текст и откройте задание заново.'
       return
     }
     stamp=Date.now()
-    drafts[id]={id,action,sources,locks,freedom,destination:product.value,prompt:prompt.value,time:stamp}
+    drafts[id]={id,action,sources,locks,freedom,destination:product.value,prompt:prompt.value,time:stamp,brief:brief||undefined}
     saveJSON(key,drafts)
+    if(brief)$('welcomeDrafts').hidden=false
     if(!durable(key))$('problem').textContent='Нет места для сохранения. Скопируйте задание перед закрытием.'
   }
   function enriched(s){
@@ -73,24 +116,61 @@ export function draft(action,project,files,{data,index,cards,edit},savedId){
       wrongOrder?'Изменился порядок утверждённых шагов. Откройте передачу заново.':
       conflict?(!conflict.groups.length?'Укажите тип переноса.':'Конфликт · '+parts[conflict.target]?.name+' одновременно закреплено и заменяется. Снимите одно условие.'):'')
     $('problem').textContent=err
-    const intent={baseParts:parts,locks:locks.filter(k=>parts[k]),freedom}
-    const text=compose(action,withLocal(project,data),sources.map(enriched),prompt.value,product.value,intent)
+    const intent={baseParts:parts,locks:locks.filter(k=>parts[k]),freedom,brief}
+    const text=compose(action,brief?null:withLocal(project,data),sources.map(enriched),prompt.value,product.value,intent)
     message.textContent=text
     const type=channel(text)
     const native=typeof document.oai?.annotation?.request==='function'
     const patch=merge&&transfer(b,detail.map(enriched))
-    const valid=!err&&checked&&(build?product.value.trim()&&prompt.value.trim():prompt.value.trim()||action==='more'||patch)
+    const invalidCount=brief&&(!countInput.validity.valid||brief.count!=null&&!Number.isSafeInteger(brief.count))
+    const valid=!err&&checked&&!invalidCount&&
+      (build?product.value.trim()&&prompt.value.trim():prompt.value.trim()||action==='more'||patch)
+    const writing=brief&&!reviewing
+    $('requestFields').hidden=reviewing
+    $('briefReview').hidden=$('editBrief').hidden=!reviewing
+    $('briefReview').textContent=reviewing?briefText(prompt.value,brief):''
+    $('briefCount').hidden=$('finishBrief').hidden=!writing
+    $('finishBrief').disabled=!valid
+    $('copy').hidden=message.parentElement.hidden=!!writing
     $('copy').disabled=annotate.disabled=!valid
     $('preview').hidden=!patch
     $('preview').disabled=!!err||!checked
     $('preview').onclick=()=>edit(b.file,{patch,locks,sources:sources.map(enriched),prompt:prompt.value,freedom,state:b.state,width:b.width,
       notes:sources.flatMap(s=>enriched(s).notes.filter(n=>s.included.includes(n.id)&&!n.done&&!n.deleted))})
-    annotate.hidden=!native||type==='copy'
+    annotate.hidden=!!writing||!native||type==='copy'
     annotate.textContent=type==='element'?'Открыть аннотацию':'Проверить диапазон'
     delivery.textContent=(native&&type==='range'?'Диапазон экспериментальный. ':'')+
       'Можно просто написать в чате проекта. Студия ничего не отправляет.'
+    if(brief){
+      $('task').textContent=reviewing?'Бриф готов':title
+      delivery.textContent=request?'Codex ждёт ответа. Если пропустить бриф, работа продолжится по исходному запросу. Закройте окно для отмены.':
+        reviewing?'Оставьте бриф открытым и напишите в чате «Создай по брифу». В другом браузере скопируйте задание для Codex.':
+        'Достаточно описать экран. Остальные вопросы можно пропустить.'
+      if(invalidCount)delivery.textContent='Укажите целое число макетов от одного.'
+    }
     save()
   }
+  function review(on){
+    reviewing=on
+    update()
+    ;(on?$('briefReview'):prompt).focus({preventScroll:true})
+    $('draft').scrollTop=0
+  }
+  if(request){
+    // Only the live chat request owns this decision. Reopening its draft is manual.
+    const dialog=$('draft')
+    let decision={status:'cancelled'}
+    dialog.addEventListener('close',()=>request.done(decision),{once:true})
+    $('finishBrief').onclick=()=>{
+      decision={status:'ready',text:briefText(prompt.value,brief)}
+      dialog.close()
+    }
+    $('skipBrief').onclick=()=>{
+      decision={status:'skipped'}
+      dialog.close()
+    }
+  }else $('finishBrief').onclick=()=>review(true)
+  $('editBrief').onclick=()=>review(false)
   function draw(){
     const b=base(),spec=schema(cards.get(b?.file)?.item)
     const info=$('draftInfo')
@@ -200,7 +280,7 @@ export function draft(action,project,files,{data,index,cards,edit},savedId){
     }catch(error){failure=error.message}
     if($('draft').open&&prompt.oninput===update)update()
   }
-  verifyAll()
+  if(!brief)verifyAll()
   $('copy').onclick=async()=>{
     await verifyAll()
     if(prompt.oninput===update&&$('draft').open&&!$('copy').disabled)await copyText()

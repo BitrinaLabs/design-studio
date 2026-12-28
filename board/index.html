@@ -7,41 +7,41 @@
   <link rel="icon" href="data:,">
   <!-- Version the complete shell, including transitive modules. A cached CSS
        file from a previous layout can otherwise outlive the local HTML. -->
-  <link rel="stylesheet" href="studio.css?ui=20261228.4">
-  <link rel="stylesheet" href="workspace.css?ui=20261228.4">
-  <link rel="stylesheet" href="live.css?ui=20261228.4">
-  <link rel="stylesheet" href="explore.css?ui=20261228.4">
-  <link rel="stylesheet" href="desk.css?ui=20261228.4">
+  <link rel="stylesheet" href="studio.css?ui=20261228.6">
+  <link rel="stylesheet" href="workspace.css?ui=20261228.6">
+  <link rel="stylesheet" href="live.css?ui=20261228.6">
+  <link rel="stylesheet" href="explore.css?ui=20261228.6">
+  <link rel="stylesheet" href="desk.css?ui=20261228.6">
   <script type="importmap">
     {"imports":{
-      "./audit.js":"./audit.js?ui=20261228.4",
-      "./brief.js":"./brief.js?ui=20261228.4",
-      "./canvas.js":"./canvas.js?ui=20261228.4",
-      "./design.js":"./design.js?ui=20261228.4",
-      "./desk.js":"./desk.js?ui=20261228.4",
-      "./directions.js":"./directions.js?ui=20261228.4",
-      "./editor.js":"./editor.js?ui=20261228.4",
-      "./explore.js":"./explore.js?ui=20261228.4",
-      "./frames.js":"./frames.js?ui=20261228.4",
-      "./library.js":"./library.js?ui=20261228.4",
-      "./live.js":"./live.js?ui=20261228.4",
-      "./manifest.js":"./manifest.js?ui=20261228.4",
-      "./model.js":"./model.js?ui=20261228.4",
-      "./render.js":"./render.js?ui=20261228.4",
-      "./sandbox.js":"./sandbox.js?ui=20261228.4",
-      "./storage.js":"./storage.js?ui=20261228.4",
-      "./tasks.js":"./tasks.js?ui=20261228.4",
-      "./ui.js":"./ui.js?ui=20261228.4"
+      "./audit.js":"./audit.js?ui=20261228.6",
+      "./brief.js":"./brief.js?ui=20261228.6",
+      "./canvas.js":"./canvas.js?ui=20261228.6",
+      "./design.js":"./design.js?ui=20261228.6",
+      "./desk.js":"./desk.js?ui=20261228.6",
+      "./directions.js":"./directions.js?ui=20261228.6",
+      "./editor.js":"./editor.js?ui=20261228.6",
+      "./explore.js":"./explore.js?ui=20261228.6",
+      "./frames.js":"./frames.js?ui=20261228.6",
+      "./library.js":"./library.js?ui=20261228.6",
+      "./live.js":"./live.js?ui=20261228.6",
+      "./manifest.js":"./manifest.js?ui=20261228.6",
+      "./model.js":"./model.js?ui=20261228.6",
+      "./render.js":"./render.js?ui=20261228.6",
+      "./sandbox.js":"./sandbox.js?ui=20261228.6",
+      "./storage.js":"./storage.js?ui=20261228.6",
+      "./tasks.js":"./tasks.js?ui=20261228.6",
+      "./ui.js":"./ui.js?ui=20261228.6"
     }}
   </script>
-  <script type="module" src="studio.js?ui=20261228.4"></script>
+  <script type="module" src="studio.js?ui=20261228.6"></script>
 </head>
 <body class="preview">
   <section id="welcome" hidden>
     <h1>Design Studio</h1>
-    <p>Папка проекта подключена. Опишите первый экран в чате Codex.</p>
-    <blockquote>Прочитай .design-studio/AGENTS.md и предложи три варианта главного экрана в стиле этого проекта.</blockquote>
-    <p>Когда макеты будут готовы, они появятся здесь.</p>
+    <p>Папка проекта подключена. Опишите первый экран в чате Codex или начните с короткого брифа.</p>
+    <button id="startBrief" data-icon="brief" class="primary">Открыть бриф</button>
+    <button id="welcomeDrafts" hidden>Черновики</button>
   </section>
   <nav id="strip" aria-label="Просмотр">
     <button id="canvas" data-icon="grid" title="Холст" aria-keyshortcuts="Shift+1"><span>Холст</span></button>
@@ -197,7 +197,7 @@
   </dialog>
   <div id="toast" role="status" hidden></div>
   <dialog id="commands"><h2>Действия</h2><div id="options"></div><button data-close>Закрыть</button></dialog>
-  <dialog id="draft" oai-annotation-container>
+  <dialog id="draft" aria-labelledby="task" oai-annotation-container>
     <div class="row"><h2 class="grow" id="task"></h2><button data-close data-icon="close" title="Закрыть"></button></div>
     <div id="draftInfo"></div>
     <div id="stale" role="alert"></div>
@@ -205,14 +205,24 @@
       <label for="product">Целевой проект или путь к нему</label>
       <input id="product" placeholder="Укажите проект для реализации">
     </div>
-    <label id="question" for="prompt">Что изменить?</label>
-    <textarea id="prompt" rows="2"></textarea>
+    <div id="requestFields">
+      <label id="question" for="prompt">Что изменить?</label>
+      <textarea id="prompt" rows="2"></textarea>
+      <div id="briefFields" hidden></div>
+    </div>
+    <div id="briefReview" hidden tabindex="-1"></div>
     <div id="sources"></div>
     <div id="constraints"></div>
     <details open><summary>Полный текст для Codex</summary><pre id="message" tabindex="0" oai-annotatable="Задание для Codex"></pre></details>
     <div id="problem" role="alert"></div>
     <p id="delivery" role="status"></p>
-    <div class="row foot"><button id="preview" class="accent">Примерить</button><button id="copy" class="primary">Скопировать</button><button id="annotate" hidden>Открыть аннотацию</button></div>
+    <div class="row foot">
+      <button id="editBrief" hidden data-icon="back">Изменить</button>
+      <label id="briefCount" hidden>Макетов <input type="number" min="1" step="1" placeholder="6" inputmode="numeric"></label>
+      <button id="preview" class="accent">Примерить</button><button id="copy" class="primary">Скопировать</button><button id="annotate" hidden>Открыть аннотацию</button>
+      <button id="skipBrief" hidden>Пропустить</button>
+      <button id="finishBrief" class="primary" hidden>Бриф готов</button>
+    </div>
   </dialog>
   <dialog id="note">
     <div class="row"><h2 class="grow">Пометка</h2><button data-close data-icon="close" title="Закрыть"></button></div>

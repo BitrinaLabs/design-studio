@@ -4,11 +4,47 @@ export const guide='.design-studio/WORKFLOW.md в проекте'+(globalThis.lo
 export const roles={base:'Основа',detail:'Взять отсюда',reference:'Референс'}
 export const tasks={
   build:['Реализация','Состояния, ограничения и причина выбора','Реализуй только утверждённые версии в указанном порядке. Сверь исходники, правила проекта и состояния, проверь адаптивность, действия и возврат. При конфликте остановись для уточнения.'],
-  new:['Новый проект','Что спроектировать и для кого?','Создай проект. Покажи разные сценарии на общих данных. Укажи допущения по стилю.'],
+  new:['Бриф проекта','Какой экран нужен и для чего?','Создай проект по брифу. Сохрани задачу, содержание и функции во всех вариантах.'],
   screen:['Экран в этом проекте','Какой шаг следует за выбранным экраном?','Добавь следующий экран в этот проект. Сохрани визуальный язык, укажи previousScreen и проверь переход.'],
   more:['Ещё три варианта','Что попробовать иначе?','Добавь три новых варианта рядом.'],
   edit:['Доработка','Что изменить в новой версии?','Создай версию рядом, сохрани исходник. Проверь возврат.'],
   merge:['Объединить','Что сохранить и что перенести?','Создай одну версию рядом с основой. Запиши parent и sources. Сохрани исходники, проверь действие и возврат.']
+}
+export const initialQuestions=[
+  {question:'Кто будет пользоваться экраном?',multiSelect:true,options:[
+    {label:'Новые посетители'},{label:'Клиенты'},{label:'Команда'}]},
+  {question:'Какое действие главное?',options:[
+    {label:'Найти информацию'},{label:'Сравнить'},{label:'Купить'},{label:'Оставить заявку'}]},
+  {question:'Что хочется сравнить в макетах?',multiSelect:true,options:[
+    {label:'Компоновку',description:'Порядок блоков'},
+    {label:'Оформление',description:'Шрифты, цвет и графику',focus:'style'},
+    {label:'Навигацию',description:'Меню и переходы'}]}
+]
+
+// Accept plain questions, never markup, answer defaults or commands from a caller.
+export function checkQuestions(questions){
+  const text=s=>typeof s==='string'&&s.trim()
+  if(!Array.isArray(questions)||!questions.length||questions.length>4||
+    !questions.every(q=>text(q?.question)&&(q.multiSelect===undefined||typeof q.multiSelect==='boolean')&&
+      Array.isArray(q.options)&&q.options.length>=2&&q.options.length<=4&&
+      q.options.every(o=>text(o?.label)&&(o.description===undefined||text(o.description)))&&
+      new Set(q.options.map(o=>o.label.trim())).size===q.options.length))
+    throw Error('Укажите от одного до четырёх вопросов с 2–4 разными вариантами ответа.')
+}
+
+export function briefText(prompt,brief){
+  const lines=[prompt.trim()]
+  for(const [i,q] of brief.questions.entries()){
+    const answer=brief.answers[i]
+    const values=answer.selected.map(label=>{
+      const detail=q.options.find(o=>o.label===label)?.description
+      return detail?label+' ('+detail+')':label
+    })
+    if(answer.text.trim())values.push(answer.text.trim())
+    if(values.length)lines.push(q.question+'\n'+values.join(' · '))
+  }
+  if(brief.count)lines.push('Количество макетов · '+brief.count)
+  return lines.join('\n\n')
 }
 export function channel(text){
   return text.length<=240?'element':text.length<=20000?'range':'copy'
@@ -40,7 +76,15 @@ export function compose(action,project,sources,prompt,destination='',intent={}) 
     if(action==='more')lines.push('Уже исследовано · '+project.rounds.flatMap(r=>r.variants.map(v=>v.name+' — '+v.idea)).join(' / '),
       ...planning(action,'branch',3))
   }
-  if(action==='new')lines.push(...planning(action))
+  if(action==='new'){
+    const {brief}=intent
+    const style=brief?.questions.some((q,i)=>{
+      const {selected}=brief.answers[i]
+      return selected.length===1&&q.options.some(o=>o.focus==='style'&&o.label===selected[0])
+    })
+    lines.push(...planning(action,style?'style':'open',brief?.count||undefined))
+    if(brief)prompt=briefText(prompt,brief)
+  }
   lines.push(tasks[action][2],prompt.trim())
   return lines.filter(Boolean).join('\n')
 }

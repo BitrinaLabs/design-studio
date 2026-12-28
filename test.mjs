@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {validate,validateHTML} from './board/manifest.js'
 import {bounds,layout,fit,zoomAt,projectPoint,indexProject,intersects,comparison,snap} from './board/model.js'
-import {compose,channel} from './board/brief.js'
+import {compose,channel,checkQuestions,initialQuestions,briefText} from './board/brief.js'
 
 const data=JSON.parse(readFileSync(new URL('examples/board/board.json',import.meta.url)))
 const sample={id:'test',title:'Пример',brief:'Сравнить',width:390,height:740,narrow:360,
@@ -56,6 +56,15 @@ for(const z of [.3,.4,.7,1,1.8,.25]){
 assert.equal(snap([point],[{...point,x:150}],{x:26,y:0},1).x,27)
 const sources=[{...a,width:360,role:'base'},{...b,width:390,role:'detail'}]
 assert(!compose('new',sample,sources,'Пример').includes(a.file))
+checkQuestions(initialQuestions)
+assert.throws(()=>checkQuestions([{question:'Кто?',options:[{label:'Клиент'},{label:'Клиент'}]}]))
+assert.throws(()=>checkQuestions([...initialQuestions,...initialQuestions]))
+const brief={questions:initialQuestions,answers:initialQuestions.map(()=>({selected:[],text:''})),count:3}
+brief.answers[2].selected.push('Оформление')
+assert.match(compose('new',null,[],'Тарифы','',{brief}),/Сохрани компоновку и сценарий/)
+assert.match(briefText('Тарифы',brief),/Оформление \(Шрифты, цвет и графику\)/)
+brief.answers[2].selected.push('Компоновку')
+assert.doesNotMatch(compose('new',null,[],'Тарифы','',{brief}),/Сохрани компоновку и сценарий/)
 assert.match(compose('merge',sample,sources,'Правка'),/Основа.*test\/a.html.*360.*\nВзять отсюда.*test\/b.html/)
 const task=compose('build',sample,sources,'Задача','Продукт')
 assert(task.indexOf(a.file)<task.indexOf(b.file) && task.includes('Продукт'))

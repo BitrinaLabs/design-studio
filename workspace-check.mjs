@@ -5,7 +5,7 @@ import {spawnSync} from 'node:child_process'
 const [url,dir]=process.argv.slice(2)
 assert(/^http:\/\/localhost:(?!48761)\d+\/$/.test(url||'')&&dir,'Запустите изолированную копию')
 mkdirSync(dir,{recursive:true})
-const b=await launch(),errors=[],log=[]
+const b=await launch(undefined,['--enable-features=WebMCP']),errors=[],log=[]
 let p
 const frame=i=>p.frameLocator('#desk .deskPane:not([hidden]) iframe').nth(i)
 const state=()=>p.locator('#view').evaluate(el=>JSON.parse(el.dataset.context))
@@ -38,6 +38,92 @@ const add=data=>{
 }
 const a='film/lake-C.html',f='film/park-B.html',v='film/sea-tickets.html'
 try{
+ await page('film:ideas',964,820)
+ await p.waitForSelector('.idea-cell')
+ const briefMenu=async()=>{
+   await p.getByRole('button',{name:'Действия с идеями'}).click()
+   await p.getByText('Бриф нового проекта',{exact:true}).click()
+ }
+ await briefMenu()
+ assert(await p.isHidden('#skipBrief'))
+ assert(await p.isDisabled('#finishBrief'))
+ await p.fill('#prompt','Страница тарифов для магазина')
+ await hit('#finishBrief')
+ assert.equal(await p.innerText('#briefReview'),'Страница тарифов для магазина')
+ await hit('#editBrief')
+ const choice=name=>p.locator('#briefFields').getByRole('button',{name,exact:true})
+ await choice('Новые посетители').click()
+ await choice('Клиенты').click()
+ await p.locator('#briefFields input').first().fill('И партнёры <сети>')
+ await choice('Купить').click()
+ await choice('Сравнить').press('Space')
+ await p.fill('#briefCount input','0')
+ assert(await p.isDisabled('#finishBrief'))
+ await p.fill('#briefCount input','5')
+ await shot('brief')
+ await p.keyboard.press('Escape')
+ await p.reload()
+ await p.waitForSelector('.idea-cell')
+ await briefMenu()
+ await p.setViewportSize({width:320,height:680})
+ assert.equal(await p.locator('#briefFields [aria-pressed=true]').count(),3)
+ assert(await p.locator('#draft').evaluate(el=>el.scrollWidth<=el.clientWidth))
+ await shot('brief-narrow')
+ await hit('#finishBrief')
+ const summary=await p.innerText('#briefReview')
+ assert.match(summary,/Новые посетители · Клиенты · И партнёры <сети>/)
+ assert.match(summary,/Сравнить/)
+ assert.doesNotMatch(summary,/Купить|Навигацию/)
+ const message=await p.textContent('#message')
+ assert(message.includes(summary)&&message.includes('Отбери 5'))
+ await hit('#editBrief')
+ assert(await p.isHidden('#briefReview'))
+ await p.keyboard.press('Escape')
+ assert.equal((await state()).mode,'ideas')
+ add({brief:'optional questions, multiple answers and custom text, single choice, count, restore and revise'})
+ const studio=async input=>{
+   const result=await p.webmcp.callTool('studio_workspace',input)
+   if(result.isError)throw Error(result.content[0].text)
+   return JSON.parse(result.content[0].text)
+ }
+ const startBrief=async()=>{
+   const {token}=await studio({action:'inspect'})
+   const {brief}=await studio({action:'brief',token,topic:'Страница тарифов',questions:[
+     {question:'Кто выбирает тариф?',multiSelect:true,options:[{label:'Клиент'},{label:'Партнёр'}]}
+   ]})
+   assert.equal(brief.status,'editing')
+   assert(brief.id)
+   return brief.id
+ }
+ const wait=briefId=>studio({action:'waitBrief',briefId})
+ const id=await startBrief()
+ await choice('Клиент').click()
+ await p.fill('#briefCount input','3')
+ await p.fill('#briefFields input','Малый бизнес')
+ assert.deepEqual((await studio({action:'inspect'})).brief,{status:'editing'})
+ assert(await p.locator('#draft').evaluate(el=>el.scrollWidth<=el.clientWidth))
+ await shot('brief-wait')
+ const decision=wait(id)
+ await choice('Партнёр').click()
+ await hit('#finishBrief')
+ assert.deepEqual(await decision,{id,status:'ready',text:'Страница тарифов\n\nКто выбирает тариф?\nКлиент · Партнёр · Малый бизнес\n\nКоличество макетов · 3'})
+ assert(await p.isHidden('#draft'))
+ await assert.rejects(wait(id),/уже получен/)
+ const next=await startBrief()
+ await assert.rejects(wait(id),/Бриф не найден/)
+ await p.fill('#briefFields input','Не передавать')
+ await hit('#skipBrief')
+ assert.deepEqual(await wait(next),{id:next,status:'skipped'})
+ for(const exit of [()=>p.keyboard.press('Escape'),()=>hit('#draft [data-close]')]){
+   const id=await startBrief()
+   const reply=wait(id)
+   await exit()
+   assert.deepEqual(await reply,{id,status:'cancelled'})
+ }
+ assert.equal((await state()).mode,'ideas')
+ add({chatBrief:'WebMCP ready once, skip without answers, Esc, close and stale id'})
+ await p.close()
+
  await page('film:'+a)
  await ready()
  const live=p.frameLocator('article.live iframe')

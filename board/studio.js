@@ -40,7 +40,7 @@ function openIdeas(target=''){
   document.body.classList.add('exploring')
   $('toast').hidden=true
   const origin=(inPreview()?viewing:chosen).map(file=>({file,hash:cards.get(file)?.hash}))
-  gallery=explore({project,book,data,index,cards,prefs,target,origin,load,desk,close:()=>closeIdeas(),
+  gallery=explore({project,book,data,index,cards,prefs,target,origin,load,desk,brief:()=>task('new'),close:()=>closeIdeas(),
     change:id=>changeProject(id,{project:id,files:['ideas']}),
     show:(file,stored)=>{
       closeIdeas()
@@ -140,6 +140,7 @@ function previewBar(){
     add('Действия с экраном',actions,'more')
     node(root,'hr')
     add('Система проекта',()=>$('library').click(),'stack')
+    add('Бриф нового проекта',()=>task('new'),'brief')
     add('Черновики',()=>$('drafts').click(),'frame')
     add('Порядок передачи',handoff,'check')
     add('Добавить',()=>$('add').click(),'plus')
@@ -403,11 +404,13 @@ function options(title,entries){
   }
   $('commands').showModal()
 }
-function task(action,files=[active],id){
-  draft(action,project,action==='new'?[]:files,{data,index,cards,edit},id)
+const emptyProject={id:''}
+function task(action,files=[active],id,request){
+  draft(action,project??emptyProject,action==='new'?[]:files,{data,index,cards,edit},id,request)
 }
-$('drafts').onclick=()=>{
-  const entries=history(project).map(d=>[tasks[d.action][0]+' · '+(d.sources.map(s=>s.name).join(' / ')||d.prompt.slice(0,40)),()=>task(d.action,d.sources.map(s=>s.file),d.id)])
+$('startBrief').onclick=()=>task('new')
+$('welcomeDrafts').onclick=$('drafts').onclick=()=>{
+  const entries=history(project??emptyProject).map(d=>[tasks[d.action][0]+' · '+(d.sources.map(s=>s.name).join(' / ')||d.prompt.slice(0,40)),()=>task(d.action,d.sources.map(s=>s.file),d.id)])
   options('Черновики',entries.length?entries:[['Пока нет заданий']])
 }
 $('library').onclick=()=>openLibrary({project,index,data,file:active,prefs,edit,cards})
@@ -928,7 +931,10 @@ function download(name,content,type){
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
-$('rescue').onclick=$('export').onclick=()=>download(project.id+'-studio.json',JSON.stringify({project:project.id,...data,drafts:history(project),edits:pending(project.id)}),'application/json')
+$('rescue').onclick=$('export').onclick=()=>{
+  if(!project)return download('briefs.json',JSON.stringify(history(emptyProject)),'application/json')
+  download(project.id+'-studio.json',JSON.stringify({project:project.id,...data,drafts:history(project),edits:pending(project.id)}),'application/json')
+}
 $('import').onchange=async e=>{
   const file=e.target.files[0]
   if(!file)return
@@ -1362,6 +1368,7 @@ async function update(){
     if(!project){
       $('welcome').hidden=next.projects.length>0
       if(!next.projects.length){
+        $('welcomeDrafts').hidden=!history(emptyProject).length
         view.dataset.context=JSON.stringify({origin:location.origin,studio:document.documentElement.dataset.studio,mode:'empty',visible:[]})
         revision=raw
         $('alert').hidden=true
@@ -1392,6 +1399,7 @@ async function update(){
   }finally{reading=false}
 }
 const desk=createDesk({
+  brief:request=>task('new',[],undefined,request),
   state:()=>({project,index,cards,data,mode,gallery,load,
     busy:switching||!!gesture||noting||mode==='mark'||gallery?.busy||!$('conflict').hidden}),
   async navigate(action){
@@ -1411,5 +1419,11 @@ const desk=createDesk({
   }
 })
 await update()
+const address=new URL(location.href)
+if(address.searchParams.has('brief')&&$('alert').hidden&&!document.querySelector('dialog[open]')){
+  address.searchParams.delete('brief')
+  window.history.replaceState(null,'',address)
+  task('new')
+}
 try{await desk.register()}catch(error){console.warn('Недоступно управление через WebMCP',error)}
 setInterval(()=>{if(!document.hidden)update()},4000)
