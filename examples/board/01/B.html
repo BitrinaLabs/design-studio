@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Слой — Плакат</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:360px}
+body{background:#192dcb;color:#f8f6e8;margin:0;padding:20px;font:14px 'Helvetica Neue',Arial,sans-serif}
+header,nav,section{display:flex;align-items:center;justify-content:space-between}
+header{font-size:12px;font-weight:500}
+header strong{letter-spacing:-1.8px;font:900 25px/1 'Arial Black',Arial}
+#art{position:relative;height:188px;overflow:hidden;margin:13px 0 15px}
+#art i{position:absolute;inset:23% 10%;border-radius:100%;border:2px solid #d9ff65;transform:rotate(var(--a)) scaleX(.95) scaleY(.83)}
+section{font-size:13px;border-top:1px solid #ffffff73;padding-top:12px}
+h1{font-size:50px;line-height:.95;max-width:277px;letter-spacing:-2.4px;margin:14px 0 10px;min-height:95px;font-weight:550}
+p{margin:0 0 21px;font-size:15px}
+nav{gap:7px}
+button{width:44px;height:44px;background:transparent;border-radius:24px;color:inherit;border:1px solid #ffffff85;font-size:21px;cursor:pointer}
+#save{font-size:14px;font-weight:550;flex:1;background:#d9ff65;color:#13208e;border:0}
+#save[aria-pressed=true]{background:#faf9f2}
+</style>
+<header><strong>слой.</strong><span>14 мая · Большой зал</span></header>
+<div id="art" aria-hidden="true"></div>
+<section><time></time><span id="position"></span></section>
+<h1></h1><p></p>
+<nav><button id="save"></button><button id="prev" aria-label="Предыдущий доклад">←</button><button id="next" aria-label="Следующий доклад">→</button></nav>
+<script>
+const talks = [
+  ['11:00','Форма и ритм','Вера Ким','45 мин'],
+  ['12:30','Город как шрифт','Лев Ветров','30 мин'],
+  ['14:00','Где живёт цвет','Ася Ли','40 мин'],
+  ['16:30','Музыка линий','Марк Ольхов','50 мин']
+]
+let current = 0
+const saved = new Set()
+const el = selector => document.querySelector(selector)
+function show() {
+  const [time,title,author,length] = talks[current]
+  el('time').textContent = time + ' · ' + length
+  el('#position').textContent = '0' + (current+1) + ' / 04'
+  el('h1').textContent = title
+  el('p').textContent = author
+  el('#save').textContent = saved.has(current) ? '✓ В расписании' : '+ В расписание'
+  el('#save').setAttribute('aria-pressed',saved.has(current))
+  el('#art').replaceChildren()
+  for (let i=0;i<24;i++) {
+    const ring = document.createElement('i')
+    ring.style.setProperty('--a', (-44 + i*3 + current*5) + 'deg')
+    ring.style.left = (6 + i*.63) + '%'
+    ring.style.right = (24 - i*.63) + '%'
+    el('#art').append(ring)
+  }
+}
+el('#prev').onclick = () => {current = (current+3)%4; show()}
+el('#next').onclick = () => {current = (current+1)%4; show()}
+el('#save').onclick = () => {if (saved.has(current)) saved.delete(current); else saved.add(current); show()}
+show()
+</script></html>

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Оттиск · Сроки сдачи</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#1b1b1a;background:#f6f5f1;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;--blue:#1546d5;--line:#dbdbd8;--soft:#646462}
+header{background:var(--blue);color:white}
+.bar,main{width:93.6%;max-width:1280px;margin:auto}
+.bar,.logo,.time,.caption,.status,.serial,.due,dl div,#action{display:flex;align-items:center}
+.bar,.caption,.serial,dl div{justify-content:space-between}
+.bar{height:74px}
+.logo{font-size:25px;font-weight:750;gap:12px;letter-spacing:-1.2px}
+.time{gap:12px}
+.time b{font-size:22px;font-weight:550;letter-spacing:-.3px}
+main{display:grid;grid-template-columns:1.62fr 1fr;gap:28px;padding-block:34px}
+.caption{margin-bottom:20px;align-items:baseline}
+h1{font-size:30px;line-height:38px;letter-spacing:-1.15px;margin:0}
+.caption span{color:var(--soft)}
+#queue,aside{border-radius:8px;overflow:hidden;background:white;border:1px solid var(--line)}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit;text-align:left}
+button:focus-visible{outline:2px solid #1b1b1a;outline-offset:-4px}
+.job{display:grid;grid-template-columns:76px 1fr 112px;text-align:left;gap:15px;align-items:center;width:100%;height:118px;padding:12px 20px}
+.job+.job{border-top:1px solid var(--line)}
+.job:hover{background:#f8f9fe}
+.job[aria-pressed=true]{background:#e8edfd;border-left:4px solid var(--blue);padding-left:16px}
+.job[aria-pressed=true] time{color:var(--blue)}
+.job time{font-weight:600;letter-spacing:-.9px;font-size:23px}
+.job b{font-size:16px;font-weight:600;line-height:1.3}
+.job small{display:block;color:#5a5a58;font-size:14px;line-height:19px;margin-top:6px}
+.status{font-size:14px;gap:7px;white-space:nowrap;justify-self:end}
+.status:before{content:"";width:8px;height:8px;box-sizing:border-box;border-radius:50%;background:#1b1b1a}
+.status[data-state="В печати"]{color:var(--blue);font-weight:550}
+.status[data-state="В печати"]:before{background:var(--blue)}
+.status[data-state="На проверке"]{color:#626260}
+.status[data-state="На проверке"]:before{border:1.5px solid #767674;background:none}
+aside{display:flex;flex-direction:column;padding:25px 26px}
+.serial{border-bottom:1px dashed #bdbdba;padding-bottom:22px}
+h2{font-size:19px;letter-spacing:-.5px;margin:0}
+h3{font-size:clamp(21px,2.1vw,25px);line-height:1.24;letter-spacing:-.65px;margin:24px 0 16px}
+dl{margin:0 0 24px}
+dl div{height:44px;border-bottom:1px solid #e8e8e6}
+dt,.due span{color:var(--soft)}
+dd{margin:0;font-weight:600;font-size:16px}
+.due{margin-top:auto;align-items:flex-start;flex-direction:column;gap:5px}
+.due b{font-size:42px;letter-spacing:-1.7px;line-height:1.15;font-weight:600}
+.due p{margin:0;font-size:15px;color:var(--blue)}
+#action{width:100%;justify-content:center;height:50px;background:var(--blue);color:white;font-weight:600;font-size:16px;border-radius:6px;margin-top:24px}
+#action:hover{background:#103ab4}
+#action:disabled{background:#eeefed;color:#6b6b68;cursor:default}
+#action.undo{color:var(--blue);background:white;border:1px solid var(--blue)}
+#action.undo:hover{background:#f2f5ff}
+@media(max-width:1000px){
+ .bar,main{width:95%}main{grid-template-columns:1.56fr 1fr;gap:18px}
+ .job{grid-template-columns:65px 1fr 111px;padding-inline:14px;gap:11px}
+ .job[aria-pressed=true]{padding-left:10px}
+ .job b{font-size:15px}.job time{font-size:21px}aside{padding:21px}
+}
+</style>
+<header>
+ <div class="bar">
+  <div class="logo"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="white" stroke-width="2.2"><path d="M1 5h8M5 1v8M23 5h8M27 1v8M1 27h8M5 23v8M23 27h8m-4-4v8"/><circle cx="16" cy="16" r="7" stroke-width="4.5"/></svg>Оттиск</div>
+  <div class="time">Сейчас <b>11:20</b></div>
+ </div>
+</header>
+<main>
+ <section>
+  <div class="caption"><h1>Очередь по сроку сдачи</h1><span>4 заказа</span></div>
+  <div id="queue" role="group" aria-label="Выберите заказ"></div>
+ </section>
+ <aside aria-label="Выбранный заказ">
+  <div class="serial"><h2></h2><span class="status" aria-live="polite"></span></div>
+  <h3></h3>
+  <dl><div><dt>Продукция</dt><dd id="product"></dd></div><div><dt>Тираж</dt><dd id="count"></dd></div></dl>
+  <div class="due"><span>Время сдачи</span><b></b><p></p></div>
+  <button id="action"></button>
+ </aside>
+</main>
+<script>
+const jobs = [
+  {id:1042, client:'Фонд «Маяк»', product:'Плакат', quantity:'80', due:'12:00', status:'На проверке'},
+  {id:1041, client:'Бюро «Северо-Западная архитектурная мастерская»', product:'Каталог', quantity:'350', due:'13:15', status:'Готов'},
+  {id:1043, client:'Смена', product:'Листовка', quantity:'2 000', due:'15:30', status:'Готов'},
+  {id:1044, client:'Атлас', product:'Буклет', quantity:'500', due:'16:40', status:'В печати'}
+]
+const queue = document.querySelector('#queue'), action = document.querySelector('#action')
+const minutes = time => Number(time.slice(0, 2)) * 60 + Number(time.slice(3))
+const now = minutes(document.querySelector('.time b').textContent)
+let selected = jobs[1]
+function showStatus(span, job) {
+  span.dataset.state = job.status
+  span.textContent = job.status
+}
+function select(job) {
+  selected = job
+  for (const item of jobs) item.row.setAttribute('aria-pressed', item === job)
+  showStatus(job.row.querySelector('.status'), job)
+  showStatus(document.querySelector('aside .status'), job)
+  document.querySelector('h2').textContent = 'Заказ № ' + job.id
+  document.querySelector('h3').textContent = job.client
+  document.querySelector('#product').textContent = job.product
+  document.querySelector('#count').textContent = job.quantity + ' шт.'
+  document.querySelector('.due b').textContent = job.due
+  const left = minutes(job.due) - now
+  document.querySelector('.due p').textContent = 'До сдачи ' + (left >= 60 ? Math.floor(left / 60) + ' ч ' : '') + left % 60 + ' мин'
+  action.classList.toggle('undo', Boolean(job.started))
+  action.disabled = job.status !== 'Готов' && !job.started
+  action.textContent = job.started ? 'Отменить запуск' : job.status === 'В печати' ? 'В печати' : 'В печать'
+}
+for (const job of jobs) {
+  const row = document.createElement('button')
+  row.className = 'job'
+  row.innerHTML = '<span><time>' + job.due + '</time><small>№ ' + job.id + '</small></span>' +
+    '<span><b>' + job.client + '</b><small>' + job.product + ' · ' + job.quantity + ' шт.</small></span>' +
+    '<span class="status"></span>'
+  showStatus(row.querySelector('.status'), job)
+  job.row = row
+  row.onclick = () => select(job)
+  queue.append(row)
+}
+action.onclick = () => {
+  selected.started = !selected.started
+  selected.status = selected.started ? 'В печати' : 'Готов'
+  select(selected)
+}
+select(selected)
+</script>
+</html>

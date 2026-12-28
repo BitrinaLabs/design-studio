@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Оттиск · Очередь печати</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f6f5f1;color:#1b1b1a;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;margin:0;font-variant-numeric:tabular-nums}
+main{max-width:1420px;padding:0 clamp(22px,3.7vw,62px);margin:auto}
+header,.brand,.clock,.state,button,h1{display:flex;align-items:center}
+header{height:82px;justify-content:space-between;border-bottom:1px solid #d5d4ce}
+.brand{gap:10px;font-size:26px;font-weight:750;letter-spacing:-1.1px}
+.clock{font-size:15px;gap:10px;color:#565652}
+.clock b{font-size:20px;letter-spacing:-.4px;color:#1b1b1a}
+h1{font-size:34px;font-weight:630;letter-spacing:-1.2px;margin:36px 0 24px;gap:14px}
+h1 span{display:inline-block;font-size:17px;background:#e6e5df;min-width:32px;text-align:center;padding:5px;border-radius:6px;letter-spacing:0;font-weight:550}
+table{width:100%;border-spacing:0;table-layout:fixed;text-align:left;background:#fff;border-radius:8px;overflow:hidden;border:1px solid #deded9}
+th,td{font-weight:400;padding:0 10px}
+th{height:54px;font-size:14px;color:#5a5a55;background:#fbfaf8;font-weight:500}
+th:first-child,td:first-child{padding-left:22px;width:99px}
+th:nth-child(3){width:115px}
+th:nth-child(4),td:nth-child(4){width:84px;text-align:right;padding-right:15px}
+th:nth-child(5),td:nth-child(5){width:106px;text-align:center}
+th:nth-child(6){width:161px}
+th:last-child,td:last-child{width:147px;padding-right:22px}
+td{height:107px;line-height:1.38;border-top:1px solid #e4e3de}
+td:nth-child(2){font-weight:550}
+td:first-child{color:#5d5d57}
+td:nth-child(5){font-size:18px;font-weight:600;letter-spacing:-.3px}
+.state{gap:7px;white-space:nowrap;font-size:15px}
+.state svg{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ready{color:#1546d5;font-weight:550}
+.checking{color:#5e5e59}
+button{font:inherit;font-weight:550;cursor:pointer;justify-content:center;gap:6px;border:0}
+button:focus-visible{outline:2px solid #1b1b1a;outline-offset:3px}
+td button{background:#1546d5;color:white;width:100%;min-height:44px;border-radius:6px;font-size:15px}
+td button:enabled:hover{background:#0f36ac}
+td button:disabled{background:#efefeb;color:#73736e;cursor:not-allowed}
+td button.undo{background:white;border:1px solid #afc1f5;color:#1546d5}
+td button.undo:hover{background:#edf1fd}
+th button{margin:auto;min-height:42px;padding:0 3px;color:#1b1b1a;background:none}
+th button:hover{color:#1546d5}
+th[aria-sort=descending] svg{transform:rotate(180deg)}
+tr.launched{background:#f4f7ff}
+@media(max-width:1000px){
+ main{padding:0 24px}
+ th,td{padding:0 7px}
+ th:first-child,td:first-child{padding-left:16px;width:80px}
+ th:nth-child(3){width:102px}
+ th:nth-child(4),td:nth-child(4){width:77px;padding-right:10px}
+ th:nth-child(5),td:nth-child(5){width:93px}
+ th:nth-child(6){width:145px}
+ th:last-child,td:last-child{width:129px;padding-right:16px}
+}
+</style>
+<main>
+ <header>
+  <div class="brand"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="#1546D5"><path d="M2 9 23 1l11 6-21 8ZM2 15l4-1.6 7 3.9 16.8-6.4L34 13 13 21ZM2 21l4-1.6 7 3.9 16.8-6.4L34 19 13 27ZM2 27l4-1.6 7 3.9 16.8-6.4L34 25 13 33Z"/></svg>Оттиск</div>
+  <div class="clock">Сейчас <b>11:20</b></div>
+ </header>
+ <h1 id="title">Очередь печати <span>4</span></h1>
+ <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <symbol id="ready" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><path d="m6 10 3 3 5-6"/></symbol>
+  <symbol id="checking" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><path d="M10 5v5l3 2"/></symbol>
+  <symbol id="printing" viewBox="0 0 20 20"><path d="M5 7V2h10v5M5 15H2V7h16v8h-3M5 12h10v6H5zM14 9.5h1"/></symbol>
+ </svg>
+ <table aria-labelledby="title">
+  <thead>
+   <tr><th>Заказ</th><th>Клиент</th><th>Тип</th><th>Тираж</th><th aria-sort="ascending"><button id="sort" aria-label="Сортировать по времени сдачи">Сдача<svg width="14" height="16" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><path d="M7 15V2L1 8m6-6 6 6"/></svg></button></th><th>Статус</th><th>Действие</th></tr>
+  </thead>
+  <tbody>
+   <tr><td>1042</td><td>Фонд «Маяк»</td><td>Плакат</td><td>80</td><td>12:00</td>
+    <td><span class="state checking"><svg aria-hidden="true"><use href="#checking"/></svg>На проверке</span></td><td><button disabled aria-label="В печать, заказ 1042">В печать</button></td></tr>
+   <tr><td>1041</td><td>Бюро «Северо-Западная архитектурная мастерская»</td><td>Каталог</td><td>350</td><td>13:15</td><td aria-live="polite"></td><td><button></button></td></tr>
+   <tr><td>1043</td><td>Смена</td><td>Листовка</td><td>2 000</td><td>15:30</td><td aria-live="polite"></td><td><button></button></td></tr>
+   <tr><td>1044</td><td>Атлас</td><td>Буклет</td><td>500</td><td>16:40</td>
+    <td><span class="state"><svg aria-hidden="true"><use href="#printing"/></svg>В печати</span></td><td></td></tr>
+  </tbody>
+ </table>
+</main>
+<script>
+const queue = document.querySelector('tbody');
+const sort = document.querySelector('#sort');
+sort.onclick = () => {
+  const heading = sort.parentElement;
+  const descending = heading.getAttribute('aria-sort') === 'ascending';
+  heading.setAttribute('aria-sort', descending ? 'descending' : 'ascending');
+  queue.append(...[...queue.rows].reverse());
+};
+for (const button of queue.querySelectorAll('button:enabled')) {
+  const row = button.closest('tr');
+  function display(started) {
+    row.classList.toggle('launched', started);
+    const state = started ? 'printing' : 'ready';
+    const text = started ? 'В печати' : 'Готов';
+    row.cells[5].innerHTML = '<span class="state '+state+'"><svg aria-hidden="true"><use href="#'+state+'"/></svg>'+text+'</span>';
+    button.textContent = started ? 'Отменить' : 'В печать';
+    button.setAttribute('aria-label', button.textContent + ', заказ ' + row.cells[0].textContent);
+    button.classList.toggle('undo', started);
+  }
+  display(false);
+  button.onclick = () => display(!row.classList.contains('launched'));
+}
+</script>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Слой — Расписание</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:360px}
+body{background:#fffcf3;color:#202720;margin:0;font:14px 'Helvetica Neue',Arial,sans-serif;padding:21px 21px 10px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between}
+header{font-weight:550;font-size:12px}
+header strong{font:900 24px/1 'Arial Black',Arial;letter-spacing:-1.6px}
+header em{color:#c2381a;font:300 21px Georgia;vertical-align:1px}
+h1{font:normal 48px/1 Georgia;letter-spacing:-2.7px;margin:27px 0 11px}
+.row{font-size:13px;border-bottom:1px solid;padding:0 0 14px}
+.row b{font-weight:500;color:#ae321e}
+article{display:grid;grid-template-columns:52px 1fr 32px;align-items:center;gap:8px;min-height:78px;border-bottom:1px solid #d5d3c8}
+article:last-child{border-color:currentColor}
+h2{font-size:16px;line-height:20px;letter-spacing:-.4px;margin:0 0 4px;font-weight:550}
+small{font-size:12px;color:#68695e}
+time{align-self:start;margin-top:22px;font-variant-numeric:tabular-nums}
+button{border:1px solid #cbcabf;color:inherit;background:transparent;border-radius:50%;height:32px;font:300 21px 'Helvetica Neue',Arial;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#bf3b22;border-color:#bf3b22;font-size:15px}
+footer{padding-top:16px;font-size:12px}
+</style>
+<header><strong>слой<em>✳</em></strong><span>Фестиваль дизайна</span></header>
+<h1>Программа</h1>
+<div class="row"><span>14 мая · Четверг</span><b>Большой зал</b></div>
+<main>
+  <article><time>11:00</time><div><h2>Форма и ритм</h2><small>Вера Ким · 45 мин</small></div><button>+</button></article>
+  <article><time>12:30</time><div><h2>Город как шрифт</h2><small>Лев Ветров · 30 мин</small></div><button>+</button></article>
+  <article><time>14:00</time><div><h2>Где живёт цвет</h2><small>Ася Ли · 40 мин</small></div><button>+</button></article>
+  <article><time>16:30</time><div><h2>Музыка линий</h2><small>Марк Ольхов · 50 мин</small></div><button>+</button></article>
+</main>
+<footer>Моё расписание <output>0 из 4</output></footer>
+<script>
+const buttons = [...document.querySelectorAll('button')]
+for (const button of buttons) {
+  button.setAttribute('aria-label', button.closest('article').querySelector('h2').textContent)
+  button.setAttribute('aria-pressed', false)
+  button.onclick = () => {
+    const add = button.getAttribute('aria-pressed') !== 'true'
+    button.setAttribute('aria-pressed', add)
+    button.textContent = add ? '✓' : '+'
+    document.querySelector('output').textContent = buttons.filter(b => b.getAttribute('aria-pressed') === 'true').length + ' из 4'
+  }
+}
+</script></html>

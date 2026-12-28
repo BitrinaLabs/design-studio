@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Оттиск · Заказы смены</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f6f5f1;color:#1b1b1a;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;margin:0}
+header,.brand,.clock,.headline,.info,.details,.kind,h2{display:flex;align-items:center}
+header{background:#fff;height:80px;padding:0 3vw;border-bottom:1px solid #e4e3df;gap:23px}
+.brand{font-size:25px;letter-spacing:-1px;font-weight:800;gap:9px}
+.brand svg{color:#1546d5}
+h1{font-size:19px;letter-spacing:-.3px;font-weight:500;border-left:1px solid #d6d5ce;margin:0;padding:4px 0 4px 22px}
+.clock{margin-left:auto;gap:9px;font-size:19px;font-weight:550}
+main{max-width:1450px;margin:34px auto 0;padding:0 3vw;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+h2{font-size:21px;font-weight:600;letter-spacing:-.6px;gap:10px;padding-bottom:16px;border-bottom:2px solid #c9c8c0;margin:0 0 16px}
+h2 b{margin-left:auto;color:#65655f;font-size:17px;font-weight:500}
+h2 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#ready h2{color:#1546d5;border-color:#1546d5}
+article{background:white;border:1px solid #e1e0db;border-radius:8px;padding:18px;margin-bottom:14px}
+.headline,.details{justify-content:space-between}
+.headline{font-size:16px;color:#5e5e58}
+.headline b{font-weight:550}
+.headline time{color:#1b1b1a;font-size:19px;letter-spacing:-.3px;font-weight:650;margin-left:4px}
+h3{font-size:19px;line-height:1.24;letter-spacing:-.4px;margin:15px 0 21px;font-weight:600;overflow-wrap:anywhere}
+.kind{gap:9px;line-height:1.35;font-size:15px}
+.kind span{font-size:14px;color:#62625c}
+.kind svg{width:28px;height:36px;stroke:#62625c;stroke-width:1.4;fill:none;stroke-linejoin:round}
+button{border:none;background:#1546d5;color:white;font:inherit;font-weight:550;font-size:15px;border-radius:5px;height:42px;width:104px;cursor:pointer}
+button:hover{background:#0c36b3}
+button:focus-visible{outline:2px solid #1b1b1a;outline-offset:3px}
+#printing button{background:white;color:#1546d5;border:1px solid #aebff4}
+#printing button:hover{background:#edf1fd}
+#printing article:has(button){border-color:#aebff4}
+#ready:has(article) p{display:none}
+p{text-align:center;color:#64645f;font-size:15px;padding:28px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:1020px){
+ main{gap:14px;padding:0 22px}header{padding:0 22px}
+ article{padding:15px}
+ h3{font-size:18px}
+ .kind{gap:6px}
+ .kind svg{width:23px}
+ button{width:98px}
+}
+</style>
+<header>
+ <div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor"><circle cx="16" cy="16" r="11" stroke-width="2"/><circle cx="16" cy="16" r="6" fill="currentColor"/><path d="M16 0V32M0 16H32" stroke-width="2"/></svg>Оттиск</div>
+ <h1>Заказы смены</h1>
+ <div class="clock"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M10 4v6l4 2"/></svg><time aria-label="Текущее время 11:20">11:20</time></div>
+</header>
+<main>
+ <section aria-labelledby="checkTitle">
+  <h2 id="checkTitle"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M14 14l6 6"/></svg>На проверке <b>1</b></h2>
+  <article>
+   <div class="headline"><b>№ 1042</b><div>Сдача <time>12:00</time></div></div>
+   <h3>Фонд «Маяк»</h3>
+   <div class="details">
+    <div class="kind"><svg viewBox="0 0 28 36" aria-hidden="true"><path d="M2 2H26V34H2Z"/><circle cx="16" cy="14" r="6"/><path d="M6 26H21M6 29H16"/></svg><div>Плакат<br><span>80 экз.</span></div></div>
+   </div>
+  </article>
+ </section>
+ <section id="ready" aria-labelledby="readyTitle">
+  <h2 id="readyTitle"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9"/><path d="M6 11l3 3 6-7"/></svg>Готов <b>2</b></h2>
+  <p>Нет готовых заказов</p>
+  <article>
+   <div class="headline"><b>№ 1041</b><div>Сдача <time>13:15</time></div></div>
+   <h3>Бюро «Северо-Западная архитектурная мастерская»</h3>
+   <div class="details">
+    <div class="kind"><svg viewBox="0 0 28 36" aria-hidden="true"><path d="M25 2H6Q2 2 2 6V31Q2 34 6 34H26V31H6Q2 31 2 33M25 2V31M6 2V31M10 8H21V18H10ZM10 22H19"/></svg><div>Каталог<br><span>350 экз.</span></div></div>
+    <button>В печать</button>
+   </div>
+  </article>
+  <article>
+   <div class="headline"><b>№ 1043</b><div>Сдача <time>15:30</time></div></div>
+   <h3>Смена</h3>
+   <div class="details">
+    <div class="kind"><svg viewBox="0 0 28 36" aria-hidden="true"><path d="M2 6H22V34H2ZM6 3H26V30M6 10H18V18H6ZM6 23H18M6 27H15"/></svg><div>Листовка<br><span>2 000 экз.</span></div></div>
+    <button>В печать</button>
+   </div>
+  </article>
+ </section>
+ <section id="printing" aria-labelledby="printTitle">
+  <h2 id="printTitle"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M6 8V2h10v6M6 17H2V8h18v9h-4M6 14h10v6H6zM15 11h1"/></svg>В печати <b>1</b></h2>
+  <article>
+   <div class="headline"><b>№ 1044</b><div>Сдача <time>16:40</time></div></div>
+   <h3>Атлас</h3>
+   <div class="details">
+    <div class="kind"><svg viewBox="0 0 28 36" aria-hidden="true"><path d="M1 7L10 3 18 7 27 3V29L18 33 10 29 1 33ZM10 3V29M18 7V33"/></svg><div>Буклет<br><span>500 экз.</span></div></div>
+   </div>
+  </article>
+ </section>
+</main>
+<div role="status" class="sr"></div>
+<script>
+const ready = document.querySelector('#ready');
+const printing = document.querySelector('#printing');
+for (const button of ready.querySelectorAll('button')) {
+  const card = button.closest('article');
+  const number = card.querySelector('b').textContent;
+  const time = card.querySelector('time').textContent;
+  button.setAttribute('aria-label', 'В печать, заказ ' + number);
+  button.onclick = () => {
+    const start = card.parentElement === ready;
+    const target = start ? printing : ready;
+    const later = [...target.querySelectorAll('article')].find(other => other.querySelector('time').textContent > time);
+    target.insertBefore(card, later || null);
+    for (const column of [ready,printing]) {
+      column.querySelector('h2 b').textContent = column.querySelectorAll('article').length;
+    }
+    button.textContent = start ? 'Отменить' : 'В печать';
+    button.setAttribute('aria-label', button.textContent + ', заказ ' + number);
+    document.querySelector('[role=status]').textContent = 'Заказ ' + number + (start ? ' в печати' : ' готов');
+    button.focus({preventScroll:true});
+  };
+}
+</script>
+</html>

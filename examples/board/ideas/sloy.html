@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ru" data-choice=""><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Слой · 14 мая</title>
+<script id="directions" type="application/json">
+{
+ "project":"sloy","preview":[360,522],"facts":"14 мая, Большой зал. Четыре доклада с 11:00 до 17:20. Каждый можно добавить в расписание и убрать.",
+ "layers":[
+  {"title":"Принцип","items":[
+   ["theme","По интересам","Сначала выбрать тему по образу и названию.",["night","time"]],
+   ["hours","По времени","Сопоставить занятое и свободное время.",["type","break"]],
+   ["people","По спикерам","Собрать программу по именам.",["blue","count"]],
+   ["short","По длительности","Начать с самых коротких выступлений.",["melon","list"]],
+   ["half","На полдня","Выбрать утро или день целиком.",["paper","window"]],
+   ["lineup","Мой маршрут","Пройти день от начала к завершению.",["acid","dots"]]
+  ]},
+  {"title":"Арт-дирекция","items":[
+   ["night","На сцене","Чёрный фон и цветные карточки фестиваля."],
+   ["type","Типографика","Крупные цифры и строгие линейки."],
+   ["blue","Ультрамарин","Синий плакат с контрастным выделением."],
+   ["melon","Коралловый","Тёплая афиша с цветом печатной краски."],
+   ["paper","Программка","Антиква, бумага и тонкие разделители."],
+   ["acid","Сигнал","Зелёный фон с тяжёлой типографикой."]
+  ]},
+  {"title":"При выборе","items":[
+   ["count","Счётчик","Показать число выбранных выступлений."],
+   ["time","Длительность","Сложить продолжительность всех выбранных докладов."],
+   ["break","Перерывы","Вычислить свободное время между событиями."],
+   ["window","Начало и конец","Отметить первое и последнее событие."],
+   ["list","Ближайший","Напомнить время первого выбранного выступления."],
+   ["dots","Линия дня","Подсветить выбранные позиции в хронологическом порядке."]
+  ]}
+ ],
+ "editable":{"focus":"title","states":["Программа"],"parts":{
+  "title":{"name":"Заголовок","selector":"h1","fields":["text","fontSize","letterSpacing","color"]},
+  "list":{"name":"Программа","selector":"#talks","fields":["gap","padding"]},
+  "action":{"name":"Мой день","selector":"#open","fields":["height","fontSize","borderRadius","backgroundColor"]}
+ }}
+}
+</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;width:100%;max-width:400px;min-height:100svh;padding:16px;display:flex;flex-direction:column;--page:#19191b;--fg:#faf7ec;--selected:#ffcced;--on:#19191b;--soft:color-mix(in srgb,var(--fg) 10%,var(--page));--edge:color-mix(in srgb,var(--fg) 26%,var(--page));color:var(--fg);background:var(--page);font:14px/1.26 "Helvetica Neue",Arial,sans-serif}
+[data-art=blue]{--page:#1a2cca;--fg:#fffdf3;--selected:#e0ff5a;--on:#1428ae}
+[data-art=type]{--page:#f4f3ea;--fg:#18181a;--selected:#17171b;--on:#fffeee}
+[data-art=melon]{--page:#ff6845;--fg:#241b15;--selected:#201c16;--on:#fff9dd}
+[data-art=paper]{--page:#fffcf3;--fg:#202720;--selected:#b2381c;--on:white}
+[data-art=acid]{--page:#dfff61;--fg:#171c18;--selected:#141915;--on:#effdbd}
+header,footer button,.line{display:flex;align-items:center;justify-content:space-between;gap:7px}
+header{height:27px;font-size:12px;font-weight:510}
+header b{font:900 24px/1 'Arial Black',Arial;letter-spacing:-1.6px}
+h1,h2,p{margin:0}
+h1{font-size:36px;font-weight:600;line-height:1;letter-spacing:-.052em;margin:19px 0}
+[data-art=type] h1,[data-art=acid] h1{font-weight:770;letter-spacing:-.063em;font-size:35px;text-transform:uppercase}
+[data-art=paper] h1{font:normal 45px/1 Georgia;letter-spacing:-2.2px;margin:17px 0}
+[data-art=melon] h1{font:600 36px/.96 "Helvetica Neue",Arial;letter-spacing:-.057em}
+[data-art=blue] h1{font-weight:520;font-size:42px}
+button{color:inherit;cursor:pointer;border:none;padding:0;background:none;font:inherit;text-align:left;letter-spacing:-.012em}
+button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#talks{display:grid;gap:6px;grid-template-columns:100%;min-width:0}
+.talk{display:grid;grid-template-columns:53px 1fr 32px;align-items:center;position:relative;gap:11px;width:100%;min-height:73px;padding:8px 0;border-top:1px solid var(--edge)}
+.talk b{font-size:17px;font-weight:565;line-height:1.04;letter-spacing:-.03em}
+time{font-variant-numeric:tabular-nums;font-weight:550;letter-spacing:-.03em}
+.talk small{display:block;font-size:12px;margin-top:5px}
+.talk .plus{justify-self:end;width:29px;height:29px;display:grid;place-items:center;font-size:19px;line-height:1;border:1px solid var(--edge);border-radius:50%}
+.talk[aria-pressed=true] .plus{background:var(--selected);color:var(--on);border:0;font-size:16px}
+.talk[aria-pressed=true]{color:var(--selected)}
+[data-art=night] .talk[aria-pressed=true]{color:var(--fg)}
+[data-art=blue] .talk,[data-art=melon] .talk{background:var(--soft);border:0;padding:9px 10px;border-radius:10px}
+[data-art=paper] .talk{border-color:var(--fg)}
+[data-art=type] .talk{border-color:var(--fg)}
+[data-start=theme] #talks{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+[data-start=theme] .talk{display:flex;align-items:start;flex-direction:column;justify-content:space-between;min-height:150px;gap:7px;background:var(--soft);border:none;border-radius:9px;padding:12px}
+[data-start=theme] .talk .plus{position:absolute;right:9px;top:8px;width:25px;height:25px}
+[data-start=theme] .talk small{margin-top:4px}
+[data-start=theme] .talk b{font-size:17px}
+[data-start=theme] .talk time{font-size:12px}
+[data-start=theme] .talk[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--selected)}
+[data-art=night][data-start=theme] .talk{color:#19191b;--edge:#19191b42;--selected:#19191b;--on:white}
+[data-art=night] .talk:nth-child(1){--soft:#ffc2e4}
+[data-art=night] .talk:nth-child(2){--soft:#ff6844}
+[data-art=night] .talk:nth-child(3){--soft:#f4eddd}
+[data-art=night] .talk:nth-child(4){--soft:#c9b4ff}
+.art{width:63px;height:45px;margin:auto;display:block;position:relative;overflow:visible}
+.art i{position:absolute;inset:23% 10%;border-radius:100%;border:1.5px solid currentColor;transform:rotate(var(--a)) scaleX(1.05) scaleY(.95)}
+.talk .motif{width:58px;height:40px;margin:auto;display:block}
+.talk:nth-child(2) .motif{background:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 9px);transform:skewX(-19deg)}
+.talk:nth-child(3) .motif{width:36px;height:36px;background:#ff613b;border-radius:50%;box-shadow:-13px 0 currentColor,13px 0 #ff9bd1}
+.talk:nth-child(4) .motif{background:repeating-linear-gradient(-30deg,currentColor 0 4px,transparent 4px 8px);border-radius:50% 2px}
+[data-start=hours] .talk{grid-template-columns:62px 1fr 32px}
+[data-start=hours] time{font-size:19px}
+[data-start=hours] time small{font-weight:400;font-size:13px;margin:1px 0}
+[data-start=hours] .talk span.title{border-left:2px solid var(--fg);padding-left:12px}
+[data-start=people] .talk{grid-template-columns:1fr 45px 31px}
+[data-start=people] .talk b{font-size:21px;font-weight:520}
+[data-start=people] .talk time{font-size:14px}
+[data-start=short] .talk{grid-template-columns:59px 1fr 32px}
+[data-start=short] .talk time{font-size:29px;font-weight:530;letter-spacing:-1.6px}
+[data-start=short] .talk time small{font-size:11px;letter-spacing:0;margin:0}
+[data-start=half] .talk{min-height:50px;padding-block:6px;border-top:0;gap:6px}
+[data-start=half] .talk b{font-size:16px}
+.period{margin-top:4px;border-top:1px solid var(--fg);padding-top:6px;display:flex;align-items:center;justify-content:space-between}
+.period button{font-weight:550;font-size:12px;padding:6px 8px;background:var(--soft);border-radius:6px}
+[data-art=night] .period button{background:#353539}
+[data-start=lineup] .talk{position:relative;grid-template-columns:30px 1fr 52px}
+[data-start=lineup] .talk .plus{order:-1}
+[data-start=lineup] .talk time{order:2;font-size:17px;justify-self:end}
+[data-start=lineup] .talk b{font-size:20px;letter-spacing:-.045em}
+footer{padding-top:13px;margin-top:auto}
+footer button{width:100%;padding:0 14px;min-height:48px;color:var(--on);background:var(--selected);border-radius:8px;font-size:14px;font-weight:560}
+[data-art=type] footer button,[data-art=paper] footer button{border-radius:0}
+output{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:520}
+output i{display:block;border:1px solid currentColor;width:11px;height:11px;border-radius:50%}
+output i.on{background:currentColor}
+dialog{background:var(--page);color:inherit;border:0;border-radius:18px 18px 0 0;padding:22px 18px;width:100%;max-width:none;max-height:92dvh;margin:auto auto 0}
+dialog::backdrop{background:#0007}
+dialog h2{font-size:29px;letter-spacing:-1.2px;margin-bottom:12px}
+dialog p{padding:10px 0;font-size:15px}
+dialog button{display:block;width:100%;background:var(--selected);color:var(--on);padding:14px;margin-top:12px;border-radius:5px;text-align:center}
+</style></head>
+<body>
+<header><b>слой.</b><span>14 мая · Большой зал</span></header>
+<h1></h1>
+<section id="talks"></section>
+<footer><button id="open"><span>Мой день</span><output aria-live="polite"></output><span>↗</span></button></footer>
+<dialog><h2>Мой день</h2><section></section><button id="back">К программе</button></dialog>
+<script>
+const [start,art,foot]=(document.documentElement.dataset.choice||'theme.night.time').split('.')
+Object.assign(document.body.dataset,{start,art})
+const list=[['11:00','Форма и ритм','Вера Ким',45,660],['12:30','Город как шрифт','Лев Ветров',30,750],['14:00','Где живёт цвет','Ася Ли',40,840],['16:30','Музыка линий','Марк Ольхов',50,990]]
+const times=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0')
+const $=s=>document.querySelector(s)
+const saved=new Set()
+$('h1').textContent=({theme:'Выбор тем',hours:'14 мая',people:'На сцене',short:'По минутам',half:'Полдня',lineup:'Маршрут'})[start]
+const order=start==='people'?[2,0,1,3]:start==='short'?[1,2,0,3]:[0,1,2,3]
+for(const i of order){
+  const [time,title,author,length,min]=list[i]
+  let text='<time>'+time+'</time><span class="title"><b>'+title+'</b><small>'+author+' · '+length+' мин</small></span>'
+  if(start==='theme'){
+    const visual=i===0?'<span class="art">'+Array.from({length:16},(_,i)=>'<i style="--a:'+(-52+i*7)+'deg"></i>').join('')+'</span>':'<i class="motif"></i>'
+    text='<time>'+time+' · '+length+' мин</time>'+visual+'<span><b>'+title+'</b><small>'+author+'</small></span>'
+  }
+  if(start==='hours')text='<time>'+time+'<small>'+times(min+length)+'</small></time><span class="title"><b>'+title+'</b><small>'+author+'</small></span>'
+  if(start==='short')text='<time>'+length+'<small>минут</small></time><span><b>'+title+'</b><small>'+time+' · '+author+'</small></span>'
+  if(start==='people')text='<span><b>'+author+'</b><small>'+title+' · '+length+' мин</small></span><time>'+time+'</time>'
+  if(start==='half'&&i%2===0)$('#talks').insertAdjacentHTML('beforeend','<div class="period"><b>'+(i?'После обеда':'До обеда')+'</b><button data-batch="'+i+'">Выбрать оба</button></div>')
+  const el=document.createElement('button')
+  el.className='talk'
+  el.dataset.i=i
+  el.innerHTML=text+'<span class="plus" aria-hidden="true">+</span>'
+  el.setAttribute('aria-label',title+' · '+time)
+  el.onclick=()=>{toggle(i);render()}
+  $('#talks').append(el)
+}
+function toggle(i){saved.has(i)?saved.delete(i):saved.add(i)}
+const plan=()=>list.filter((_,i)=>saved.has(i))
+function render(){
+  for(const el of document.querySelectorAll('.talk')){
+    const yes=saved.has(+el.dataset.i)
+    el.setAttribute('aria-pressed',yes)
+    el.querySelector('.plus').textContent=yes?'✓':'+'
+  }
+  for(const b of document.querySelectorAll('[data-batch]')){
+    const i=+b.dataset.batch,both=saved.has(i)&&saved.has(i+1)
+    b.textContent=both?'Снять оба':'Выбрать оба'
+    b.onclick=()=>{for(const t of [i,i+1])both?saved.delete(t):saved.add(t);render()}
+  }
+  const talks=plan(),mins=talks.reduce((sum,t)=>sum+t[3],0)
+  const first=talks[0]?.[0],last=talks.at(-1),end=last?last[4]+last[3]:0
+  $('output').innerHTML=({
+    count:saved.size+' из 4',
+    time:mins+' мин',
+    break:talks.length>1?'Перерывы · '+(end-talks[0][4]-mins)+' мин':'Выберите два',
+    window:first?first+' – '+times(end):'Начало и конец',
+    list:first?'Начало в '+first:'Нет докладов',
+    dots:list.map((t,i)=>'<i class="'+(saved.has(i)?'on':'')+'"></i>').join('')
+  })[foot]
+}
+$('#open').onclick=()=>{
+ $('dialog section').innerHTML=plan().map(([time,title,author,length])=>'<p><b>'+time+' · '+title+'</b><br>'+author+' · '+length+' мин</p>').join('')||'<p>Отметьте доклады, которые хотите посетить.</p>'
+ $('dialog').showModal()
+}
+$('#back').onclick=()=>$('dialog').close()
+render()
+</script></body></html>

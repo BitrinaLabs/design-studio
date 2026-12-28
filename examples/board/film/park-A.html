@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Северный ветер · Лента</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#09171e;color:#f5f8f6;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:560px;margin:auto;min-height:100svh;display:flex;flex-direction:column}
+header{position:relative;isolation:isolate;flex:1;min-height:290px;display:flex;flex-direction:column;justify-content:space-between;padding:21px 22px 4px}
+.still{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
+.brand,.heading,label,button,.value{display:flex;align-items:center}
+.brand{gap:7px;letter-spacing:-.8px;font-size:23px;font-weight:750}
+.age{margin-left:auto;font-size:14px;letter-spacing:0;border:1px solid #ffffff85;padding:3px 6px;border-radius:6px;font-weight:500}
+h1{font:normal clamp(34px,10.3vw,48px)/1.14 Georgia,"Times New Roman",serif;letter-spacing:-1.6px;margin:0 0 8px}
+p{margin:0;color:#beccd0;font-size:15px}
+section{padding:27px 22px max(22px,env(safe-area-inset-bottom))}
+.heading,.value{justify-content:space-between}
+h2{font-size:21px;margin:0;letter-spacing:-.5px}
+.heading{margin-bottom:13px}
+.date{font-size:16px;color:#cad7da}
+label{cursor:pointer;min-height:76px;border-top:1px solid #2a3940;gap:14px}
+input{appearance:none;display:block;margin:0;width:22px;height:22px;border-radius:50%;border:1.6px solid #91a1a8;cursor:inherit}
+input:checked{border:6px solid #ffd186;background:#11202a}
+input:focus-visible,button:focus-visible{outline:2px solid white;outline-offset:4px}
+time{font-size:25px;font-weight:550;letter-spacing:-.6px}
+.hall{color:#bdcbcf;font-size:16px}
+.price{margin-left:auto;text-align:right;font-size:18px;font-weight:550}
+label:has(:checked){color:#ffd186}
+.sold,.sold .hall{color:#8f9ea5;cursor:default}
+.sold input{border-color:#52616a;background:linear-gradient(135deg,transparent 46%,#52616a 47% 53%,transparent 54%)}
+del{font-weight:400;font-size:16px}
+small{display:block;font-size:14px;margin-top:3px;color:#b8c5c9;font-weight:400}
+button{width:100%;border:0;min-height:58px;background:#ffd186;color:#10191e;border-radius:14px;margin-top:15px;justify-content:space-between;padding:0 18px;font-family:inherit;font-weight:600;font-size:17px;cursor:pointer}
+button:disabled{background:#20323a;color:#aab8bf;cursor:default}
+button span{font-size:15px;font-weight:500}
+button:enabled svg{display:none}
+.value{min-height:76px;border-top:1px solid #2a3940;color:#bdcbcf}
+.value b{color:#fff;font-size:22px}
+#back{justify-content:center}
+</style>
+<main>
+ <header>
+  <svg class="still" aria-hidden="true" viewBox="0 0 390 360" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+   <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#214052"/><stop offset=".31" stop-color="#82a2aa"/><stop offset=".51" stop-color="#efd6b1"/><stop offset=".58" stop-color="#6f919c"/><stop offset=".75" stop-color="#284957"/><stop offset="1" stop-color="#09171e"/></linearGradient>
+    <linearGradient id="fade" x2="0" y2="1"><stop stop-color="#09171e" stop-opacity="0"/><stop offset=".74" stop-color="#09171e"/></linearGradient>
+    <filter id="fog" x="-50%" y="-70%" width="200%" height="240%"><feGaussianBlur stdDeviation="9 3"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" stitchTiles="stitch"/></filter>
+   </defs>
+   <path fill="url(#sky)" d="M0 0H390V360H0z"/>
+   <circle cx="264" cy="135" r="37" fill="#ffe1af" opacity=".3" filter="url(#fog)"/>
+   <circle cx="264" cy="135" r="25" fill="#ffefc9"/>
+   <g filter="url(#fog)" fill="#dde0d9" opacity=".48">
+    <path d="M-50 108L56 80 136 89 255 70 385 70 179 94 197 99 100 94Z"/>
+    <path d="M104 137L209 125 288 131 385 111 452 112 395 126 316 127 203 139Z"/>
+   </g>
+   <path fill="#688795" d="M0 126L31 110 56 121 106 108 164 148 201 152 228 163 275 148 293 151 338 130 390 140V185H0Z"/>
+   <path fill="#3c606e" d="M0 91L38 102 73 135 121 143 149 159 210 173 275 169 311 148 337 145 390 115V184H0Z"/>
+   <path fill="#213f4d" d="M0 119L68 154 125 167 144 178 195 184H0ZM238 183L289 174 348 153 390 128V183Z"/>
+   <g fill="#c5dad9" opacity=".55" filter="url(#fog)"><path d="M-40 151L89 160 170 178 21 164ZM214 174L400 153 349 170 386 168 440 183 174 186Z"/></g>
+   <path stroke="#e9ddc9" stroke-width="1.5" opacity=".62" d="M238 190h48m-34 4h27m-47 4h35m-6 4h25m-55 5h39m-20 6h28m-46 6h22m-124-25h48m-61 7h30m161-1h68M33 193h53"/>
+   <path fill="#0c202a" d="M0 167L33 185 60 196 95 201 114 207 174 214 201 223 229 227 276 251 390 264V360H0Z"/>
+   <g fill="#08171f">
+    <path d="M167 219l3-25-3-7 6-14 3-4c-4-9 2-14 8-9l2 5-2 4 5 9 2 15-3 2-3-11 0 17 2 19-4 1-5-23-6 22Z"/>
+    <path d="M177 171Q158 171 134 184L159 182 144 192 172 188ZM182 160Q164 153 150 165L163 163 156 168 180 164Z"/>
+   </g>
+   <path fill="#e1a661" d="M185 170C163 167 146 149 119 165Q97 175 78 164Q99 173 118 160C144 144 161 164 185 167Z"/>
+   <path fill="#e1a661" d="M157 162Q136 176 117 168Q139 173 153 160Z"/>
+   <path d="M310 68l6 1 4-5m-17 19 4 1 5-4m-21-9 4 2 4-4" fill="none" stroke="#1b3642" stroke-width="1.3"/>
+   <rect width="390" height="300" opacity=".16" filter="url(#grain)"/>
+   <path fill="url(#fade)" d="M0 204H390V360H0Z"/>
+  </svg>
+  <div class="brand"><svg width="26" height="21" viewBox="0 0 26 21" aria-hidden="true"><path d="M0 13 10 1h7L7 13h8L25 1v8L15 21H0Z" fill="currentColor"/></svg>Лента <span class="age">16+</span></div>
+  <div><h1>Северный ветер</h1><p>Авторское кино · 2026 · 1 ч 48 мин</p></div>
+ </header>
+ <section id="choose" aria-labelledby="heading">
+  <div class="heading"><h2 id="heading">Выберите сеанс</h2><span class="date">18 мая</span></div>
+  <label><input type="radio" name="show"><time>16:20</time><span class="hall">Зал 1</span><span class="price">450 ₽</span></label>
+  <label><input type="radio" name="show"><time>18:40</time><span class="hall">Зал 2</span><span class="price">590 ₽</span></label>
+  <label class="sold"><input type="radio" name="show" disabled><time>21:10</time><span class="hall">Зал 1</span><span class="price"><del>690 ₽</del><small>Распродано</small></span></label>
+  <button id="next" disabled>Продолжить<span aria-live="polite"></span><svg width="22" height="20" aria-hidden="true"><path d="M1 10h18m-8-8 8 8-8 8" stroke="currentColor" fill="none" stroke-width="2"/></svg></button>
+ </section>
+ <section id="review" hidden>
+  <div class="heading"><h2 tabindex="-1">Ваш сеанс</h2><span class="date">18 мая</span></div>
+  <div class="value">Начало<b></b></div><div class="value">Зал<b></b></div><div class="value">Цена билета<b></b></div>
+  <button id="back">Изменить выбор</button>
+ </section>
+</main>
+<script>
+const choose = document.querySelector('#choose'), review = document.querySelector('#review');
+const next = document.querySelector('#next');
+choose.onchange = event => {
+  const row = event.target.parentElement;
+  const [time, hall, price] = [...row.querySelectorAll('time,span')].map(node => node.textContent);
+  next.disabled = false;
+  next.querySelector('span').textContent = time + ' · ' + price;
+  const fields = review.querySelectorAll('b');
+  fields[0].textContent = time;
+  fields[1].textContent = hall.slice(4);
+  fields[2].textContent = price;
+};
+next.onclick = () => {
+  choose.hidden = true;
+  review.hidden = false;
+  review.querySelector('h2').focus();
+};
+document.querySelector('#back').onclick = () => {
+  review.hidden = true;
+  choose.hidden = false;
+  choose.querySelector(':checked').focus();
+};
+</script>
+</html>

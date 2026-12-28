@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Слой — Каталог</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:360px}
+body{background:#19191b;color:#f7f5ef;margin:0;padding:21px 16px;font:14px 'Helvetica Neue',Arial,sans-serif}
+header,footer{display:flex;align-items:center;justify-content:space-between;font-size:12px}
+header strong{font:900 23px/1 'Arial Black',Arial;letter-spacing:-1px}
+h1{font-size:28px;letter-spacing:-1px;font-weight:500;margin:21px 0 16px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button{display:flex;flex-direction:column;position:relative;border:0;border-radius:10px;text-align:left;height:173px;overflow:hidden;color:#19191b;cursor:pointer;padding:12px;font:inherit}
+time,small{font-size:12px;font-weight:500}
+b{font-size:19px;line-height:1;letter-spacing:-.65px;margin-bottom:6px;max-width:126px}
+button:after{content:'+';font-size:20px;position:absolute;top:7px;right:11px}
+button[aria-pressed=true]:after{content:'✓';font-size:17px}
+i{width:68px;height:54px;margin:auto;display:block}
+button:nth-child(1){background:#ffc2e4}
+button:nth-child(1) i{border-radius:50%;background:repeating-radial-gradient(circle,#19191b 0 4px,transparent 4px 8px);transform:rotate(-30deg)}
+button:nth-child(2){background:#ff623b}
+button:nth-child(2) i{background:repeating-linear-gradient(90deg,#19191b 0 6px,transparent 6px 10px);transform:skewX(-19deg)}
+button:nth-child(3){background:#e5e3d4}
+button:nth-child(3) i{width:50px;height:50px;background:#ff613b;border-radius:50%;box-shadow:-14px 0 #19191b,14px 0 #ff9bd1}
+button:nth-child(4){background:#c9b4ff}
+button:nth-child(4) i{background:repeating-linear-gradient(-30deg,#19191b 0 4px,transparent 4px 8px);border-radius:50% 2px}
+footer{margin-top:16px;color:#c7c7c7}
+</style>
+<header><strong>СЛОЙ</strong><span>14 мая · Большой зал</span></header>
+<h1>Выбрать доклады</h1>
+<main>
+  <button><time>11:00 · 45 мин</time><i></i><b>Форма и ритм</b><small>Вера Ким</small></button>
+  <button><time>12:30 · 30 мин</time><i></i><b>Город как шрифт</b><small>Лев Ветров</small></button>
+  <button><time>14:00 · 40 мин</time><i></i><b>Где живёт цвет</b><small>Ася Ли</small></button>
+  <button><time>16:30 · 50 мин</time><i></i><b>Музыка линий</b><small>Марк Ольхов</small></button>
+</main>
+<footer>В расписании <output>0 из 4</output></footer>
+<script>
+const cards = [...document.querySelectorAll('button')]
+for (const card of cards) {
+  card.setAttribute('aria-pressed', false)
+  card.onclick = () => {
+    card.setAttribute('aria-pressed', card.getAttribute('aria-pressed') !== 'true')
+    document.querySelector('output').textContent = cards.filter(c => c.getAttribute('aria-pressed') === 'true').length+' из 4'
+  }
+}
+</script></html>

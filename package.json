@@ -1,0 +1,30 @@
+{
+  "name": "design-studio",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "bin": {"design-studio": "studio.mjs"},
+  "files": [
+    "studio.mjs", "workspace.mjs", "server.mjs", "browser-check.mjs", "check.mjs",
+    "create-project.mjs", "capture.mjs", "materialize.mjs", "directions-test.mjs",
+    "board/*.js", "board/*.css", "board/index.html", "examples/board/board.json",
+    "examples/board/*/*.html", "examples/published.json", "AGENTS.md", "WORKFLOW.md"
+  ],
+  "type": "module",
+  "description": "Локальная дизайн-студия для работы с живыми прототипами в Codex",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node studio.mjs start --demo",
+    "test": "node test.mjs",
+    "test:browser": "node check.mjs --browser",
+    "test:guards": "node negative.mjs && node originality.mjs && node challenge.mjs",
+    "test:ui": "node test-ui.mjs",
+    "test:install": "node install-test.mjs",
+    "test:public": "node public-test.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.65.2"
+  }
+}

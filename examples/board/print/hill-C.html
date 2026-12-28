@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сроки сдачи · Оттиск</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;background:#f6f5f1;color:#1b1b1a;--blue:#1546d5;--gray:#646460;--line:#d6d6d0}
+body,h1,h2,p,dl,dd{margin:0}
+body{min-width:860px;max-width:1460px;margin:auto;padding:0 clamp(22px,3.8vw,60px)}
+header,.brand,.clock,.head,.data,.job,.rowTop,.action,dl div{display:flex;align-items:center}
+header{height:81px;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{font-size:25px;gap:10px;font-weight:750;letter-spacing:-.95px}
+.clock{gap:10px;color:var(--gray);font-size:15px}
+.clock time{font-weight:550;letter-spacing:-.5px;font-size:21px;color:#1b1b1a}
+main{display:grid;grid-template-columns:1.55fr 1fr;gap:clamp(28px,4vw,70px);margin-top:33px;padding-bottom:24px}
+.head{justify-content:space-between;margin-bottom:20px;align-items:baseline}
+h1{font-size:31px;letter-spacing:-1.3px;font-weight:600;line-height:1.25}
+.head span{color:var(--gray);font-size:15px}
+.schedule{position:relative;display:grid;gap:10px}
+.schedule:before{content:"";position:absolute;top:57px;bottom:57px;left:79px;border-left:1px solid #bcbcb5}
+button{font:inherit;border:0;cursor:pointer;background:transparent;color:inherit}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.job{padding:0;text-align:left;position:relative;width:100%;height:114px}
+.job time{font-size:21px;font-weight:550;letter-spacing:-.65px;font-variant-numeric:tabular-nums;width:74px}
+.dot{width:11px;height:11px;border:2px solid #8e8e89;border-radius:50%;background:#f6f5f1;flex:none;margin-right:20px}
+.data{display:grid;align-content:center;flex:1;gap:6px;border:1px solid transparent;border-bottom-color:var(--line);height:100%;padding:12px 16px}
+.rowTop{justify-content:space-between;gap:7px}
+.product,.status{font-size:14px}
+.product{font-weight:550;letter-spacing:-.25px}
+.status{color:var(--gray);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.status:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;border:1.5px solid}
+[data-state="Готов"] .status{color:var(--blue)}
+[data-state="Готов"] .status:before{background:var(--blue)}
+[data-state="В печати"] .status:before{border-radius:1px;background:currentColor}
+.client{display:block;font-size:18px;font-weight:600;letter-spacing:-.45px;text-wrap:pretty;line-height:1.2}
+.quantity{font-size:14px;color:var(--gray)}
+.job:hover .data{background:white;border-radius:6px;border-color:#d6d6d0}
+.job[aria-pressed=true] time{color:var(--blue)}
+.job[aria-pressed=true] .dot{background:var(--blue);border-color:var(--blue)}
+.job[aria-pressed=true] .data{background:#edf1fe;border-radius:6px;border-color:var(--blue)}
+aside{background:white;border:1px solid #e1e1dc;border-radius:6px;padding:24px 28px;display:flex;flex-direction:column;min-height:557px}
+.sheet{display:flex;justify-content:space-between;align-items:center}
+h2{font-weight:600;font-size:22px;letter-spacing:-.75px}
+.drawing{position:relative;display:grid;place-items:center;margin:24px 0 22px}
+.drawing>svg{display:block;width:100%;height:168px;color:var(--blue)}
+.drawing i{position:absolute;height:13px;width:13px;border:solid #a6a6a0}
+.drawing i:nth-child(1){top:0;left:0;border-width:1px 0 0 1px}
+.drawing i:nth-child(2){top:0;right:0;border-width:1px 1px 0 0}
+.drawing i:nth-child(3){bottom:0;left:0;border-width:0 0 1px 1px}
+.drawing i:nth-child(4){bottom:0;right:0;border-width:0 1px 1px 0}
+#client{font-size:19px;letter-spacing:-.45px;font-weight:550;line-height:1.23;min-height:48px;text-wrap:pretty}
+dl{margin:auto 0 18px;font-size:15px}
+dl div{height:39px;border-top:1px solid #e6e6e1;justify-content:space-between}
+dt{color:var(--gray)}
+dd{font-weight:550}
+.action{width:100%;height:48px;justify-content:center;gap:10px;font-size:16px;letter-spacing:-.25px;font-weight:550;color:white;background:var(--blue);border-radius:5px}
+.action:hover{background:#113cb4}
+.action:disabled{background:#eeeee9;color:#73736f;cursor:default}
+.action.undo{background:white;border:1px solid var(--blue);color:var(--blue)}
+.action.undo:hover{background:#edf1fe}
+.defs{position:absolute;height:0;width:0}
+[hidden]{display:none}
+@media(max-width:1020px){
+  body{padding:0 24px}
+  main{gap:26px;grid-template-columns:1.5fr 1fr}
+  .job time{width:61px;font-size:19px}
+  .schedule:before{left:66px}
+  .dot{margin-right:12px}
+  .data{padding-inline:13px}
+  .client{font-size:17px}
+  aside{padding:22px}
+  #client{font-size:18px;min-height:60px}
+  .drawing{margin:22px 0 17px}
+  h2{font-size:20px}
+}
+</style>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <pattern id="lines" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(-32)"><path d="M1 0v5" stroke="currentColor" stroke-width="1"/></pattern>
+    <symbol id="art1041" viewBox="0 0 280 170">
+      <g stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="white">
+        <path d="M33 95 120 48 244 100V118L154 162L33 113Z"/>
+        <path d="M154 144 244 100V118L154 162Z" fill="url(#lines)"/>
+        <path d="M33 95 154 144V162L33 113Z" fill="currentColor"/>
+        <path d="M33 95 125 46 244 100 154 144Z" fill="#e1e8fe"/>
+        <path d="M33 95 132 28 244 90 154 144Z"/>
+        <path d="M33 95 146 12 249 83 154 144Z" fill="#ecf1ff"/>
+        <path d="M49 101 160 21" fill="none"/>
+        <path d="M81 91 157 39 205 70 132 119Z" fill="currentColor"/>
+        <path d="M111 104 154 52 195 76M110 105 170 63 170 92M130 118 130 90 154 52V99M143 111 143 96 154 88" stroke="white" fill="none"/>
+        <path d="M128 126 210 73M136 129 186 97" fill="none"/>
+      </g>
+    </symbol>
+    <symbol id="art1042" viewBox="0 0 280 170">
+      <g stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+        <path d="M28 105 159 14 255 61 125 155Z" fill="#e3eafe"/>
+        <path d="M159 14 Q161 -1 177 6L260 46Q273 54 255 61Z" fill="white"/>
+        <path d="M250 57Q265 64 264 51Q260 41 250 57Z" fill="currentColor"/>
+        <ellipse cx="149" cy="76" rx="56" ry="33" transform="rotate(-9 149 76)" fill="currentColor"/>
+        <path d="M74 112 131 139M83 106 119 123" stroke-width="3"/>
+        <path d="M28 105Q29 88 47 93L131 134Q147 146 125 155Z" fill="white"/>
+        <path d="M125 155Q117 150 126 141Q134 136 136 144Q138 149 125 155Z" fill="url(#lines)"/>
+      </g>
+    </symbol>
+    <symbol id="art1043" viewBox="0 0 280 170">
+      <g stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="white">
+        <path d="M29 112 143 47 252 96 137 161Z" fill="#e4ebff"/>
+        <path d="M29 98 143 33 252 82 137 147Z"/>
+        <path d="M29 81 143 16 252 65 137 130Z" fill="#e4ebff"/>
+        <path d="M63 81 150 33 197 54 110 102Z" fill="currentColor"/>
+        <path d="M120 107 209 58M128 111 216 62M136 115 189 86"/>
+        <path d="M29 68V34M252 54V23M143 48V2M137 164V131" stroke-dasharray="3 4"/>
+      </g>
+    </symbol>
+    <symbol id="art1044" viewBox="0 0 280 170">
+      <g stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="#ecf1ff">
+        <path d="M34 56 105 14 170 53 239 12V111L170 154 105 114 34 157Z"/>
+        <path d="M105 14 170 53V154L105 114Z" fill="currentColor"/>
+        <path d="M45 75 94 46M45 83 94 54M45 91 82 69M45 120 94 91" stroke-width="3"/>
+        <path d="M181 66 228 38V85L181 113Z" fill="url(#lines)"/>
+        <path d="M181 126 226 98"/>
+        <ellipse cx="137" cy="84" rx="18" ry="32" transform="rotate(-26 137 84)" stroke="white" fill="none"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+<header>
+  <div class="brand">
+    <svg width="35" height="29" viewBox="0 0 35 29" aria-hidden="true">
+      <path d="M1 10 18 2 34 10 17 18Z" fill="#1546d5"/>
+      <path d="M1 15 17 23 34 15M1 20 17 28 34 20" fill="none" stroke="#1546d5" stroke-width="2.4"/>
+    </svg>
+    Оттиск
+  </div>
+  <div class="clock">Сейчас <time>11:20</time></div>
+</header>
+<main>
+  <section>
+    <div class="head"><h1 id="scheduleTitle">Сроки сдачи</h1><span>4 заказа</span></div>
+    <div class="schedule" role="group" aria-labelledby="scheduleTitle"></div>
+  </section>
+  <aside aria-labelledby="current">
+    <div class="sheet"><h2 id="current"></h2><span class="status" role="status"></span></div>
+    <div class="drawing" aria-hidden="true">
+      <i></i><i></i><i></i><i></i>
+      <svg><use/></svg>
+    </div>
+    <p id="client"></p>
+    <dl>
+      <div><dt>Тип</dt><dd></dd></div>
+      <div><dt>Тираж</dt><dd></dd></div>
+      <div><dt>Сдача</dt><dd></dd></div>
+    </dl>
+    <button class="action">
+      <svg width="21" height="21" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M5 7V2h12v5M5 16H2V7h18v9h-3M5 13h12v7H5zM15 10h2"/></svg>
+      <span></span>
+    </button>
+  </aside>
+</main>
+<script>
+const orders = [
+  {id:1042, client:'Фонд «Маяк»', type:'Плакат', quantity:'80', due:'12:00', state:'На проверке'},
+  {id:1041, client:'Бюро «Северо-Западная архитектурная мастерская»', type:'Каталог', quantity:'350', due:'13:15', state:'Готов'},
+  {id:1043, client:'Смена', type:'Листовка', quantity:'2 000', due:'15:30', state:'Готов'},
+  {id:1044, client:'Атлас', type:'Буклет', quantity:'500', due:'16:40', state:'В печати'}
+]
+const schedule = document.querySelector('.schedule')
+const detail = document.querySelector('aside')
+const action = detail.querySelector('button')
+const values = detail.querySelectorAll('dd')
+let current
+for (const order of orders) {
+  const row = document.createElement('button')
+  row.className = 'job'
+  row.innerHTML = '<time>' + order.due + '</time><span class="dot"></span>' +
+    '<span class="data"><span class="rowTop"><span class="product">№ ' + order.id + ' · ' + order.type +
+    '</span><span class="status"></span></span><span class="client">' + order.client +
+    '</span><span class="quantity">' + order.quantity + ' экз.</span></span>'
+  row.dataset.state = order.state
+  row.querySelector('.status').textContent = order.state
+  row.onclick = () => select(order)
+  schedule.append(row)
+  order.row = row
+}
+function select(order) {
+  current = order
+  for (const other of orders) other.row.setAttribute('aria-pressed', order === other)
+  detail.querySelector('h2').textContent = 'Заказ № ' + order.id
+  detail.querySelector('#client').textContent = order.client
+  detail.querySelector('use').setAttribute('href', '#art' + order.id)
+  detail.querySelector('.status').textContent = order.state
+  detail.dataset.state = order.state
+  values[0].textContent = order.type
+  values[1].textContent = order.quantity + ' экз.'
+  values[2].textContent = order.due
+  action.disabled = order.state !== 'Готов' && !order.sent
+  action.classList.toggle('undo', !!order.sent)
+  action.querySelector('svg').style.display = order.state === 'В печати' ? 'none' : ''
+  const text = order.sent ? 'Отменить запуск' : order.state === 'В печати' ? 'В печати' : 'В печать'
+  action.querySelector('span').textContent = text
+  action.setAttribute('aria-label', text + ' · Заказ № ' + order.id)
+}
+action.onclick = () => {
+  current.sent = !current.sent
+  current.state = current.sent ? 'В печати' : 'Готов'
+  current.row.dataset.state = current.state
+  current.row.querySelector('.status').textContent = current.state
+  select(current)
+}
+select(orders.find(order => order.state === 'Готов'))
+</script>
+</html>

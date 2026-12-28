@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Оттиск · Очередь печати</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#1b1b1a;background:#f6f5f1;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;--blue:#1546d5;--line:#dededb}
+header{background:white;border-bottom:1px solid var(--line)}
+.wrap{width:93%;max-width:1280px;margin:auto}
+.bar,.brand,.clock,.heading,.counts,.status,button{display:flex;align-items:center}
+.bar,.heading{justify-content:space-between}
+.bar{height:80px}
+.brand{gap:10px;font-size:26px;font-weight:760;letter-spacing:-1.3px}
+.clock{font-size:20px;gap:9px;font-weight:550;letter-spacing:-.3px}
+.heading{margin:43px 0 29px}
+h1{font-size:34px;letter-spacing:-1.4px;margin:0;line-height:42px}
+.counts{gap:20px;color:#565655;font-size:14px}
+.counts span{display:flex;align-items:center;gap:8px}
+.counts b{font-size:15px;border-radius:5px;padding:4px 8px;background:#e6e5e0;color:#1b1b1a}
+.counts span:last-child b{background:#e2e8fc;color:var(--blue)}
+.paper{background:white;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+table{width:100%;border-spacing:0;text-align:left;table-layout:fixed}
+col.num{width:9%}col.product{width:12%}col.qty{width:10%}col.due{width:11%}col.state{width:16%}col.op{width:15%}
+th,td{padding:0 10px}
+th:first-child,td:first-child{padding-left:24px}
+th:last-child,td:last-child{padding-right:24px}
+thead th{font-weight:500;color:#62625f;background:#fbfbfa;height:55px;font-size:14px}
+tbody td,tbody th{height:102px;border-top:1px solid #e6e5e0;line-height:1.45}
+tbody th{font-size:15px;font-weight:500;color:#5a5a58}
+tbody td:nth-child(2){font-weight:550}
+tbody td:nth-child(5){font-size:17px;font-weight:600;letter-spacing:-.3px}
+.status{gap:7px;white-space:nowrap;font-size:14px;font-weight:500}
+.status:before{content:"";width:9px;height:9px;box-sizing:border-box;border-radius:50%;background:#1b1b1a}
+[data-state="На проверке"] .status{color:#62625f}
+[data-state="На проверке"] .status:before{background:white;border:1.5px solid #747472}
+[data-state="В печати"] .status{color:var(--blue)}
+[data-state="В печати"] .status:before{border-radius:1px;background:none;border-inline:3px solid}
+button{cursor:pointer;justify-content:center;gap:8px;font:inherit;border:0;background:none;color:inherit;padding:0}
+button:focus-visible{outline:2px solid #1b1b1a;outline-offset:3px}
+thead button{gap:5px;font-weight:500}
+thead button:hover{color:var(--blue)}
+th[aria-sort=descending] svg{transform:rotate(180deg)}
+th[aria-sort=none] svg{color:#959592}
+tbody button{width:100%;max-width:126px;margin-left:auto;border-radius:6px;height:40px;font-size:14px;font-weight:600;background:var(--blue);color:white}
+tbody button:enabled:hover{background:#1139af}
+tbody button:disabled{background:#eeefed;color:#757573;cursor:default}
+tbody button.undo{background:white;border:1px solid #c8c8c5;color:#1b1b1a}
+tbody button.undo:hover{border-color:var(--blue);color:var(--blue)}
+.blank{text-align:center;color:#8a8a88}
+@media(max-width:1000px){
+ .wrap{width:95%}.counts{gap:14px}
+ th:first-child,td:first-child{padding-left:17px}
+ th:last-child,td:last-child{padding-right:17px}
+ th,td{padding:0 7px}
+ h1{font-size:31px}
+}
+</style>
+<header>
+ <div class="wrap bar">
+  <div class="brand"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#1546D5" stroke-width="3.5"><rect x="3" y="10" width="23" height="23" rx="1"/><rect x="10" y="3" width="23" height="23" rx="1"/></svg>Оттиск</div>
+  <div class="clock" aria-label="Текущее время"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="8.5"/><path d="M10 5v5l3 2"/></svg>11:20</div>
+ </div>
+</header>
+<main class="wrap">
+ <div class="heading">
+  <h1>Очередь печати</h1>
+  <div class="counts" aria-live="polite">
+   <span>На проверке <b>1</b></span><span>Готовы <b>2</b></span><span>В печати <b>1</b></span>
+  </div>
+ </div>
+ <div class="paper">
+ <table aria-label="Заказы в очереди">
+  <colgroup><col class="num"><col><col class="product"><col class="qty"><col class="due"><col class="state"><col class="op"></colgroup>
+  <thead>
+   <tr>
+    <th aria-sort="ascending"><button aria-label="Сортировать по номеру заказа">№<svg width="12" height="15" viewBox="0 0 12 15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 14V2M1 7l5-5 5 5"/></svg></button></th>
+    <th>Клиент</th><th>Продукция</th><th>Тираж</th>
+    <th aria-sort="none"><button aria-label="Сортировать по времени сдачи">Сдача<svg width="12" height="15" viewBox="0 0 12 15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 14V2M1 7l5-5 5 5"/></svg></button></th>
+    <th>Статус</th><th aria-label="Действие"></th>
+   </tr>
+  </thead>
+  <tbody>
+   <tr data-state="Готов"><th scope="row">1041</th><td>Бюро «Северо-Западная архитектурная мастерская»</td><td>Каталог</td><td>350</td><td>13:15</td><td><span class="status">Готов</span></td><td><button>В печать</button></td></tr>
+   <tr data-state="На проверке"><th scope="row">1042</th><td>Фонд «Маяк»</td><td>Плакат</td><td>80</td><td>12:00</td><td><span class="status">На проверке</span></td><td><button disabled>В печать</button></td></tr>
+   <tr data-state="Готов"><th scope="row">1043</th><td>Смена</td><td>Листовка</td><td>2 000</td><td>15:30</td><td><span class="status">Готов</span></td><td><button>В печать</button></td></tr>
+   <tr data-state="В печати"><th scope="row">1044</th><td>Атлас</td><td>Буклет</td><td>500</td><td>16:40</td><td><span class="status">В печати</span></td><td class="blank">—</td></tr>
+  </tbody>
+ </table>
+ </div>
+</main>
+<script>
+const queue = document.querySelector('tbody')
+const counts = document.querySelectorAll('.counts b')
+for (const button of queue.querySelectorAll('button:enabled')) {
+  const row = button.closest('tr')
+  const update = () => {
+    const printing = row.dataset.state === 'В печати'
+    row.querySelector('.status').textContent = row.dataset.state
+    button.textContent = printing ? 'Отменить' : 'В печать'
+    button.setAttribute('aria-label', button.textContent + ' · заказ ' + row.cells[0].textContent)
+    button.classList.toggle('undo', printing)
+    counts[1].textContent = queue.querySelectorAll('[data-state="Готов"]').length
+    counts[2].textContent = queue.querySelectorAll('[data-state="В печати"]').length
+  }
+  update()
+  button.onclick = () => {
+    row.dataset.state = row.dataset.state === 'Готов' ? 'В печати' : 'Готов'
+    update()
+  }
+}
+const sorters = document.querySelectorAll('thead button')
+for (const sorter of sorters) sorter.onclick = () => {
+  const column = sorter.parentElement
+  const ascending = column.getAttribute('aria-sort') !== 'ascending'
+  for (const other of sorters) other.parentElement.setAttribute('aria-sort', 'none')
+  column.setAttribute('aria-sort', ascending ? 'ascending' : 'descending')
+  const value = row => row.cells[column.cellIndex].textContent
+  queue.append(...[...queue.rows].sort((a, b) => value(a).localeCompare(value(b)) * (ascending ? 1 : -1)))
+}
+</script>
+</html>

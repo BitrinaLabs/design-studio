@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Оттиск · Доска заказов</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5f1;color:#1b1b1a;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;--blue:#1546d5}
+main{max-width:1392px;margin:auto;padding:0 3% 28px}
+header,.brand,.clock,.label,.order,.details,button{display:flex;align-items:center}
+header{height:94px;border-bottom:1px solid #c9c8c3}
+.brand{font-size:25px;font-weight:760;letter-spacing:-1.1px;gap:10px}
+h1{font-size:20px;letter-spacing:-.5px;font-weight:500;padding-left:22px;border-left:1px solid #bdbcba;margin-left:22px}
+.message{margin-left:28px;font-size:15px;color:var(--blue)}
+.clock{margin-left:auto;gap:10px;color:#686865;font-size:14px}
+.clock b{font-size:22px;color:#1b1b1a;letter-spacing:-.5px}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:30px}
+.label{gap:10px;border-bottom:2px solid #1b1b1a;padding:0 0 15px;margin-bottom:16px}
+.label h2{margin:0;font-size:19px;letter-spacing:-.4px;font-weight:600;line-height:26px}
+.label b{margin-left:auto;background:#e6e5e0;font-size:14px;min-width:26px;line-height:25px;text-align:center;border-radius:5px}
+#checking .label{border-color:#b3b3af;color:#5a5a58}
+#running .label{color:var(--blue);border-color:var(--blue)}
+#running .label b{background:#e2e8fb}
+.stack{display:grid;gap:14px}
+article{background:white;border:1px solid #deddd9;border-radius:8px;padding:18px 19px}
+.order,.details{justify-content:space-between;font-size:15px;line-height:22px;color:#646462}
+.order span{font-size:14px}
+.order b{color:#1b1b1a;font-size:18px;font-weight:600;letter-spacing:-.3px;margin-left:3px}
+h3{font-size:19px;line-height:1.26;letter-spacing:-.35px;margin:17px 0 13px;font-weight:600}
+.details span:first-child{color:#1b1b1a}
+.details span:last-child{white-space:nowrap}
+button{cursor:pointer;justify-content:center;gap:9px;width:100%;margin-top:19px;padding:0;border:0;height:40px;font:inherit;font-weight:600;font-size:15px;background:var(--blue);color:white;border-radius:5px}
+button:hover{background:#1039b3}
+button:focus-visible{outline:2px solid #1b1b1a;outline-offset:3px}
+#running article{border-color:#bdcbf5}
+#running button{height:34px;background:white;color:var(--blue);border:1px solid #bdcbf5;margin-top:12px}
+#running button:hover{border-color:var(--blue);background:#f3f6ff}
+#running button svg{display:none}
+#running .stack:has(article:nth-child(3)) article{padding-block:13px}
+#running .stack:has(article:nth-child(3)) h3{margin:8px 0}
+.stack:empty:after{content:"Нет заказов";font-size:15px;color:#696966;text-align:center;padding:35px 0;border-radius:8px;border:1px dashed #b6b5b1}
+@media(max-width:1000px){
+ main{padding-inline:2.6%}.board{gap:14px}article{padding:16px}
+ h3{font-size:17px}.label h2{font-size:18px}.details{font-size:14px}
+}
+</style>
+<main>
+ <header>
+  <div class="brand"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="#1546D5"><path d="M16 0q8 0 12 6H4Q8 0 16 0M2 9h28l2 5H0zM0 17h32l-2 5H2zm4 8h24q-4 7-12 7T4 25"/></svg>Оттиск</div>
+  <h1>Доска заказов</h1>
+  <output class="message" aria-live="polite"></output>
+  <div class="clock">Сейчас <b>11:20</b></div>
+ </header>
+ <div class="board">
+  <section id="checking">
+   <div class="label"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9.5" cy="9.5" r="6.8"/><path d="M14.4 14.4l6 6"/></svg><h2>На проверке</h2><b>1</b></div>
+   <div class="stack">
+    <article>
+     <div class="order">№ 1042<span>Сдача <b>12:00</b></span></div>
+     <h3>Фонд «Маяк»</h3>
+     <div class="details"><span>Плакат</span><span>80 шт.</span></div>
+    </article>
+   </div>
+  </section>
+  <section id="ready">
+   <div class="label"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="9"/><path d="M6.5 11l3.2 3.2 6-6.5"/></svg><h2>Готов</h2><b>2</b></div>
+   <div class="stack">
+    <article data-id="1041">
+     <div class="order">№ 1041<span>Сдача <b>13:15</b></span></div>
+     <h3>Бюро «Северо-Западная архитектурная мастерская»</h3>
+     <div class="details"><span>Каталог</span><span>350 шт.</span></div>
+     <button aria-label="В печать · заказ 1041"><span>В печать</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 9h15m-6-6 6 6-6 6"/></svg></button>
+    </article>
+    <article data-id="1043">
+     <div class="order">№ 1043<span>Сдача <b>15:30</b></span></div>
+     <h3>Смена</h3>
+     <div class="details"><span>Листовка</span><span>2 000 шт.</span></div>
+     <button aria-label="В печать · заказ 1043"><span>В печать</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 9h15m-6-6 6 6-6 6"/></svg></button>
+    </article>
+   </div>
+  </section>
+  <section id="running">
+   <div class="label"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8V2h10v6m0 8h4V8H2v8h4m0-3h10v7H6zM15 10.5h2"/></svg><h2>В печати</h2><b>1</b></div>
+   <div class="stack">
+    <article data-id="1044">
+     <div class="order">№ 1044<span>Сдача <b>16:40</b></span></div>
+     <h3>Атлас</h3>
+     <div class="details"><span>Буклет</span><span>500 шт.</span></div>
+    </article>
+   </div>
+  </section>
+ </div>
+</main>
+<script>
+const ready = document.querySelector('#ready .stack'), running = document.querySelector('#running .stack')
+for (const button of ready.querySelectorAll('button')) button.onclick = () => {
+  const order = button.closest('article'), id = order.dataset.id
+  const start = order.parentElement === ready
+  const target = start ? running : ready
+  const next = [...target.children].find(item => item.dataset.id > id)
+  target.insertBefore(order, next || null)
+  const label = start ? 'Отменить запуск' : 'В печать'
+  button.querySelector('span').textContent = label
+  button.setAttribute('aria-label', label + ' · заказ ' + id)
+  for (const stack of [ready,running]) stack.parentElement.querySelector('.label b').textContent = stack.childElementCount
+  document.querySelector('.message').textContent = 'Заказ № ' + id + ' · ' + (start ? 'В печати' : 'Готов')
+  button.focus({preventScroll:true})
+}
+</script>
+</html>

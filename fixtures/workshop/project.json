@@ -1,0 +1,246 @@
+{
+  "id": "mobile",
+  "title": "Керамическая мастерская",
+  "brief": "Запись на занятие для двоих и перенос с сохранением исходной брони до подтверждения.",
+  "width": 390,
+  "narrow": 360,
+  "height": 740,
+  "rounds": [
+    {
+      "name": "Выбор занятия",
+      "variants": [
+        {
+          "name": "Сетка дат",
+          "idea": "Сетка сразу показывает, в какие дни можно прийти утром или вечером.",
+          "tradeoff": "На экране шириной 360 пикселей остаётся мало места для пояснений в ячейках.",
+          "file": "mobile/A.html",
+          "editable": {
+            "focus": "title",
+            "states": [
+              "Начало"
+            ],
+            "parts": {
+              "title": {
+                "name": "Название",
+                "selector": "h1",
+                "fields": [
+                  "text",
+                  "fontSize",
+                  "color"
+                ]
+              },
+              "action": {
+                "name": "Дальше",
+                "selector": "#review",
+                "fields": [
+                  "fontSize",
+                  "borderRadius"
+                ]
+              }
+            }
+          },
+          "checks": [
+            {
+              "width": 360,
+              "issues": [],
+              "changed": [],
+              "diffs": [],
+              "metrics": {
+                "title": [
+                  20,
+                  24,
+                  198.39,
+                  73.25,
+                  37
+                ],
+                "action": [
+                  20,
+                  670,
+                  320,
+                  54,
+                  16
+                ]
+              }
+            },
+            {
+              "width": 390,
+              "issues": [],
+              "changed": [],
+              "diffs": [],
+              "metrics": {
+                "title": [
+                  20,
+                  24,
+                  217,
+                  73.25,
+                  37
+                ],
+                "action": [
+                  20,
+                  670,
+                  350,
+                  54,
+                  16
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Сколько вас",
+          "idea": "После выбора числа участников можно перелистывать только подходящие занятия.",
+          "tradeoff": "Чтобы сравнить две даты, нужно переключаться между ними.",
+          "file": "mobile/B.html",
+          "editable": {
+            "focus": "title",
+            "states": [
+              "Начало"
+            ],
+            "parts": {
+              "title": {
+                "name": "Название",
+                "selector": "h1",
+                "fields": [
+                  "text",
+                  "fontSize",
+                  "color"
+                ]
+              },
+              "action": {
+                "name": "Дальше",
+                "selector": "#review",
+                "fields": [
+                  "fontSize",
+                  "borderRadius"
+                ]
+              }
+            }
+          },
+          "checks": [
+            {
+              "width": 360,
+              "issues": [],
+              "changed": [],
+              "diffs": [],
+              "metrics": {
+                "title": [
+                  20,
+                  24,
+                  198.39,
+                  66,
+                  33
+                ],
+                "action": [
+                  20,
+                  670,
+                  320,
+                  54,
+                  16
+                ]
+              }
+            },
+            {
+              "width": 390,
+              "issues": [],
+              "changed": [],
+              "diffs": [],
+              "metrics": {
+                "title": [
+                  20,
+                  24,
+                  217,
+                  66,
+                  33
+                ],
+                "action": [
+                  20,
+                  670,
+                  350,
+                  54,
+                  16
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Утро или вечер",
+          "idea": "Человек с привычным графиком сравнит даты в нужное время и выберет места сразу с итоговой ценой.",
+          "tradeoff": "Для сравнения утренних и вечерних занятий придётся сменить вкладку.",
+          "file": "mobile/C.html",
+          "editable": {
+            "focus": "title",
+            "states": [
+              "Начало"
+            ],
+            "parts": {
+              "title": {
+                "name": "Название",
+                "selector": "h1",
+                "fields": [
+                  "text",
+                  "fontSize",
+                  "color"
+                ]
+              },
+              "action": {
+                "name": "Дальше",
+                "selector": "#review",
+                "fields": [
+                  "fontSize",
+                  "borderRadius"
+                ]
+              }
+            }
+          },
+          "checks": [
+            {
+              "width": 360,
+              "issues": [],
+              "changed": [],
+              "diffs": [],
+              "metrics": {
+                "title": [
+                  20,
+                  20,
+                  198.39,
+                  69.28,
+                  35
+                ],
+                "action": [
+                  20,
+                  670,
+                  320,
+                  54,
+                  16
+                ]
+              }
+            },
+            {
+              "width": 390,
+              "issues": [],
+              "changed": [],
+              "diffs": [],
+              "metrics": {
+                "title": [
+                  20,
+                  20,
+                  217,
+                  69.28,
+                  35
+                ],
+                "action": [
+                  20,
+                  670,
+                  350,
+                  54,
+                  16
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

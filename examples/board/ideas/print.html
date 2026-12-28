@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ru" data-choice=""><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Оттиск · Смена</title>
+<script id="directions" type="application/json">
+{
+ "project":"print","preview":[1040,712],
+ "facts":"11:20. Заказы 1041 и 1043 готовы, 1042 на проверке, 1044 в печати. Сроки и тиражи из журнала смены.",
+ "layers":[
+  {"title":"Задача","items":[
+   ["next","Следующий в печать","Сначала ближайший из готовых заказов.",["side","countdown"]],
+   ["hours","Шкала смены","В запасе до каждого срока разное количество времени.",["top","timeline"]],
+   ["size","По тиражу","Сравнить объём готовых работ.",["left","copies"]],
+   ["check","Что задерживает","Сразу видно, какую работу ещё нельзя запускать.",["sheet","state"]],
+   ["compare","Сравнить заказы","Сначала сопоставить два готовых тиража.",["twins","due"]],
+   ["clock","Пульт смены","Каждому заказу отведена своя клавиша.",["grid","number"]]
+  ]},
+  {"title":"Очередь","items":[
+   ["side","Справа детали","Слева заказы по приоритету, справа подробная карточка."],
+   ["top","Строки и запуск","Выбранный заказ остаётся сверху, ниже видны все четыре."],
+   ["left","Сначала действие","Панель запуска слева от очереди."],
+   ["sheet","Сменная ведомость","Сдержанная таблица и действие сразу под ней."],
+   ["twins","Первая пара","Две главные позиции занимают больше места."],
+   ["grid","Четыре пульта","Сетка из четырёх крупных клавиш."]
+  ]},
+  {"title":"Акцент","items":[
+   ["countdown","Оставшееся время","Перед стартом сверить запас до сдачи."],
+   ["timeline","График","Оценить интервал до конца смены на линейке."],
+   ["copies","Объём","Акцент на количестве экземпляров."],
+   ["state","Статус","Показать причину запрета рядом с действием."],
+   ["due","Срок","Главное число — время сдачи."],
+   ["number","Номер","Сверить задание с номером в производственном журнале."]
+  ]}
+ ],
+ "costs":{"next":"Срочный заказ на проверке может оказаться ниже.","hours":"Сроки не означают длительность печати.","size":"Размер тиража не определяет срок.","check":"Запуск готовой работы требует выбора строки.","compare":"Пары приходится перестраивать при смене приоритета.","clock":"Между позициями больше расстояния."},
+ "editable":{"focus":"title","states":["Начало"],"parts":{
+  "title":{"name":"Заголовок","selector":"h1","fields":["text","fontSize","letterSpacing","color"]},
+  "queue":{"name":"Очередь","selector":"#queue","fields":["gap","padding"]},
+  "action":{"name":"Запуск","selector":"#action","fields":["borderRadius","height","fontSize"]}
+ }}
+}
+</script>
+<style>
+*{box-sizing:border-box}
+:root{--accent:#1546d5;--paper:#f6f5f1;--ink:#1b1b1a;--faint:#e4e3df;--muted:#575756;--light:#eff3ff}
+body{background:var(--paper);color:var(--ink);font:15px/1.26 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;margin:0;min-width:920px;font-variant-numeric:tabular-nums}
+header{height:65px;background:#fff;border-bottom:1px solid var(--faint)}
+nav,.headline,.brand,.links,.identity,.right,.actions,.meta{display:flex;align-items:center;gap:12px}
+nav,main{max-width:1450px;padding-inline:clamp(24px,3.8vw,60px);margin:auto}
+nav,.headline,.meta{justify-content:space-between}
+nav{height:100%}
+.brand{font-weight:725;font-size:23px;letter-spacing:-.7px;gap:9px}
+.brand svg{height:29px;width:29px;stroke:var(--accent)}
+.brand small{color:inherit;font-size:14px;letter-spacing:0;font-weight:470;border-left:1px solid var(--faint);padding-left:20px;margin-left:10px}
+nav time{font-weight:600;font-size:21px;letter-spacing:-.6px}
+button{color:inherit;cursor:pointer;background:transparent;font:inherit;border:none;text-align:left;padding:0}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button:disabled{cursor:default}
+small,.small{font-size:14px;color:var(--muted)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(27px,2.95vw,43px);font-weight:650;letter-spacing:-.044em}
+.headline{margin:23px 0 19px}
+.links{gap:4px;padding:3px;background:#e8e7e3;border-radius:7px}
+.links button{padding:9px 14px;font-weight:510;border-radius:5px;font-size:14px}
+.links button[aria-pressed=true]{background:white}
+.board{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(0,1fr);gap:20px;align-items:stretch}
+#queue{display:grid;gap:7px;min-width:0}
+.job{min-height:103px;background:#fff;display:grid;grid-template-columns:minmax(82px,.85fr) minmax(0,3.35fr) minmax(112px,1fr);gap:13px;border-radius:6px;border:1px solid transparent;align-items:center;position:relative;padding:16px 18px;overflow-wrap:anywhere}
+.job:enabled:hover{border-color:var(--accent)}
+.job[aria-pressed=true]{border-color:var(--accent);background:#eff3ff}
+.job .value{font-size:23px;font-weight:590;letter-spacing:-.8px;white-space:nowrap}
+.job .value small,.client small{display:block;color:var(--muted);font-weight:440;letter-spacing:normal;margin-top:5px;font-size:14px}
+.client{font-size:16px;font-weight:560;letter-spacing:-.28px;max-width:100%}
+.job .state{text-align:right;font-size:14px;font-weight:510;white-space:nowrap}
+.state.ready,.state.active{color:var(--accent)}
+.state.active:before{content:'';display:inline-block;width:7px;height:7px;background:var(--accent);vertical-align:1px;margin-right:7px}
+aside{display:flex;flex-direction:column;background:#fff;padding:clamp(22px,2.4vw,36px);border-radius:8px;min-width:0;position:relative}
+.meta{gap:6px}
+.meta h2{font-size:17px;font-weight:600}
+.meta .state{font-size:14px}
+.info{flex:1}
+h3{font-size:clamp(20px,2.1vw,30px);letter-spacing:-.65px;font-weight:590;margin:19px 0 9px;overflow-wrap:anywhere}
+.info p{font-size:15px;color:var(--muted)}
+.metric{margin:20px 0;display:grid;gap:4px}
+.metric strong{font-size:clamp(37px,4.4vw,62px);letter-spacing:-.05em;line-height:1.04;font-weight:620;overflow-wrap:anywhere}
+.metric small{font-weight:450}
+.metric .caption{font-size:14px;margin-top:4px}
+#action{display:block;background:var(--accent);color:white;min-height:50px;min-width:166px;font-size:16px;text-align:center;padding:10px 17px;border-radius:5px;font-weight:570}
+#action:not([disabled]):hover{background:#113aba}
+#action:disabled{background:#ecece9;color:#62625f}
+#action.cancel{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+#action.cancel:hover{background:#edf1ff}
+#note{margin-top:12px;font-size:14px;color:var(--muted);text-align:left}
+[data-flow=next] header,[data-flow=clock] header{background:var(--accent);color:#fff;border:0}
+[data-flow=next] .brand svg,[data-flow=clock] .brand svg{stroke:#fff}
+[data-flow=size] .job .value{font-size:27px}
+[data-flow=size] .client small{padding-bottom:8px}
+.gauge{position:absolute;height:4px;left:2%;bottom:3px;right:2%;background:var(--light);border-radius:2px;overflow:hidden}
+.gauge span{display:block;height:100%;background:var(--accent);border-radius:2px}
+[data-flow=hours] .gauge{height:6px;bottom:8px;left:3%;right:3%}
+[data-flow=hours] .job{padding-bottom:22px}
+[data-flow=check] .job:first-child .state{padding:6px;background:var(--ink);color:white;justify-self:end;border-radius:4px}
+[data-flow=compare] .job[aria-pressed=true]{border-top:4px solid var(--accent)}
+[data-style=countdown] aside,[data-style=number] aside{background:var(--accent);color:white}
+:is([data-style=countdown],[data-style=number]) aside :is(small,.state,.info p,#note){color:#e5eaff}
+:is([data-style=countdown],[data-style=number]) aside #action{background:white;color:var(--accent)}
+:is([data-style=countdown],[data-style=number]) aside #action:disabled{background:#ffffff33;color:white}
+:is([data-style=countdown],[data-style=number]) aside .active:before{background:white}
+[data-style=number] .metric strong{font-size:clamp(48px,5.4vw,73px);font-weight:425;letter-spacing:-.06em}
+[data-style=copies] .metric strong,[data-style=due] .metric strong{color:var(--accent)}
+[data-style=state] .metric strong{font-size:28px}
+[data-style=copies] aside{border-top:7px solid var(--accent)}
+[data-style=timeline] .metric{position:relative;border-top:1px solid var(--faint);padding-top:12px}
+.ruler{position:relative;display:flex;justify-content:space-between;align-items:center;height:15px;margin-top:6px}
+.ruler i{width:1px;height:7px;background:var(--muted)}
+.ruler i:nth-of-type(4n+1){height:13px}
+.ruler b{position:absolute;height:16px;width:4px;background:var(--accent)}
+[data-layout=left] .board{grid-template-columns:minmax(0,1fr) minmax(0,1.58fr)}
+[data-layout=left] aside{order:-1}
+:is([data-layout=top],[data-layout=sheet],[data-layout=twins]) .board{display:flex;flex-direction:column;gap:14px}
+:is([data-layout=top],[data-layout=sheet],[data-layout=twins]) aside{padding:20px 22px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(210px,.95fr) minmax(170px,.68fr);gap:7px 22px;align-items:center}
+:is([data-layout=top],[data-layout=sheet],[data-layout=twins]) .meta{grid-column:1;align-self:end;justify-content:start;gap:17px}
+:is([data-layout=top],[data-layout=sheet],[data-layout=twins]) .info{grid-row:2;align-self:start}
+:is([data-layout=top],[data-layout=sheet],[data-layout=twins]) h3{margin:0 0 5px;font-size:18px}
+:is([data-layout=top],[data-layout=sheet],[data-layout=twins]) .metric{grid-column:2;grid-row:1/3;margin:0;padding:0;border:0}
+:is([data-layout=top],[data-layout=sheet],[data-layout=twins]) .metric strong{font-size:30px}
+:is([data-layout=top],[data-layout=sheet],[data-layout=twins]) #note{grid-column:3;grid-row:1;align-self:end;margin:0}
+:is([data-layout=top],[data-layout=sheet],[data-layout=twins]) #action{grid-column:3;grid-row:2;align-self:start}
+:is([data-layout=top],[data-layout=sheet],[data-layout=twins]) #queue{gap:4px}
+:is([data-layout=top],[data-layout=sheet],[data-layout=twins]) .job{min-height:73px;padding:10px 20px;grid-template-columns:16% minmax(0,1fr) 17%}
+:is([data-layout=top],[data-layout=sheet],[data-layout=twins])[data-flow=hours] .job{padding-bottom:21px}
+:is([data-layout=top],[data-layout=sheet],[data-layout=twins]) .client small{margin-top:3px;padding:0}
+[data-layout=top] aside{order:-1}
+[data-layout=sheet] #queue{gap:0;border-block:1px solid var(--ink)}
+[data-layout=sheet] .job{background:transparent;border-radius:0;border:0;border-bottom:1px solid #d5d4ce}
+[data-layout=sheet] .job[aria-pressed=true]{background:white;color:var(--accent)}
+[data-layout=twins] #queue{grid-template-columns:1fr 1fr;gap:9px}
+[data-layout=twins] .job{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:9px;align-content:start;padding:16px;min-height:134px}
+[data-layout=twins] .job .client{grid-row:2;grid-column:span 2}
+[data-layout=twins] .job .value{display:flex;align-items:baseline;gap:14px}
+[data-layout=twins] .job:nth-child(-n+2){border-top:4px solid var(--accent);min-height:165px}
+[data-layout=twins] .job:nth-child(-n+2) .value{font-size:29px}
+[data-layout=grid] .board{grid-template-columns:minmax(0,1.72fr) minmax(0,1fr)}
+[data-layout=grid] #queue{grid-template-columns:1fr 1fr;gap:8px}
+[data-layout=grid] .job{display:flex;flex-direction:column;align-items:start;gap:12px;min-height:225px;padding:20px;justify-content:space-between}
+[data-layout=grid] .job .value{font-size:30px;display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+[data-layout=grid] .job .state{align-self:start}
+[data-layout=grid] .client{width:100%}
+@media(max-width:1000px){
+  nav,main{padding-inline:24px}
+  .board{gap:14px}
+  .job{padding-inline:12px;gap:8px;grid-template-columns:85px minmax(0,1fr) 102px}
+  .client{font-size:15px}
+  [data-layout=grid] .job{padding:16px}
+  [data-layout=grid] .client{font-size:15px}
+  .links button{padding-inline:12px}
+}
+</style></head>
+<body>
+<header><nav><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="white" stroke-width="2.2"><path d="M1 5h8M5 1v8M23 5h8M27 1v8M1 27h8M5 23v8M23 27h8m-4-4v8"/><circle cx="16" cy="16" r="7" stroke-width="4.5"/></svg>Оттиск <small>Производство</small></div><div class="identity">Сейчас <time>11:20</time></div></nav></header>
+<main>
+<div class="headline"><h1></h1><div class="links" aria-label="Сортировка"></div></div>
+<div class="board">
+ <section id="queue" aria-label="Заказы смены"></section>
+ <aside>
+   <div class="meta"><h2></h2><span class="state"></span></div>
+   <div class="info"><h3></h3><p></p></div>
+   <div class="metric"></div>
+   <button id="action"></button><p id="note" role="status"></p>
+ </aside>
+</div>
+</main>
+<script>
+const [flow,layout,style]=(document.documentElement.dataset.choice||'next.side.countdown').split('.')
+Object.assign(document.body.dataset,{flow,layout,style})
+const $=s=>document.querySelector(s)
+const data=[
+  [1042,'Фонд «Маяк»','Плакат','80','12:00','На проверке',40],
+  [1041,'Бюро «Северо-Западная архитектурная мастерская»','Каталог','350','13:15','Готов',115],
+  [1043,'Смена','Листовка','2 000','15:30','Готов',250],
+  [1044,'Атлас','Буклет','500','16:40','В печати',320]
+]
+const title={next:'Что печатать дальше?',hours:'Сроки этой смены',size:'Тиражи в работе',check:'Что задерживает печать?',compare:'Сравнить тиражи',clock:'Пульт смены'}
+$('h1').textContent=title[flow]
+const started=new Set()
+const labels={next:'По готовности',hours:'По сроку',size:'По тиражу',check:'На проверке',compare:'Сравнение',clock:'По номеру'}
+const orders={next:[1,2,0,3],hours:[0,1,2,3],size:[2,3,1,0],check:[0,1,3,2],compare:[1,2,3,0],clock:[1,0,2,3]}
+let selected=orders[flow][0],sort=flow
+const status=i=>started.has(i)?'В печати':data[i][5]
+const stateClass=i=>status(i)==='В печати'?'active':status(i)==='Готов'?'ready':''
+const left=m=>m>=60?Math.floor(m/60)+' ч '+m%60+' мин':m+' мин'
+const copies=i=>Number(data[i][3].replace(' ',''))
+const amount=(flow,i)=>{
+ const [id,client,product,qty,at,state,mins]=data[i]
+ if(flow==='size')return [qty,'шт. · № '+id,product+' · к '+at]
+ if(flow==='clock')return ['№ '+id,product,qty+' шт. · к '+at]
+ if(flow==='compare')return [at,'№ '+id,product+' · '+qty+' шт. · ещё '+left(mins)]
+ return [at,'№ '+id,product+' · '+qty+' шт.']
+}
+function draw(){
+ const options=[...new Set([flow,'hours','size','clock'])].slice(0,3)
+ $('.links').innerHTML=options.map(t=>'<button data-sort="'+t+'" aria-pressed="'+(t===sort)+'">'+labels[t]+'</button>').join('')
+ const order=sort==='next'?[...orders.hours].sort((a,b)=>Number(status(b)==='Готов')-Number(status(a)==='Готов')):orders[sort]
+ $('#queue').innerHTML=order.map(i=>{
+   const [id,client,product,qty,at,state,mins]=data[i]
+   const [num,caption,info]=amount(flow,i)
+   const gauge=flow==='hours'||flow==='size'?'<span class="gauge"><span style="width:'+Math.round((flow==='hours'?mins/340:copies(i)/2000)*100)+'%"></span></span>':''
+   return '<button class="job" data-i="'+i+'" aria-pressed="'+(i===selected)+'"><span class="value">'+num+'<small>'+caption+'</small></span><span class="client">'+client+'<small>'+info+'</small></span><span class="state '+stateClass(i)+'">'+status(i)+'</span>'+gauge+'</button>'
+ }).join('')
+ const [id,client,product,qty,at,orig,mins]=data[selected],st=status(selected)
+ $('h2').textContent='Заказ № '+id
+ $('aside .state').className='state '+stateClass(selected)
+ $('aside .state').textContent=st
+ $('h3').textContent=client
+ $('.info p').textContent=product+' · '+qty+' шт.'
+ const [key,value,desc]={
+   countdown:['Осталось до сдачи',left(mins),'К '+at],
+   timeline:['Сдать к',at,'Ещё '+left(mins)],
+   copies:['Тираж, шт.',qty,'Сдать к '+at],
+   state:['Статус заказа',st,'Срок · '+at],
+   due:['Время сдачи',at,'Осталось '+left(mins)],
+   number:['Проверить номер','№ '+id,'Сдать к '+at]
+ }[style]
+ const rule=style==='timeline'?'<div class="ruler">'+'<i></i>'.repeat(25)+'<b style="left:'+Math.round(mins/340*100)+'%"></b></div>':''
+ $('.metric').innerHTML='<small>'+key+'</small><strong>'+value+'</strong>'+rule+'<div class="caption">'+desc+'</div>'
+ const action=$('#action')
+ action.disabled=orig!=='Готов'
+ action.textContent=started.has(selected)?'Отменить запуск':orig==='В печати'?'В печати':'В печать'
+ action.classList.toggle('cancel',started.has(selected))
+ $('#note').textContent=started.has(selected)?'Запуск можно отменить':orig==='На проверке'?'Дождитесь проверки':orig==='В печати'?'Уже запущен':'Можно запускать'
+}
+$('#action').onclick=()=>{
+ if(data[selected][5]!=='Готов')return
+ if(started.has(selected))started.delete(selected)
+ else started.add(selected)
+ draw()
+}
+$('#queue').onclick=e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ selected=+b.dataset.i;draw()
+ $('[data-i="'+selected+'"]').focus({preventScroll:true})
+}
+$('.links').onclick=e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ sort=b.dataset.sort;draw()
+ $('[data-sort="'+sort+'"]').focus()
+}
+draw()
+</script>
+</body></html>

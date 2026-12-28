@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Оттиск — Очередь печати</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f6f5f1;color:#1b1b1a;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;margin:0;font-variant-numeric:tabular-nums}
+main{max-width:1370px;margin:auto;padding:0 3.2vw}
+header,.brand,.clock,.ticketline,dl div,.status{display:flex;align-items:center}
+header,.ticketline,dl div{justify-content:space-between}
+header{height:73px;border-bottom:1px solid #d5d4ce}
+.brand{font-size:24px;letter-spacing:-.9px;font-weight:750;gap:8px}
+.clock{font-size:16px;gap:11px;color:#565651}
+.clock time{font-weight:600;letter-spacing:-.5px;font-size:22px;color:#1b1b1a}
+h1{font-size:34px;letter-spacing:-1.3px;font-weight:650;margin:27px 0 22px}
+.workplace{display:grid;grid-template-columns:1fr minmax(280px,32%);gap:28px}
+.head,label{display:grid;grid-template-columns:92px 1fr 146px;align-items:center;gap:12px;padding:0 19px}
+.head{font-size:15px;height:40px;color:#5e5e58;align-items:start;padding-top:5px}
+label{background:#fff;cursor:pointer;min-height:110px;position:relative;margin-bottom:8px;border-radius:6px;outline:1px solid #e0dfd9;outline-offset:-1px}
+label:last-child{margin-bottom:0}
+input{position:absolute;inset:0;cursor:pointer;width:100%;height:100%;opacity:0;margin:0}
+label:hover{outline-color:#99afea}
+label:has(:checked){outline:2px solid #1546d5;outline-offset:-2px;background:#f1f5ff}
+label:has(:focus-visible),button:focus-visible{outline:2px solid #1b1b1a;outline-offset:3px}
+label time{font-weight:600;font-size:22px;letter-spacing:-.6px}
+label:has(:checked) time{color:#1546d5}
+.order{display:grid;gap:5px;padding:12px 0;font-size:15px}
+.order b{font-size:17px;font-weight:600;line-height:1.24;letter-spacing:-.25px}
+.order span{color:#5d5d59}
+.status{font-size:15px;justify-content:space-between;gap:5px}
+label:has(:checked) .status:after{content:"";width:8px;height:8px;border-top:2px solid #1546d5;border-right:2px solid #1546d5;transform:rotate(45deg);margin-right:3px}
+aside{background:#1546d5;color:white;display:flex;flex-direction:column;border-radius:7px;padding:26px}
+.ticketline{font-size:15px}
+.ticketline svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round}
+h2{font-size:29px;letter-spacing:-.9px;margin:17px 0 9px}
+aside p{font-size:18px;margin:0;line-height:1.33;font-weight:500;letter-spacing:-.25px;min-height:84px}
+dl{border-top:1px dashed #91aaf5;margin:16px 0 20px;padding-top:11px}
+dl div{min-height:37px;gap:10px}
+dt{font-size:15px;color:#e3eaff}
+dd{margin:0;font-size:16px;font-weight:550}
+button{cursor:pointer;border:none;background:#fff;color:#1546d5;font:inherit;font-weight:600;font-size:17px;padding:15px 8px;border-radius:5px;margin-top:auto;min-height:52px}
+button:enabled:hover{background:#eef1fd}
+button:disabled{background:#c9d4f7;color:#364b86;cursor:not-allowed}
+button:focus-visible{outline-color:#fff}
+@media(max-width:1000px){
+ main{padding:0 22px}
+ .workplace{gap:18px}
+ .head,label{grid-template-columns:74px 1fr 124px;padding:0 14px;gap:10px}
+ .order b{font-size:16px}
+ aside{padding:22px}
+}
+</style>
+<main>
+ <header>
+  <div class="brand"><svg aria-hidden="true" width="31" height="31" viewBox="0 0 31 31" fill="#1546D5"><path d="M1 1H22V7H7V22H1ZM9 9H30V30H9ZM14 14V25H25V14Z" fill-rule="evenodd"/></svg>Оттиск</div>
+  <div class="clock">Сейчас <time>11:20</time></div>
+ </header>
+ <h1>Очередь печати</h1>
+ <div class="workplace">
+  <section role="radiogroup" aria-label="Выберите заказ">
+   <div class="head"><span>Сдача</span><span>Заказ</span><span>Статус</span></div>
+  </section>
+  <aside aria-labelledby="job">
+   <div class="ticketline">Выбранный заказ<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7M6 18H2V9h20v9h-4M6 15h12v7H6zM16 12h2"/></svg></div>
+   <div aria-live="polite">
+    <h2 id="job"></h2>
+    <p></p>
+    <dl><div><dt>Тип</dt><dd></dd></div><div><dt>Тираж</dt><dd></dd></div><div><dt>Сдача</dt><dd></dd></div><div><dt>Статус</dt><dd></dd></div></dl>
+   </div>
+   <button></button>
+  </aside>
+ </div>
+</main>
+<script>
+const jobs = [
+  {id:1042, client:'Фонд «Маяк»', type:'Плакат', copies:'80', due:'12:00', status:'На проверке'},
+  {id:1041, client:'Бюро «Северо-Западная архитектурная мастерская»', type:'Каталог', copies:'350', due:'13:15', status:'Готов'},
+  {id:1043, client:'Смена', type:'Листовка', copies:'2 000', due:'15:30', status:'Готов'},
+  {id:1044, client:'Атлас', type:'Буклет', copies:'500', due:'16:40', status:'В печати'}
+];
+const list = document.querySelector('section');
+const action = document.querySelector('button');
+for (const job of jobs) {
+  const label = document.createElement('label');
+  label.innerHTML = '<input type="radio" name="order" value="'+job.id+'"><time>'+job.due+'</time>'+
+    '<span class="order"><span>№ '+job.id+'</span><b>'+job.client+'</b><span>'+job.type+' · '+job.copies+' экз.</span></span>'+
+    '<span class="status">'+job.status+'</span>';
+  list.append(label);
+  label.querySelector('input').checked = job.id === 1041;
+}
+function showJob() {
+  const selection = list.querySelector(':checked');
+  const job = jobs.find(item => item.id === Number(selection.value));
+  const status = job.started ? 'В печати' : job.status;
+  selection.parentElement.querySelector('.status').textContent = status;
+  document.querySelector('h2').textContent = '№ ' + job.id;
+  document.querySelector('aside p').textContent = job.client;
+  const details = [job.type, job.copies + ' экз.', job.due, status];
+  document.querySelectorAll('dd').forEach((field, index) => field.textContent = details[index]);
+  action.textContent = job.started ? 'Отменить запуск' : 'В печать';
+  action.setAttribute('aria-label', action.textContent + ', заказ ' + job.id);
+  action.disabled = job.status !== 'Готов';
+  action.hidden = job.status === 'В печати';
+  action.onclick = () => {
+    job.started = !job.started;
+    showJob();
+  };
+}
+list.onchange = showJob;
+showJob();
+</script>
+</html>

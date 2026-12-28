@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лента · Северный ветер</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f9f8f2;color:#132d50;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+main{max-width:480px;min-height:100svh;display:flex;flex-direction:column;margin:auto}
+header{position:relative;isolation:isolate;flex:1 0 324px;max-height:395px;padding:20px 22px;background:#d9ecf4}
+.sea{position:absolute;inset:auto 0 0;width:100%;height:100%;z-index:-1}
+.bar,.brand,.session,.action,.summary div{display:flex;align-items:center}
+.bar,.summary div{justify-content:space-between}
+.brand{gap:7px;font-size:19px;font-weight:700;letter-spacing:-.7px}
+.age{font-size:14px;border:1px solid #72879b;border-radius:20px;padding:3px 8px}
+h1{font:normal clamp(48px,13.4vw,60px)/.93 Georgia,"Times New Roman",serif;letter-spacing:-2.3px;margin:26px 0 14px}
+h1 i{display:block}
+p{font-size:14px;margin:0}
+section{padding:27px 22px 24px}
+.schedule{display:grid;grid-template-columns:24% 1fr;gap:12px}
+.date{font:normal 25px/1 Georgia,serif;margin:3px 0}
+.date span{font-size:56px;display:block;letter-spacing:-2px}
+button{font:inherit;color:inherit;cursor:pointer;background:none;padding:0;border:none;text-align:left}
+button:focus-visible{outline:3px solid #1243b1;outline-offset:3px}
+button:disabled{cursor:default}
+.session{width:100%;height:80px;gap:12px;border-top:1px solid #b5c3cc;position:relative}
+.session:last-child{border-bottom:1px solid #b5c3cc}
+.session b{font-size:25px;font-weight:600;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.session small{display:block;font-size:14px;color:#51657e;margin-top:3px}
+.session strong{margin-left:auto;text-align:right;font-size:17px;font-weight:600}
+.session:after{content:"";height:24px;width:24px;flex:none;border-radius:50%;border:1.5px solid #71869c}
+.session[aria-pressed=true]{color:#1243b1}
+.session[aria-pressed=true]:after{background:#1243b1;border-color:#1243b1}
+.session[aria-pressed=true]:before{content:"";position:absolute;right:9px;top:31px;width:6px;height:12px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.session:disabled,.session:disabled small{color:#697683}
+.session:disabled:after{background:linear-gradient(135deg,transparent 47%,#98a6b0 48% 52%,transparent 53%);border-color:#98a6b0}
+.session:disabled strong small{font-size:13px;font-weight:400}
+.action{width:100%;justify-content:space-between;gap:12px;border-radius:30px;background:#1243b1;color:white;font-size:17px;font-weight:600;padding:0 21px;height:56px;margin-top:26px}
+.action:disabled{background:#dce7ee;color:#52687d}
+.action span{font-weight:500;font-size:14px;margin-left:auto}
+.summary{height:240px;border-block:1px solid #b5c3cc;padding:13px 0}
+.summary h2{margin:0 0 18px;font-size:24px;letter-spacing:-.7px}
+.summary div{height:53px;color:#51657e}
+.summary strong{font-size:19px;color:#132d50}
+@media(max-width:370px){header,section{padding-inline:17px}.session{gap:9px}.action{gap:9px;padding-inline:16px}}
+</style>
+<main>
+<header>
+ <svg class="sea" viewBox="0 0 390 350" preserveAspectRatio="xMidYMax slice" role="img" aria-label="На синем утёсе над волнами стоит белый маяк, над ним кружат чайки">
+  <defs>
+   <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#bcdce9"/><stop offset="1" stop-color="#f8f5de"/></linearGradient>
+   <filter id="fiber"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3"/><feColorMatrix type="saturate" values="0"/></filter>
+   <path id="gull" d="M0 5Q6 1 11 4Q15-2 22 1Q16 1 12 7Q5 3 0 5z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H390V350H0z"/>
+  <g fill="#fdfcf3" opacity=".8"><path d="M390 76l-53 40 -91 32 61-28 -28 6 54-22zM390 123l-67 30 49-11 -83 33 101 -20zM0 226l130 -8 -69 12 125 -10 -186 20zM0 62l121-25 -45 15 79-14 -74 21z"/></g>
+  <g fill="#142e55"><use href="#gull" transform="translate(272 75) rotate(-17) scale(1.45)"/><use href="#gull" transform="translate(329 94) rotate(12) scale(.8)"/><use href="#gull" transform="translate(240 145) rotate(-20)"/><use href="#gull" transform="translate(193 162) rotate(14) scale(.65)"/></g>
+  <path fill="#85b1ca" d="M0 242l25 4 7 3 31 1 33 9 44-1 75 13H0z"/>
+  <path fill="#477dae" d="M0 258l184 9 173-19 33 1v101H0z"/>
+  <path fill="#9cc5d7" d="M0 260l150 14 -33-8 193 1 -310 11zM0 281l106-2 48 6z"/>
+  <path fill="#fffdf5" d="M291 164h16l10 80h-38z"/>
+  <path fill="#769cbc" d="M303 166h5l11 76h-9z"/>
+  <path fill="#193452" d="M287 160h24l-4 9h-16zM290 146h18v14h-18zM286 146l13-10 13 10zM298 130h2v8h-2zM292 216h6v22h-6zM296 182h4v8h-4zM284 202h29l-1-8h-27z"/>
+  <path fill="#ffcc72" d="M292 148h6v9h-6zM300 148h5v9h-5z"/>
+  <path stroke="#193452" fill="none" stroke-width="1.5" d="M286 161v-8h26v8z"/>
+  <path fill="#fffdf5" d="M318 225l13-13 22 2 15 8v17h-50z"/>
+  <path fill="#183554" d="M315 225l15-15h25l17 15h-28l-14-12-11 12zM325 227h5v11h-5zM349 229h5v6h-5z"/>
+  <path fill="#275283" d="M390 229l-25 5-48-2-42 5-20-4-20 8-7 11-27 4-11 11-25 6-16 11 45 4 196 47z"/>
+  <path fill="#132f55" d="M390 253l-14-5-23 8-16-11-34 2-23 22 8-20-39 24-37 29-20 22 198 18z"/>
+  <path fill="#648eaa" d="M248 240l33-5-41 22-23 6 23-14zM325 249l-15 9-25 32 46-40z"/>
+  <path fill="#143d75" d="M0 292q53-7 103 8t93-5l-20 21 87-11 127-26v71H0z"/>
+  <path fill="#a2c6d9" d="M0 312q47-14 103 2L38 311l64 12q45 8 104-17l-26 20 48-5-63 12H0z"/>
+  <path fill="#f9f8f2" d="M0 324q55-7 96 4t112-2l34-12-13 13 60-9-33 10 101-26-26 17 59-15v46H0z"/>
+  <path fill="#f9f8f2" d="M0 276q34 4 66 13l-48-5 32 9-50-8zM141 298q52-29 85-24l-54 21 32-19zM190 306q32-26 68-28l-13 7 32-4-43 13 13-7z"/>
+  <path fill="none" stroke="#f9f8f2" d="M18 298q50-9 99 7t96-19M57 276q67 5 87 13M240 309l64-19M105 318q46 9 69-9"/>
+  <path filter="url(#fiber)" opacity=".14" d="M0 0H390V323H0z"/>
+ </svg>
+ <div class="bar"><div class="brand"><svg aria-hidden="true" width="31" height="22" viewBox="0 0 31 22" fill="none" stroke="currentColor" stroke-width="3"><path d="M1 8Q7 0 15 5T30 2M1 14Q7 6 15 11T30 8M1 20Q7 12 15 17T30 14"/></svg>Лента</div><span class="age">16+</span></div>
+ <h1>Северный <i>ветер</i></h1>
+ <p>Авторское кино &nbsp;·&nbsp; 2026 &nbsp;·&nbsp; 1 ч 48 мин</p>
+</header>
+<section aria-label="Сеансы на 18 мая">
+ <div class="schedule">
+  <h2 class="date"><span>18</span> мая</h2>
+  <div id="times">
+   <button class="session" aria-pressed="false"><span><b>16:20</b><small>Зал 1</small></span><strong>450 ₽</strong></button>
+   <button class="session" aria-pressed="false"><span><b>18:40</b><small>Зал 2</small></span><strong>590 ₽</strong></button>
+   <button class="session" disabled><span><b>21:10</b><small>Зал 1</small></span><strong>690 ₽<small>Распродан</small></strong></button>
+  </div>
+  <div id="summary" class="summary" hidden>
+   <h2 tabindex="-1">Ваш сеанс</h2><div>Начало<strong></strong></div><div>Кинозал<strong></strong></div><div>Стоимость<strong></strong></div>
+  </div>
+ </div>
+ <button class="action" disabled><b>Продолжить</b><span></span><svg aria-hidden="true" width="23" height="20" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M0 10h22m-8-8 8 8-8 8"/></svg></button>
+</section>
+</main>
+<script>
+const times = document.querySelector('#times'), summary = document.querySelector('#summary')
+const action = document.querySelector('.action'), sessions = times.querySelectorAll('button:enabled')
+let selection, description
+for (const session of sessions) session.onclick = () => {
+  selection = session
+  for (const other of sessions) other.setAttribute('aria-pressed', other === session)
+  const [time, hall, price] = [...session.querySelectorAll('b,small,strong')].map(field => field.textContent)
+  description = time + ' · ' + price
+  action.querySelector('span').textContent = description
+  summary.querySelectorAll('strong').forEach((field, i) => field.textContent = [time, hall, price][i])
+  action.disabled = false
+}
+action.onclick = () => {
+  const reviewing = summary.hidden
+  times.hidden = reviewing
+  summary.hidden = !reviewing
+  action.querySelector('b').textContent = reviewing ? 'Изменить сеанс' : 'Продолжить'
+  action.querySelector('span').textContent = reviewing ? '' : description
+  action.querySelector('svg').style.transform = reviewing ? 'rotate(180deg)' : ''
+  if (reviewing) summary.querySelector('h2').focus()
+  else selection.focus()
+}
+</script>
+<script>(function apply(parts,kind,values,css){
+  const all=s=>[...document.querySelectorAll(s)]
+  const times=values.times||{}
+  if(kind==='calendar'){
+    if(times.theme==='Кинозал')css+='#times .session{color:#211e1a;background:#ede5d4;border-color:#827d73;border-radius:0}#times .session[aria-pressed=true]{color:white;background:#211e1a}#times .session small{color:inherit}#times .session:disabled{background:#efeadf;color:#635f59}'
+    const style=document.createElement('style')
+    style.textContent=css
+    document.head.append(style)
+    if(times.behavior==='Радиогруппа'){
+      const box=document.querySelector('#times'),items=all('#times button:enabled')
+      box.setAttribute('role','radiogroup')
+      box.setAttribute('aria-label','Выбор сеанса')
+      for(const [i,b] of items.entries()){
+        b.setAttribute('role','radio')
+        b.setAttribute('aria-checked','false')
+        b.tabIndex=i?-1:0
+        b.addEventListener('click',()=>items.forEach(el=>{
+          el.setAttribute('aria-checked',String(el===b))
+          el.tabIndex=el===b?0:-1
+        }))
+        b.onkeydown=e=>{
+          if(!['ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].includes(e.key))return
+          e.preventDefault()
+          const next=items[(i+(/Right|Down/.test(e.key)?1:-1)+items.length)%items.length]
+          next.click()
+          next.focus()
+        }
+      }
+    }
+  }
+  for(const [id,patch] of Object.entries(values)){
+    const selector=parts[id].selector
+    for(const [key,value] of Object.entries(patch)){
+      if(['layout','theme','behavior'].includes(key))continue
+      let targets=all(selector)
+      if(id==='times'&&['calendar','ticket'].includes(kind)){
+        const row=kind==='calendar'?'.session':'.ticket'
+        if(key==='fontSize')targets=all(selector+' '+row+' '+(kind==='calendar'?'b':'time'))
+        else if(key==='gap' && kind==='calendar' && times.layout!=='Билеты'){
+          for(const node of targets){node.style.display=node.hidden?'none':''}
+          const style=document.createElement('style')
+          style.textContent='#times:not([hidden]){display:grid;height:240px}#times .session{height:auto;min-height:0}'
+          document.head.append(style)
+        }else if(!['gap','padding'].includes(key))targets=all(selector+' '+row)
+      }
+      if(kind==='queue'&&id==='list'&&key==='fontSize')targets=all('.job b')
+      for(const el of targets){
+        if(key==='text'){
+          el.textContent=value
+          el.style.whiteSpace='pre-line'
+        }else if(key==='columns'){
+          if(value==='Срок справа'){
+            el.style.gridTemplateColumns='1fr 108px 66px'
+            el.firstElementChild.style.order='1'
+          }
+        }else if(key==='split'){
+          if(value==='Слева'){
+            el.style.gridTemplateColumns='1fr 1.56fr'
+            el.querySelector('aside').style.order='-1'
+          }
+        }else{
+          if(key==='height'&&kind==='calendar'&&id==='poster')el.style.flex='none'
+          if(key==='backgroundColor'&&id==='action'){
+            const style=document.createElement('style')
+            style.textContent=selector+':enabled:not(.undo){background:'+value+'}'
+            document.head.append(style)
+          }else el.style[key]=value+(typeof value==='number'?'px':'')
+        }
+      }
+    }
+  }
+})(...[{"poster":{"name":"Постер и маяк","selector":"header","fields":["padding","height","backgroundColor"],"example":""},"title":{"name":"Заголовок","selector":"h1","fields":["text","fontSize","color","fontWeight","letterSpacing"],"example":"Северный ветер"},"caption":{"name":"Описание","selector":"header p","fields":["text","fontSize","color","fontWeight","letterSpacing"],"example":"Авторское кино · 2026 · 1 ч 48 мин"},"date":{"name":"Дата слева","selector":".date span","fields":["fontSize","color","fontWeight","letterSpacing","marginTop"],"example":""},"times":{"name":"Выбор сеанса","selector":"#times","fields":["layout","theme","behavior","fontSize","gap","color","backgroundColor","borderRadius"],"example":""},"action":{"name":"Кнопка с итогом","selector":".action","fields":["height","marginTop","padding","gap","backgroundColor","borderRadius","fontSize","color","fontWeight","letterSpacing"],"example":""},"summary":{"name":"Сводка","selector":"#summary h2","fields":["text","fontSize","color","fontWeight","letterSpacing"],"example":"Ваш сеанс"}},"calendar",{"times":{"layout":"Билеты"}},"#times:not([hidden]){\n display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; height:240px; align-items:center;\n}\n#times .session{\n display:grid; grid-template-rows:24px 1fr 53px; gap:0;\n height:196px; padding:16px 0 8px; border:0; border-radius:8px;\n position:relative; text-align:center; justify-items:center; align-items:center;\n color:#132d50; background:#e2ebef; min-width:0;\n mask:radial-gradient(circle at 0 calc(100% - 61px), transparent 3.8px,#000 4.5px) left/51% 100% no-repeat,\n      radial-gradient(circle at 100% calc(100% - 61px), transparent 3.8px,#000 4.5px) right/51% 100% no-repeat;\n}\n#times .session span{grid-row:2}\n#times .session b{font-size:clamp(18px,5.25vw,21px);letter-spacing:-.7px;font-weight:650}\n#times .session small{color:inherit;font-size:13px;font-weight:400;margin:4px 0}\n#times .session strong{border-top:1px dashed #7e94a9;width:100%;margin:0;padding:16px 0 0;text-align:center;grid-row:3;align-self:stretch;font-size:16px}\n#times .session::after{grid-row:1;width:17px;height:17px;border-color:#637b8d}\n#times .session[aria-pressed=true]{background:#1243b1;color:white}\n#times .session[aria-pressed=true]::after{border-color:white;background:white}\n#times .session[aria-pressed=true]::before{right:calc(50% - 3px);top:22px;border-color:#1243b1;width:4px;height:8px}\n#times .session[aria-pressed=true] strong{border-color:#b9d1ff}\n#times .session:disabled{background:#ecece8;color:#555f69}\n#times .session:disabled::after{content:\"\";border-color:transparent;background:none}\n#times .session:disabled strong small{position:absolute;top:17px;font-size:12px;letter-spacing:-.35px;left:0;right:0;font-weight:510}\n#times .session:disabled strong{text-decoration:line-through}\n#times .session:focus-visible{outline:2px solid #1243b1;outline-offset:-3px}\n#times .session[aria-pressed=true]:focus-visible{outline-color:white}"])</script></html>

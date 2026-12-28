@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Северный ветер · Лента</title>
+<style>
+*{box-sizing:border-box}
+:root{background:#0b1c22;color:#f8f6ea;font:15px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+body,h1,h2,p{margin:0}
+body{min-width:320px;max-width:520px;margin:auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default}
+button:focus-visible{outline:3px solid white;outline-offset:3px}
+.poster{position:relative;isolation:isolate;height:max(390px,calc(100svh - 306px));max-height:570px;display:flex;flex-direction:column;justify-content:space-between;padding:20px 21px 17px;overflow:hidden}
+.art{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+header,.line,.buy,.brand{display:flex;align-items:center;justify-content:space-between}
+.brand{gap:7px;letter-spacing:-.7px;font-size:21px;font-weight:650}
+.age{font-size:13px;font-weight:500;line-height:24px;border:1px solid #fff9;border-radius:6px;padding:0 6px}
+h1{font:normal clamp(54px,15.8vw,72px)/.93 Georgia,"Times New Roman",serif;letter-spacing:-.045em;margin-left:-2px}
+h1 em{display:block;font-weight:normal}
+.meta{margin-top:22px;font-size:14px;color:#d0dedb;display:flex;align-items:center;gap:10px}
+.meta i{height:3px;width:3px;border-radius:50%;background:#afbfbb}
+main{padding:9px 20px 20px}
+.line{height:44px}
+h2{font-size:22px;font-weight:550;letter-spacing:-.6px}
+.day{font-size:14px;color:#b1c6c6}
+.shows{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 25px}
+.shows button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;border:1px solid #49636a;border-radius:13px;padding:13px 11px;background:#152b32;text-align:left;position:relative;height:114px}
+.shows b{font-size:23px;letter-spacing:-.8px;font-weight:550;font-variant-numeric:tabular-nums}
+.shows small{font-size:13px;color:#bcd1d2}
+.shows span{font-size:16px;margin-top:auto;font-weight:500}
+.shows button:disabled{background:transparent;color:#91a7ab;border-color:#263e44}
+.shows button:disabled small{color:inherit}
+.shows button:disabled span{font-size:13px}
+.shows button[aria-pressed=true]{background:#293730;border-color:#ffe69c;color:#ffe69c;box-shadow:inset 0 0 0 1px}
+.shows button[aria-pressed=true] small{color:inherit}
+.shows button[aria-pressed=true]:after{content:"";position:absolute;top:23px;right:11px;width:9px;height:4px;border:solid;border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.buy{border-top:1px solid #2c4247;padding-top:18px}
+output{color:#bfd0cf;font-size:14px;line-height:1.35}
+output b{display:block;color:#fff4d7;font-weight:550;font-size:19px}
+.next,.back{display:flex;align-items:center;justify-content:center;gap:19px;font-weight:600;letter-spacing:-.25px;height:55px;padding:0 22px;background:#ffe69c;color:#172222;border:0;border-radius:28px;font-size:16px}
+.next:disabled{background:#263b41;color:#a8bbbc}
+dialog{background:#132931;color:inherit;margin:auto auto 0;padding:24px 23px 34px;border:none;border-radius:23px 23px 0 0;width:min(100%,520px);max-width:100%}
+dialog::backdrop{background:#061015b8}
+dialog p{color:#bed3d1;margin-bottom:12px}
+dialog h2{font:normal 32px Georgia,"Times New Roman",serif}
+dl{margin:22px 0 26px}
+dl div{display:flex;justify-content:space-between;border-top:1px solid #385057;padding:14px 0}
+dt{color:#bed3d1}dd{font-weight:550;margin:0}
+.back{width:100%}
+@media(max-width:370px){.shows button{padding-inline:9px}.shows button[aria-pressed=true]:after{right:7px}.next{padding-inline:19px;gap:13px}}
+</style>
+<div class="poster">
+  <svg class="art" viewBox="0 0 390 434" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x2=".16" y2="1">
+        <stop stop-color="#214851"/><stop offset=".23" stop-color="#789b9e"/><stop offset=".47" stop-color="#eed9af"/><stop offset=".61" stop-color="#d5cdaf"/>
+      </linearGradient>
+      <linearGradient id="sea" x2=".09" y2="1">
+        <stop stop-color="#94a7a1"/><stop offset=".3" stop-color="#496d73"/><stop offset="1" stop-color="#153338"/>
+      </linearGradient>
+      <linearGradient id="mist" x2="0" y2="1">
+        <stop offset=".38" stop-color="#0b1c22" stop-opacity="0"/>
+        <stop offset=".63" stop-color="#0b1c22" stop-opacity=".36"/>
+        <stop offset=".9" stop-color="#0b1c22" stop-opacity=".92"/>
+        <stop offset="1" stop-color="#0b1c22"/>
+      </linearGradient>
+      <linearGradient id="coat">
+        <stop stop-color="#111f25"/><stop offset=".6" stop-color="#25383d"/><stop offset=".95" stop-color="#10212a"/><stop offset="1" stop-color="#927160"/>
+      </linearGradient>
+      <filter id="grain"><feTurbulence baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/></filter>
+      <filter id="soft"><feGaussianBlur stdDeviation="7"/></filter>
+      <path id="gull" d="M0 0q5 -3 10 1q3 -7 13 -7q-9 2 -12 10q-4 -5 -11 -4"/>
+      <pattern id="waves" width="172" height="27" patternUnits="userSpaceOnUse" fill="#d1dbd4">
+        <path d="M2 3h83L49 4zm29 15h65L77 19zm57 -9h77l-61 1zm55 15H89l-16 -1zM0 13h31l-11 1z"/>
+      </pattern>
+    </defs>
+    <path fill="url(#sky)" d="M0 0h390v434H0z"/>
+    <g filter="url(#soft)" fill="#fff1d2" opacity=".37">
+      <path d="M-50 150L265 85 -12 161zM-35 132L163 84 -55 126zM225 122L424 69 415 82z"/>
+      <circle cx="92" cy="158" r="44"/>
+    </g>
+    <circle cx="92" cy="158" r="34" fill="#ffefcb"/>
+    <path fill="#8e9990" d="M0 189l13 -3 15 1 43 -9 12 4 25 -1 19 5 35 -7 16 1 36 -7 43 14 29 -6 104 5v31H0z"/>
+    <path fill="#627e80" d="M0 176l27 7 19 2 21 9 23 2 50 9 39 -5 22 -6 17 2 22 -6 12 3 12 -4 24 -7 57 9 45 4v20H0z"/>
+    <path fill="url(#sea)" d="M0 205h390v229H0z"/>
+    <path fill="url(#waves)" opacity=".55" d="M0 208h390v223H0z"/>
+    <path fill="#ffeac1" opacity=".62" d="M66 207h47l-28 3 17 2 -35 2 22 2 -12 2 39 1 -52 3 24 1 -14 3 36 2 -33 3 -14 2 45 1 -24 3 -7 1 23 1 -32 2 40 4 -24 1 26 6 -33 1 21 3 -36 2 50 5 -34 3 43 3 -67 2 41 -5 -48 -4 33 -4 -21 -4 33 -3 -20 -6 7 -6 -37 -1 28 -4 -7 -3 15 -2 -32 -1 24 -4 -17 -2 23 -6 -20 -3 14 -3z"/>
+    <path fill="#293f44" d="M390 172l-28 12 -10 -1 -43 13 -29 17 -54 8 73 4 91 -4zM0 196l47 11 19 5 -66 1z"/>
+    <g fill="#203237"><use href="#gull" transform="translate(137 100) rotate(-8)"/><use href="#gull" transform="translate(171 84) scale(.66)"/><use href="#gull" transform="translate(112 95) rotate(14) scale(.5)"/><use href="#gull" transform="translate(183 119) scale(.44)"/></g>
+    <path fill="#172b31" d="M390 245l-41 12 -13 -3 -31 14 -42 -2 -20 11 -28 -2 -10 8 -31 3 -59 31L0 335v99h390z"/>
+    <g>
+      <path fill="#15242a" d="M277 136q-13 -2 -21 7c-8 9 -3 24 -19 32c-15 8 -33 -1 -46 15c11 -9 25 0 37 -6q-18 15 -43 11c29 10 37 -6 56 -6l29 -13 2 -20z"/>
+      <g fill="none" stroke="#1b2c30" stroke-width="1.1">
+        <path d="M266 141c-23 -1 -20 46 -69 27M261 146c-14 3 -18 25 -42 29s-29 -6 -48 3M266 150c-14 26 -18 32 -60 36M257 152c-10 42 -71 19 -83 37M256 157c-38 49 -52 28 -73 47M262 170c-17 18 -52 37 -69 29M263 139c-18 4 -18 28 -38 28"/>
+      </g>
+      <path fill="#1a2529" d="M266 179q-9 -6 -9 -21q0 -22 17 -23q12 -1 18 10l-1 6 6 7 -4 2 -1 3 -1 3q0 6 -7 5l-1 9 -12 9z"/>
+      <path fill="#d6af87" d="M288 143l4 2 -1 6 6 7 -4 2 -1 3 -1 3q0 6 -7 5l-4 -2q9 2 10 -4l1 -5 -2 -1 5 -2 -5 -5z" opacity=".85"/>
+      <path fill="url(#coat)" d="M258 175l23 -2 8 10 -2 7q13 13 14 31l-1 24 8 36 6 39 -10 14 2 53 -49 5 -4 -55 -67 -29 20 -29 12 -50q2 -28 34 -43z"/>
+      <path fill="#14272c" d="M250 199l-7 54 -31 43 16 -54zM280 210l4 58 16 54 -25 -33zM265 178l-42 9 -19 -2 -11 8 -24 4 15 5 23 -4 26 1z"/>
+      <path fill="#c68557" d="M284 172l-29 1 -26 10 -24 2 -24 12 -30 6 25 1 33 -9 20 -1 37 -11 21 -3z"/>
+    </g>
+    <path filter="url(#grain)" opacity=".18" d="M0 0h390v434H0z"/>
+    <path fill="url(#mist)" d="M0 0h390v434H0z"/>
+  </svg>
+  <header>
+    <div class="brand"><svg width="26" height="23" viewBox="0 0 26 23" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 21L8 2h18l-8 19zm8-3 10-6.5L12 5z"/></svg>Лента</div>
+    <span class="age">16+</span>
+  </header>
+  <div>
+    <h1>Северный <em>ветер</em></h1>
+    <p class="meta">Авторское кино<i></i>2026<i></i>1 ч 48 мин</p>
+  </div>
+</div>
+<main>
+  <div class="line"><h2 id="date">18 мая</h2><span class="day">Понедельник</span></div>
+  <div class="shows" role="group" aria-labelledby="date">
+    <button aria-pressed="false"><b>16:20</b><small>Зал 1</small><span>450 ₽</span></button>
+    <button aria-pressed="false"><b>18:40</b><small>Зал 2</small><span>590 ₽</span></button>
+    <button disabled><b>21:10</b><small>Зал 1 · <s>690 ₽</s></small><span>Мест нет</span></button>
+  </div>
+  <div class="buy">
+    <output>Выберите<br>сеанс</output>
+    <button class="next" disabled>Продолжить<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 10h17m-7 -7 7 7 -7 7"/></svg></button>
+  </div>
+</main>
+<dialog aria-labelledby="title">
+  <p>Ваш сеанс</p>
+  <h2 id="title">Северный ветер</h2>
+  <dl>
+    <div><dt>Дата</dt><dd>18 мая</dd></div>
+    <div><dt>Начало</dt><dd></dd></div>
+    <div><dt>Зал</dt><dd></dd></div>
+    <div><dt>Цена билета</dt><dd></dd></div>
+  </dl>
+  <form method="dialog"><button class="back">Изменить сеанс</button></form>
+</dialog>
+<script>
+const choices = document.querySelectorAll('.shows button:enabled')
+const next = document.querySelector('.next')
+const details = document.querySelectorAll('dd')
+for (const choice of choices) {
+  choice.onclick = () => {
+    for (const other of choices) other.setAttribute('aria-pressed', other === choice)
+    const [time, hall, price] = Array.from(choice.children, node => node.textContent)
+    document.querySelector('output').innerHTML = time + ' · ' + hall + '<b>' + price + '</b>'
+    details[1].textContent = time
+    details[2].textContent = hall.slice(4)
+    details[3].textContent = price
+    next.disabled = false
+  }
+}
+next.onclick = () => document.querySelector('dialog').showModal()
+</script>
+</html>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лента · Сеансы 18 мая</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;background:#201826;color:#fff4ea;--plum:#281e32;--pink:#fec6b5;--paper:#f0e9fa;--muted:#665a70}
+body{min-width:320px;max-width:480px;margin:auto;padding:0 16px 21px}
+h1,h2,p{margin:0}
+header,.feature,.heading,.date,.logo,.stub{display:flex;align-items:center}
+header{height:66px;justify-content:space-between;padding:0 3px}
+.logo{font-size:23px;font-weight:650;letter-spacing:-.9px;gap:7px}
+.date{font-size:15px;gap:8px;color:#eddfef;font-weight:500}
+.feature{display:grid;grid-template-columns:42% 1fr;gap:17px}
+.poster{width:100%;height:auto;max-height:249px;border-radius:4px;display:block}
+h1{font-size:clamp(29px,8.35vw,40px);font-weight:550;letter-spacing:-.055em;line-height:1.04;color:var(--pink)}
+.film{margin:19px 0 15px;color:#ebdfef;line-height:1.7;font-size:14px}
+.age{font-size:13px;border:1px solid #9c8da6;border-radius:5px;padding:2px 6px}
+.heading{justify-content:space-between;margin:26px 2px 16px}
+h2{font-size:21px;font-weight:550;letter-spacing:-.7px}
+.heading span{font-size:14px;color:#c7b8cc}
+.ticket{position:relative;background:var(--paper);color:var(--plum);border-radius:16px;display:grid;grid-template-columns:50% 50%;min-height:clamp(336px,calc(100svh - 389px),440px)}
+.ticket:before,.ticket:after{content:"";position:absolute;background:#201826;width:21px;height:21px;border-radius:50%;left:50%;transform:translateX(-50%)}
+.ticket:before{top:-11px}.ticket:after{bottom:-11px}
+.options{display:grid;gap:7px;grid-template-rows:repeat(3,1fr);padding:19px 12px;border-right:2px dashed #c3b4cf}
+button{font:inherit;cursor:pointer;color:inherit;border:0}
+button:disabled{cursor:default}
+button:focus-visible{outline:3px solid #9d3661;outline-offset:2px}
+.options button{background:#fffcff;border-radius:10px;padding:9px 12px;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;position:relative;gap:3px;line-height:1.2}
+.options b{font-size:27px;font-weight:600;letter-spacing:-.9px;font-variant-numeric:tabular-nums}
+.options span{font-size:14px;letter-spacing:-.25px}
+.options i{width:15px;height:15px;position:absolute;right:13px;top:calc(50% - 17px);border:1.5px solid #87778e;border-radius:50%}
+.options button[aria-pressed=true]{background:var(--plum);color:white}
+.options button[aria-pressed=true] i{background:var(--pink);border:none}
+.options button[aria-pressed=true] i:after{content:"";position:absolute;left:4px;top:5px;width:6px;height:3px;border:solid var(--plum);border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.options button:disabled{background:transparent;color:#706178}
+.options small{font-size:13px;font-weight:600}
+.stub{padding:21px 13px;flex-direction:column;justify-content:space-between;text-align:center}
+.stub>span{font-size:13px;text-transform:uppercase;letter-spacing:1.4px;font-weight:600;color:var(--muted)}
+.empty svg{margin:0 auto 15px;display:block}
+.empty{color:var(--muted);font-size:15px}
+.go,.edit{background:var(--plum);color:white;font-size:15px;letter-spacing:-.4px;font-weight:600;border-radius:9px;height:49px;width:100%;padding:0 5px}
+.go:disabled{background:#d9cfe3;color:#6b6076}
+.chosen{display:grid;gap:4px}
+.chosen b{font-size:32px;font-weight:600;line-height:1;letter-spacing:-1.6px}
+.chosen strong{font-size:23px;font-weight:550;margin-top:22px;border-top:1px solid #c3b4cf;padding-top:14px;letter-spacing:-.8px}
+.summary{border-radius:16px;overflow:hidden;background:var(--paper);color:var(--plum)}
+.summary h2{padding:24px 20px 2px;font-size:25px}
+.when{display:grid;grid-template-columns:1fr 1fr auto;margin:27px 20px 31px}
+.when div{font-size:14px;color:var(--muted)}
+.when b{display:block;color:var(--plum);margin-top:3px;font-size:21px;letter-spacing:-.5px;font-weight:600}
+.end{border-top:2px dashed #c3b4cf;padding:21px}
+.end p{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.end b{font-size:23px;font-weight:600;letter-spacing:-.5px}
+[hidden]{display:none}
+@media(max-width:370px){.options span{font-size:13px}.options button{padding-inline:10px}.options i{right:11px}.ticket{min-height:365px}.stub{padding-inline:11px}.feature{gap:14px}}
+</style>
+<header>
+  <div class="logo"><svg width="26" height="26" viewBox="0 0 26 26" fill="#fec6b5" aria-hidden="true"><path fill-rule="evenodd" d="M1 22q6 -1 8 -11Q11 2 17 2a8 8 0 0 1 0 16h-5q-5 9 -11 4zm14 -9 6 -4 -6 -3z"/></svg>Лента</div>
+  <div class="date"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1.5" y="3" width="15" height="13" rx="3"/><path d="M5 1v4m8 -4v4M2 7h14"/></svg>Пн, 18 мая</div>
+</header>
+<section class="feature">
+  <svg class="poster" viewBox="0 0 150 232" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="lilac" x2=".3" y2="1">
+        <stop stop-color="#7556ae"/><stop offset=".5" stop-color="#b497d9"/><stop offset=".85" stop-color="#fac5bd"/>
+      </linearGradient>
+      <linearGradient id="skin" x1="1" x2="0" y2=".3">
+        <stop stop-color="#ffe2c5"/><stop offset=".55" stop-color="#f8a892"/><stop offset="1" stop-color="#a35172"/>
+      </linearGradient>
+      <path id="star" d="M0 -7Q0 0 5 0Q0 0 0 7Q0 0 -5 0Q0 0 0 -7" fill="#fff5df"/>
+      <filter id="dust"><feTurbulence baseFrequency=".7" numOctaves="3"/></filter>
+    </defs>
+    <path d="M0 0h150v232H0z" fill="url(#lilac)"/>
+    <use href="#star" x="125" y="31"/><use href="#star" x="72" y="18"/><use href="#star" x="30" y="29"/>
+    <path d="M106 12l1 2 -2 1zM8 16h2v2H8zM141 66h2v2h-2zM91 33h2v2h-2zM45 10h1v2h-1zM87 7h2v2h-2z" fill="#fff8d5"/>
+    <path fill="#241b39" d="M-5 81C41 47 65 21 97 48Q128 61 113 99Q96 113 101 148L58 196L-5 177Z"/>
+    <path fill="url(#skin)" d="M87 55Q109 58 116 80L116 95L128 111L119 115L119 121L116 124L118 127L115 130L114 139Q110 144 96 141L91 165L104 183L40 185L66 130L55 103Z"/>
+    <path fill="#813d62" d="M119 121L109 123L116 125L118 127L113 127L109 123L116 120ZM110 113L115 113L113 111ZM96 141Q87 138 80 129L92 158Z"/>
+    <path fill="#281933" d="M94 92Q103 96 115 90L109 95L115 94Q104 99 94 92M91 88Q103 82 114 87L104 83L98 84Z"/>
+    <path fill="#261b39" d="M-4 86C46 90 60 19 98 50C111 60 81 80 82 95Q82 109 68 123C97 118 92 139 64 152C42 162 44 185 4 196L-4 211Z"/>
+    <path fill="#4a3062" d="M-5 112C39 106 75 82 82 65C77 101 24 113 -5 140ZM-8 165Q38 133 74 132Q25 157 -8 181Z"/>
+    <g fill="none" stroke="#291b3b">
+      <path stroke-width="2.1" d="M103 56C60 8 34 71 -12 45M93 57C49 19 36 96 -20 65M89 54C116 80 57 78 100 117M78 77C81 111 111 126 80 154M88 87C53 128 53 187 -20 172"/>
+      <path d="M101 57C43 5 45 74 -11 38M117 84C108 39 73 38 40 56C17 70 -6 21 -10 32M99 48C59 15 38 80 -6 68M89 56C134 93 74 86 110 112"/>
+    </g>
+    <path fill="#17132d" d="M-10 253L0 205Q65 174 103 154L135 206L150 211L156 238Z"/>
+    <path fill="#bc6081" d="M102 151L116 173Q79 195 56 194Q31 193 -21 228L-18 205Q22 168 39 171Q61 168 102 151Z"/>
+    <path fill="#f69792" d="M98 154Q43 187 26 182L-12 214Q20 199 42 195Q83 190 112 169Z"/>
+    <g fill="none" stroke="#d7a1dd" stroke-width=".75">
+      <path d="M-20 106Q41 110 80 67M-23 89Q14 111 71 64M-20 149Q27 125 64 122M-15 177Q43 139 74 133M-7 75Q24 89 53 59M-32 119Q64 111 76 89"/>
+    </g>
+    <use href="#star" x="40" y="116"/><use href="#star" x="14" y="148"/><use href="#star" x="57" y="72"/>
+    <path filter="url(#dust)" opacity=".16" d="M0 0h150v232H0z"/>
+  </svg>
+  <div>
+    <h1>Северный ветер</h1>
+    <p class="film">Авторское кино<br>2026 · 1 ч 48 мин</p>
+    <span class="age">16+</span>
+  </div>
+</section>
+<main>
+  <div class="heading"><h2 id="heading">Выберите сеанс</h2><span>18 мая</span></div>
+  <div class="ticket">
+    <div class="options" role="group" aria-labelledby="heading">
+      <button aria-pressed="false"><b>16:20</b><span>Зал 1 · 450 ₽</span><i></i></button>
+      <button aria-pressed="false"><b>18:40</b><span>Зал 2 · 590 ₽</span><i></i></button>
+      <button disabled><b>21:10</b><span>Зал 1 · <s>690 ₽</s></span><small>Мест нет</small></button>
+    </div>
+    <div class="stub">
+      <span>Ваш сеанс</span>
+      <div aria-live="polite">
+        <div class="empty">
+          <svg width="69" height="62" viewBox="0 0 69 62" fill="none" stroke="#78618e" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+            <g transform="rotate(-23 34 31)"><path d="M7 14H62V24a7 7 0 0 0 0 14V48H7V38a7 7 0 0 0 0 -14Z"/><path d="M45 14V48" stroke-dasharray="4 4"/><path d="M28 22L37 31L28 40L19 31Z"/></g>
+          </svg>
+          Сеанс пока<br>не выбран
+        </div>
+        <div class="chosen" hidden><b></b><span></span><strong></strong></div>
+      </div>
+      <button class="go" disabled>Продолжить</button>
+    </div>
+  </div>
+  <section class="summary" hidden>
+    <h2>Северный ветер</h2>
+    <div class="when">
+      <div>Дата<b>18 мая</b></div>
+      <div>Начало<b></b></div>
+      <div>Зал<b></b></div>
+    </div>
+    <div class="end">
+      <p>Цена билета <b></b></p>
+      <button class="edit">Изменить сеанс</button>
+    </div>
+  </section>
+</main>
+<script>
+const buttons = document.querySelectorAll('.options button:enabled')
+const preview = document.querySelector('.chosen')
+const ticket = document.querySelector('.ticket')
+const summary = document.querySelector('.summary')
+const go = document.querySelector('.go')
+const edit = document.querySelector('.edit')
+for (const button of buttons) {
+  button.onclick = () => {
+    for (const other of buttons) other.setAttribute('aria-pressed', other === button)
+    const time = button.querySelector('b').textContent
+    const [hall, price] = button.querySelector('span').textContent.split(' · ')
+    const details = summary.querySelectorAll('b')
+    preview.children[0].textContent = details[1].textContent = time
+    preview.children[1].textContent = hall
+    details[2].textContent = hall.slice(4)
+    preview.children[2].textContent = details[3].textContent = price
+    preview.hidden = false
+    document.querySelector('.empty').hidden = true
+    go.disabled = false
+  }
+}
+function showSummary(open) {
+  ticket.hidden = open
+  summary.hidden = !open
+  document.querySelector('#heading').textContent = open ? 'Ваш сеанс' : 'Выберите сеанс'
+  if (open) edit.focus()
+  else ticket.querySelector('[aria-pressed=true]').focus()
+}
+go.onclick = () => showSummary(true)
+edit.onclick = () => showSummary(false)
+</script>
+</html>

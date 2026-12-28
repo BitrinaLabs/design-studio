@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Очередь печати · Оттиск</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;background:#f6f5f1;color:#1b1b1a;--blue:#1546d5;--line:#deded9;--gray:#62625f;--wash:#edf1fc}
+body,h1,p{margin:0}
+body{min-width:860px}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.wrap{width:93%;max-width:1380px;margin:auto}
+header .wrap,.logo,.clock,.tabs,button,.status,.note{display:flex;align-items:center}
+header .wrap{height:72px;justify-content:space-between}
+.logo{font-size:24px;line-height:1;font-weight:750;letter-spacing:-.9px;gap:10px}
+.clock{font-size:18px;gap:9px;font-weight:600;letter-spacing:-.25px}
+.clock svg{color:var(--gray)}
+h1{font-size:36px;font-weight:650;letter-spacing:-1.45px;margin:35px 0 22px}
+button{font:inherit;cursor:pointer;background:transparent;color:inherit;padding:0;border:none;justify-content:center;gap:7px;letter-spacing:-.15px;font-weight:550}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.tabs{gap:28px;border-bottom:1px solid #d5d5cf}
+.tabs button{padding:10px 0 14px;position:relative;font-size:15px;color:var(--gray)}
+.tabs button span{font-size:14px;min-width:23px;background:#e8e7e2;border-radius:5px;font-weight:500;line-height:21px}
+.tabs [aria-pressed=true],.tabs button:hover{color:var(--blue)}
+.tabs [aria-pressed=true]:after{content:"";position:absolute;bottom:-1px;height:2px;width:100%;background:var(--blue)}
+.tabs [aria-pressed=true] span{background:#dfe6fb}
+.sheet{margin-top:22px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:white}
+table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left}
+col:nth-child(1){width:9%}col:nth-child(3){width:13%}col:nth-child(4){width:10%}
+col:nth-child(5){width:10%}col:nth-child(6){width:16%}col:last-child{width:146px}
+th,td{padding:0 6px}
+th:first-child,td:first-child{padding-left:22px}
+th:last-child,td:last-child{padding-right:21px;text-align:right}
+th{height:48px;color:var(--gray);font-size:14px;font-weight:500;background:#fbfbfa}
+td{height:84px;border-top:1px solid #e6e6e2;font-variant-numeric:tabular-nums}
+td:first-child{color:var(--gray)}
+td:nth-child(2){font-weight:550;letter-spacing:-.2px;padding-right:15px}
+td:nth-child(5){font-size:17px;font-weight:600;letter-spacing:-.4px}
+.status{gap:7px;font-size:14px;font-weight:500;white-space:nowrap}
+.status svg{width:18px;height:18px}
+[data-state="На проверке"] .status{color:var(--gray)}
+[data-state="В печати"] .status{color:var(--blue)}
+.action{margin-left:auto;background:var(--blue);color:white;height:38px;width:112px;border-radius:6px;font-size:14px}
+.action:disabled{background:#f1f1ee;color:#83837f;cursor:default}
+.action:enabled:hover{background:#1037ae}
+.action.undo{background:white;border:1px solid #cdcdca;color:inherit}
+.action.undo:hover{background:var(--wash);color:var(--blue);border-color:#b5c5f3}
+.note{margin-top:18px;gap:15px;font-weight:500;min-height:36px}
+.note button{color:var(--blue)}
+#empty{padding:36px;text-align:center;border-top:1px solid var(--line);color:var(--gray)}
+.defs{position:absolute;height:0;width:0}
+[hidden]{display:none}
+@media(max-width:1000px){
+  .wrap{width:calc(100% - 48px)}
+  th:first-child,td:first-child{padding-left:15px}
+  th:last-child,td:last-child{padding-right:15px}
+  col:nth-child(1){width:8%}col:nth-child(3){width:11%}col:nth-child(4){width:9%}
+  col:nth-child(5){width:9%}col:nth-child(6){width:145px}col:last-child{width:129px}
+  .action{width:106px}
+}
+</style>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="Готов" viewBox="0 0 20 20"><g stroke="currentColor" stroke-width="1.6" fill="none"><circle cx="10" cy="10" r="8"/><path d="M6 10l3 3 5 -6"/></g></symbol>
+  <symbol id="wait" viewBox="0 0 20 20"><g stroke="currentColor" stroke-width="1.6" fill="none"><circle cx="10" cy="10" r="8"/><path d="M8 7v6m4 -6v6"/></g></symbol>
+  <symbol id="print" viewBox="0 0 20 20"><path stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none" d="M5 6V2h10v4M5 14H2V6h16v8h-3M5 11h10v7H5zM14 8.5h2"/></symbol>
+</svg>
+<header>
+  <div class="wrap">
+    <div class="logo"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#1546d5" fill-rule="evenodd" d="M1 7h6V1h24v24h-6v6H1zm6 0v18h18V7zM11 11h10v10H11z"/></svg>Оттиск</div>
+    <div class="clock"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M10 5v5l4 2"/></svg><time>11:20</time></div>
+  </div>
+</header>
+<main class="wrap">
+  <h1>Очередь печати</h1>
+  <div class="tabs" role="group" aria-label="Статус заказа">
+    <button data-filter="" aria-pressed="true">Все <span></span></button>
+    <button data-filter="Готов" aria-pressed="false">Готовы <span></span></button>
+    <button data-filter="На проверке" aria-pressed="false">На проверке <span></span></button>
+    <button data-filter="В печати" aria-pressed="false">В печати <span></span></button>
+  </div>
+  <div class="sheet">
+    <table aria-label="Заказы смены">
+      <colgroup><col><col><col><col><col><col><col></colgroup>
+      <thead><tr><th>№</th><th>Клиент</th><th>Тип</th><th>Тираж</th><th>Сдача</th><th>Статус</th><th>Действие</th></tr></thead>
+      <tbody>
+        <tr data-state="Готов"><td>1041</td><td>Бюро «Северо-Западная архитектурная мастерская»</td><td>Каталог</td><td>350</td><td>13:15</td><td></td><td><button class="action"></button></td></tr>
+        <tr data-state="На проверке"><td>1042</td><td>Фонд «Маяк»</td><td>Плакат</td><td>80</td><td>12:00</td><td></td><td><button class="action" disabled></button></td></tr>
+        <tr data-state="Готов"><td>1043</td><td>Смена</td><td>Листовка</td><td>2 000</td><td>15:30</td><td></td><td><button class="action"></button></td></tr>
+        <tr data-state="В печати"><td>1044</td><td>Атлас</td><td>Буклет</td><td>500</td><td>16:40</td><td></td><td></td></tr>
+      </tbody>
+    </table>
+    <p id="empty" hidden>Заказов с таким статусом нет</p>
+  </div>
+  <div class="note"><p role="status"></p><button hidden>Отменить запуск</button></div>
+</main>
+<script>
+const filters = document.querySelectorAll('.tabs button')
+const rows = Array.from(document.querySelectorAll('tbody tr'))
+const note = document.querySelector('.note p')
+const undo = document.querySelector('.note button')
+const icons = {'Готов':'Готов', 'На проверке':'wait', 'В печати':'print'}
+let active = ''
+function refresh() {
+  for (const button of filters) {
+    const filter = button.dataset.filter
+    button.setAttribute('aria-pressed', active === filter)
+    button.querySelector('span').textContent = rows.filter(row => !filter || row.dataset.state === filter).length
+  }
+  for (const row of rows) row.hidden = !!active && active !== row.dataset.state
+  document.querySelector('#empty').hidden = rows.some(row => !row.hidden)
+}
+for (const filter of filters) {
+  filter.onclick = () => {
+    active = filter.dataset.filter
+    note.textContent = ''
+    undo.hidden = true
+    refresh()
+  }
+}
+for (const row of rows) {
+  const button = row.querySelector('button')
+  const number = row.cells[0].textContent
+  function displayState() {
+    const state = row.dataset.state
+    row.cells[5].innerHTML = '<div class="status"><svg aria-hidden="true"><use href="#' + icons[state] + '"/></svg>' + state + '</div>'
+    if (!button) return
+    const printing = state === 'В печати'
+    button.classList.toggle('undo', printing)
+    button.textContent = printing ? 'Отменить' : 'В печать'
+    button.setAttribute('aria-label', button.textContent + ' · Заказ № ' + number)
+  }
+  displayState()
+  if (!button || button.disabled) continue
+  button.onclick = () => {
+    const send = row.dataset.state === 'Готов'
+    row.dataset.state = send ? 'В печати' : 'Готов'
+    displayState()
+    refresh()
+    note.textContent = send ? 'Заказ № ' + number + ' отправлен в печать.' : 'Запуск заказа № ' + number + ' отменён.'
+    undo.hidden = !send || !row.hidden
+    undo.onclick = () => button.click()
+    if (!undo.hidden) undo.focus()
+    else if (!row.hidden) button.focus()
+    else document.querySelector('.tabs [aria-pressed=true]').focus()
+  }
+}
+refresh()
+</script>
+</html>

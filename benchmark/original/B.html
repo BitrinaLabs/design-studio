@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лента — Северный ветер</title>
+<style>
+*{box-sizing:border-box}
+:root{background:#f8f5e9;color:#181917;font:16px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;--red:#c03523}
+body,h1,h2,p{margin:0}
+body{min-width:320px;max-width:520px;margin:auto}
+header{position:relative;isolation:isolate;height:clamp(310px,calc(100svh - 408px),430px);overflow:hidden;background:#e8e3cf;border-bottom:1px solid}
+header>svg{position:absolute;width:100%;height:100%;inset:0;z-index:-1}
+.bar,.meta,.date,.action,.total{display:flex;align-items:center;justify-content:space-between}
+.bar{margin:0 20px;height:53px;border-bottom:1px solid #181917}
+.wordmark{display:flex;align-items:center;gap:6px;letter-spacing:-.8px;font-size:19px;font-weight:900}
+.bar span{font-size:14px;font-weight:600}
+h1{font-size:clamp(47px,13.8vw,64px);line-height:.89;letter-spacing:-.07em;font-weight:800;margin:20px 17px}
+h1 span{display:block}
+.meta{position:absolute;bottom:15px;left:20px;right:20px;gap:12px;justify-content:flex-start;font-size:14px;letter-spacing:-.25px;font-weight:550}
+.meta span+span{border-left:1px solid;padding-left:12px}
+main{padding:0 20px}
+.date{height:69px;border-bottom:2px solid}
+h2{font-size:23px;letter-spacing:-.9px;line-height:1;font-weight:700}
+.date span{font-size:15px}
+.row{display:grid;grid-template-columns:30% 31% 1fr 25px;align-items:center;height:79px;border-bottom:1px solid #b5b4aa;cursor:pointer;position:relative}
+.row b{font-size:28px;letter-spacing:-1.3px;font-weight:600;font-variant-numeric:tabular-nums}
+.row strong{font-size:19px;font-weight:550;letter-spacing:-.5px}
+.row span{font-size:15px}
+.row input{appearance:none;display:block;width:24px;height:24px;margin:0;border:1.5px solid #67675d;border-radius:100%;cursor:inherit}
+.row input:checked{box-shadow:inset 0 0 0 4px #f8f5e9;background:var(--red);border:2px solid var(--red)}
+.row:has(:checked){color:var(--red)}
+.sold{color:#6e6e64;cursor:default;border-bottom-color:#181917}
+.sold span{display:grid;gap:3px}
+.sold small{font-size:13px;font-weight:600}
+.sold input{border-color:#adada4;background:linear-gradient(135deg,transparent 47%,#adada4 47% 53%,transparent 53%)}
+.sold strong{text-decoration:line-through;text-decoration-thickness:1px}
+button{cursor:pointer;border:none;font:inherit;color:white;background:var(--red);width:100%;height:57px;padding:0 17px;font-size:17px;font-weight:600;letter-spacing:-.4px;border-radius:4px}
+button:disabled{background:#dfded3;color:#69695f;cursor:default}
+.action{margin:22px 0}
+output{margin-left:auto;font-size:15px;margin-right:14px;font-weight:500;word-spacing:1px}
+:focus-visible{outline:3px solid #45415b;outline-offset:3px}
+[hidden]{display:none}
+#review{padding-top:26px}
+#review p{font-size:16px;font-weight:600;color:var(--red)}
+#review h2{margin:14px 0 25px;font-size:29px;letter-spacing:-1.25px}
+.total{border-top:1px solid;height:56px}
+.total b{font-size:19px;font-weight:600}
+#review button{margin-top:20px}
+@media(max-width:365px){.meta{gap:9px}.meta span+span{padding-left:9px}.row b{font-size:26px}.action{padding:0 14px}output{font-size:14px;margin-right:10px}}
+</style>
+<header>
+  <svg viewBox="0 0 390 332" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <filter id="paper">
+        <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3"/>
+        <feColorMatrix type="saturate" values="0"/>
+      </filter>
+      <g id="swift" fill="#171916">
+        <path d="M0 0c18 -8 39 -10 67 -8C35 -34 17 -70 13 -98C41 -52 94 -41 115 -5Q147 -1 154 10l14 5 -19 2q-9 10 -32 10C93 69 36 66 -10 96Q9 64 58 34L88 20Q51 11 14 29L44 9Z"/>
+        <path d="M75 -4Q34 -36 21 -73Q46 -34 91 -12L97 -8zM106 20Q87 44 31 66Q66 40 77 36Z" fill="#eee7d0"/>
+      </g>
+      <pattern id="ink" patternUnits="userSpaceOnUse" width="4" height="4">
+        <circle cx="2" cy="2" r=".75" fill="#5c2419"/>
+      </pattern>
+    </defs>
+    <circle cx="308" cy="211" r="100" fill="#e74429"/>
+    <circle cx="308" cy="211" r="100" fill="url(#ink)" opacity=".32"/>
+    <path d="M-25 291Q165 287 302 173M-10 280Q114 277 231 220M-10 265Q134 254 192 221M10 250Q132 234 242 185M-10 236Q108 224 155 201" fill="none" stroke="#181917" opacity=".65" stroke-width=".8"/>
+    <use href="#swift" transform="translate(192 226) rotate(-23) scale(.93 .83)"/>
+    <use href="#swift" transform="translate(97 227) rotate(-23) scale(.31)"/>
+    <use href="#swift" transform="translate(41 211) rotate(-16) scale(.18)"/>
+    <use href="#swift" transform="translate(324 244) rotate(-19) scale(.29)"/>
+    <path d="M0 287h390v45H0z" fill="#e8e3cf"/>
+    <path d="M20 287h350" stroke="#181917"/>
+    <path filter="url(#paper)" opacity=".24" d="M0 0h390v332H0z"/>
+  </svg>
+  <div class="bar">
+    <div class="wordmark"><svg width="26" height="17" viewBox="0 0 26 17" aria-hidden="true"><path fill="currentColor" d="M0 17 6 0h5L5 17zm7.5 0 6-17h5l-6 17zm7.5 0 6-17h5l-6 17z"/></svg>ЛЕНТА</div>
+    <span>16+</span>
+  </div>
+  <h1>Северный <span>ветер</span></h1>
+  <div class="meta"><span>Авторское кино</span><span>2026</span><span>1 ч 48 мин</span></div>
+</header>
+<main>
+  <form id="schedule">
+    <div class="date"><h2 id="heading">Сеансы</h2><span>Пн, 18 мая</span></div>
+    <div role="radiogroup" aria-labelledby="heading">
+      <label class="row"><b>16:20</b><span>Зал 1</span><strong>450 ₽</strong><input type="radio" name="show" value="16:20"></label>
+      <label class="row"><b>18:40</b><span>Зал 2</span><strong>590 ₽</strong><input type="radio" name="show" value="18:40"></label>
+      <label class="row sold"><b>21:10</b><span>Зал 1<small>Мест нет</small></span><strong>690 ₽</strong><input type="radio" name="show" value="21:10" disabled></label>
+    </div>
+    <button class="action" disabled>
+      Продолжить <output></output>
+      <svg width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 12h23m-9 -9 9 9 -9 9"/></svg>
+    </button>
+  </form>
+  <section id="review" hidden>
+    <p>Ваш сеанс</p>
+    <h2 tabindex="-1">Северный ветер</h2>
+    <div class="total">Дата<b>18 мая</b></div>
+    <div class="total">Начало<b id="time"></b></div>
+    <div class="total"><span id="hall"></span><b id="price"></b></div>
+    <button>Изменить сеанс</button>
+  </section>
+</main>
+<script>
+const schedule = document.querySelector('#schedule')
+const review = document.querySelector('#review')
+schedule.onchange = event => {
+  const [time, hall, price] = event.target.parentElement.children
+  for (const [id, value] of Object.entries({time, hall, price})) {
+    document.getElementById(id).textContent = value.textContent
+  }
+  schedule.querySelector('output').textContent = time.textContent + ' · ' + price.textContent
+  schedule.querySelector('button').disabled = false
+}
+schedule.onsubmit = event => {
+  event.preventDefault()
+  schedule.hidden = true
+  review.hidden = false
+  review.querySelector('h2').focus()
+}
+review.querySelector('button').onclick = () => {
+  review.hidden = true
+  schedule.hidden = false
+  schedule.querySelector(':checked').focus()
+}
+</script>
+</html>

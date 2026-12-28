@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Лента — Северный ветер</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f6f1e4;color:#221f1c;font:16px Arial,sans-serif;margin:0;font-variant-numeric:tabular-nums}
+main{max-width:480px;min-height:100svh;margin:auto;padding:17px 18px 20px;display:flex;flex-direction:column}
+header,.top,.tickets,.receipt,.sums{display:flex;align-items:center;justify-content:space-between}
+header{margin-bottom:14px}
+header b{font-size:25px;letter-spacing:-1.6px;font-weight:900}
+header b:before{content:"";display:inline-block;width:25px;height:18px;background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 9px);transform:skewX(-19deg);margin:0 6px 0 3px}
+header span{font-size:15px;font-weight:700}
+.poster{position:relative;flex:1;min-height:206px}
+.poster+div{overflow:hidden}
+svg{position:absolute;width:100%;height:100%;inset:0}
+h1{font-size:clamp(35px,10.8vw,52px);font-weight:1000;line-height:1.04;margin:15px 0 0;letter-spacing:-1.5px;white-space:nowrap;transform-origin:left;transform:scaleX(.746);width:134%;text-align:center;text-transform:uppercase}
+p{text-align:center;margin:8px 0 0;font-size:15px}
+section{padding-top:31px}
+h2{font-size:19px;letter-spacing:-.6px;margin:0}
+.top{font-weight:bold;font-size:17px;margin-bottom:14px}
+.tickets{gap:9px}
+.ticket,.receipt{position:relative;color:#221f1c;background:#e8e2d4}
+.ticket{flex:1;display:grid;place-items:center;cursor:pointer;min-height:151px;grid-template-rows:34px 32px 38px 47px;padding:0 3px}
+.ticket:before,.ticket:after,.receipt:before,.receipt:after{content:"";position:absolute;bottom:40px;width:14px;height:14px;border-radius:100%;background:#f6f1e4}
+.ticket:before,.receipt:before{left:-7px}
+.ticket:after,.receipt:after{right:-7px}
+input{appearance:none;display:block;width:19px;height:19px;border-radius:50%;border:1.4px solid #827d73;margin:5px 0 0;cursor:inherit}
+input:checked{background:white;border-color:white}
+input:checked:after{content:"";display:block;width:8px;height:4px;transform:rotate(-45deg);border:solid #221f1c;border-width:0 0 2px 2px;margin:4px 3px}
+.ticket:has(:focus-visible),button:focus-visible{outline:2px solid #ad2619;outline-offset:3px}
+.ticket:has(:checked){background:#211e1a;color:white}
+time{font-size:25px;letter-spacing:-.8px;font-weight:bold}
+.hall{align-self:start;margin-top:3px;font-size:15px}
+.price{width:calc(100% - 8px);border-top:1px dashed currentColor;text-align:center;line-height:46px;font-weight:700;font-size:18px}
+.sold{color:#706c64;cursor:default;background:#efeadf}
+.sold input{display:none}
+.sold small{font-size:14px;font-weight:500;letter-spacing:-.3px;padding-top:5px}
+button{display:block;width:100%;height:55px;margin-top:22px;border:none;background:#bd281b;color:white;cursor:pointer;font:700 17px Arial,sans-serif}
+button:disabled{background:#ded8cd;color:#686359;cursor:default}
+.receipt{flex-direction:column;align-items:stretch;justify-content:center;height:151px;background:#221f1c;color:#fff;padding:0 20px}
+.receipt:after,.receipt:before{bottom:51px}
+.sums:first-child{height:93px;font-size:18px}
+.sums:last-child{height:58px;border-top:1px dashed #ded8cd;font-size:16px}
+.sums time{font-size:41px;letter-spacing:-1.5px}
+.sums strong{font-size:21px}
+</style>
+<main>
+ <header><b>Лента</b><span>16+</span></header>
+ <div class="poster">
+  <svg viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+   <defs>
+    <filter id="paper"><feTurbulence baseFrequency=".69" numOctaves="3" type="fractalNoise" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+   </defs>
+   <rect width="360" height="260" fill="#dc3825"/>
+   <circle cx="221" cy="127" r="115" fill="#f3e5c4"/>
+   <g fill="#211e1a">
+    <path d="M259 276Q251 248 226 231L222 197Q225 181 248 183L264 183Q275 182 272 171L270 162 275 157 270 152Q280 150 274 144L272 137Q287 138 284 130L265 109Q260 102 265 96L263 89Q257 60 237 49Q194 21 146 47Q99 70 106 124Q105 171 170 188L161 212Q101 217 49 265Z"/>
+    <path d="M237 60C149 -28 67 89 -38 22Q14 79 102 64C71 92 36 83 -18 66Q42 117 126 86L150 109C65 105 53 162 -35 105Q33 180 134 132L163 124Q72 193 -21 166Q21 194 76 189L6 224Q64 224 114 196Q95 215 61 222C146 211 203 172 214 143Z"/>
+    <path d="M147 167Q98 178 63 162Q90 187 147 176ZM124 94Q47 125 -12 90Q34 131 124 102ZM137 181Q123 233 11 267Q91 265 137 216Z"/>
+   </g>
+   <g fill="#dc3825">
+    <path d="M237 67C160 7 115 118 26 86C123 122 163 18 237 67Z"/>
+    <path d="M214 94C168 81 110 169 -10 142C119 179 158 89 214 94Z"/>
+    <path d="M228 115C167 118 122 203 31 204C110 214 173 121 228 115Z"/>
+    <path d="M-20 240C102 259 140 178 230 195L239 225C162 195 119 277 -20 254Z"/>
+   </g>
+   <g fill="#f3e5c4">
+    <path d="M20 53C131 88 117 9 204 40C114 17 130 90 20 53ZM256 93L234 98 250 98Z"/>
+    <path d="M169 224Q213 191 251 227L242 225Q207 201 169 224Z"/>
+   </g>
+   <rect width="360" height="260" filter="url(#paper)" opacity=".23" style="mix-blend-mode:overlay"/>
+  </svg>
+ </div>
+ <div><h1>Северный ветер</h1><p>Авторское кино / 2026 / 1 ч 48 мин</p></div>
+ <section id="schedule">
+  <div class="top"><h2>Выберите сеанс</h2>18 мая</div>
+  <div class="tickets">
+   <label class="ticket"><input type="radio" name="show"><time>16:20</time><span class="hall">Зал 1</span><strong class="price">450 ₽</strong></label>
+   <label class="ticket"><input type="radio" name="show"><time>18:40</time><span class="hall">Зал 2</span><strong class="price">590 ₽</strong></label>
+   <label class="ticket sold"><input type="radio" name="show" disabled><small>Распродано</small><time>21:10</time><span class="hall">Зал 1</span><del class="price">690 ₽</del></label>
+  </div>
+  <button disabled id="continue">Продолжить<span aria-live="polite"></span></button>
+ </section>
+ <section id="summary" hidden>
+  <div class="top"><h2 tabindex="-1">Ваш сеанс</h2>18 мая</div>
+  <div class="receipt">
+   <div class="sums"><time></time><b></b></div>
+   <div class="sums">Цена билета<strong></strong></div>
+  </div>
+  <button id="return">Изменить выбор</button>
+ </section>
+</main>
+<script>
+const schedule = document.querySelector('#schedule');
+const summary = document.querySelector('#summary');
+const proceed = document.querySelector('#continue');
+schedule.onchange = event => {
+  const ticket = event.target.parentElement;
+  for (const selector of ['time','strong']) {
+    summary.querySelector(selector).textContent = ticket.querySelector(selector).textContent;
+  }
+  summary.querySelector('b').textContent = ticket.querySelector('.hall').textContent;
+  proceed.disabled = false;
+  proceed.querySelector('span').textContent = ' · ' + ticket.querySelector('.price').textContent;
+};
+proceed.onclick = () => {
+  schedule.hidden = true;
+  summary.hidden = false;
+  summary.querySelector('h2').focus();
+};
+document.querySelector('#return').onclick = () => {
+  summary.hidden = true;
+  schedule.hidden = false;
+  schedule.querySelector(':checked').focus();
+};
+</script>
+</html>

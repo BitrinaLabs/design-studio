@@ -1,0 +1,38 @@
+# Local tasks, previews and incomplete publication transactions
+.design-studio/
+# User inputs and generated HTML belong in a workspace, never in the client.
+/board/*/
+/board/*.json
+/board/*.html
+!/board/index.html
+/project.json
+/directions.html
+/published.json
+*.tgz
+.studio-release-*/
+.studio/
+.studio-test-*/
+.publishing
+candidate*.json
+snapshot-*.json
+view.json
+recipe.json
+*-studio.json
+*-export.json
+
+# Test data generated on this machine
+/evidence/
+/workspace-evidence/
+/proof/
+/test-results/
+/playwright-report/
+*.log
+
+# Dependencies and local settings
+node_modules/
+.env
+.env.*
+!.env.example
+*.local
+.DS_Store
+*.swp

@@ -1,0 +1,16 @@
+[
+  {"click":"#s0","name":"12 марта","text":"12 марта, 10:00"},
+  {"click":"#n2","name":"Двое","disabled":"#s1","text":"4 800 ₽"},
+  {"click":"#review","name":"Стоимость","within":".total","text":"4 800 ₽"},
+  {"click":"#back","name":"Вернуться","text":"12 марта, 10:00"},
+  {"click":"#review","name":"Повторный выбор","text":"4 800 ₽"},
+  {"click":"#confirm","name":"Записаться","text":"Вы записаны"},
+  {"click":"#move","name":"Перенос","text":"12 марта, 10:00"},
+  {"click":"#s3","name":"Новая дата","text":"14 марта, 18:00"},
+  {"click":"#review","name":"До подтверждения","text":"12 марта, 10:00"},
+  {"click":"#cancel","name":"Оставить прежнюю бронь","within":".big","text":"12 марта, 10:00"},
+  {"click":"#move","name":"Перенести снова","text":"12 марта, 10:00"},
+  {"click":"#s3","name":"Выбрать 14 марта","text":"14 марта, 18:00"},
+  {"click":"#review","name":"Проверить сумму","within":".total","text":"4 800 ₽"},
+  {"click":"#confirm","name":"Подтвердить перенос","within":".big","text":"14 марта, 18:00"}
+]

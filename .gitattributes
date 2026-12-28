@@ -1,0 +1,8 @@
+* text=auto
+*.command text eol=lf
+*.mjs text eol=lf
+*.js text eol=lf
+# Published prototype hashes depend on the exact bytes, even on a CRLF checkout.
+examples/board/**/*.html -text
+fixtures/**/*.html -text
+benchmark/original/*.html -text

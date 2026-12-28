@@ -1,0 +1,65 @@
+/* Same surface, typography and controls as the native studio views. */
+#desk{inset:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;padding:0;border:0;border-radius:0;background:var(--paper);color:var(--ink);box-shadow:none}
+#desk[open]{display:flex;flex-direction:column}
+#desk::backdrop{background:var(--paper)}
+.deskBar,.deskSides,.deskStage,.deskBody,.deskNotes,.deskIntent,.deskDiff{display:flex;min-width:0}
+.deskBar{position:relative;align-items:center;gap:6px;min-height:46px;padding:6px 10px;background:var(--sheet);border-bottom:1px solid var(--hair);flex:none}
+.deskBar b{font-size:13px;font-weight:600;margin-left:4px}
+.deskBar>button{color:var(--muted)}
+.deskBar>small{font-variant-numeric:tabular-nums}
+.deskSides{flex:1;align-items:center;justify-content:center;gap:6px}
+.deskSides button{font-weight:550;min-width:0;color:var(--muted);max-width:calc(50% - 3px);gap:8px}
+.deskSides small{font-weight:500;letter-spacing:.04em}
+.deskSides button[aria-pressed=true]{color:var(--ink);background:var(--selected)}
+.deskSides button[aria-pressed=true] small{color:var(--blue)}
+.deskBar:has(button[hidden]) .deskSides{margin-right:38px}
+.deskBody,.deskStage,.deskPane{flex:1;min-width:0;min-height:0}
+.deskStage{background:var(--hair);gap:1px}
+.deskPane{position:relative;overflow:hidden;background:var(--paper)}
+.deskSurface{position:relative;transform-origin:top left;margin:0 auto}
+.deskSurface iframe{height:100%;width:100%;display:block;border:0;background:#fff}
+.deskOutline{position:absolute;pointer-events:none;outline:2px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 9999px #0e162720;border-radius:5px;min-width:6px;min-height:6px}
+.deskOutline.old{outline-style:dashed}
+.deskSteps{order:-1;flex:none;width:clamp(182px,24vw,270px);overflow:auto;background:var(--sheet);padding:14px 10px;border-right:1px solid var(--hair)}
+.deskSteps button{display:flex;width:100%;text-align:left;justify-content:start;gap:10px;padding:9px 10px;margin-bottom:3px;white-space:normal;line-height:1.35;overflow-wrap:anywhere;color:var(--muted);font-weight:480}
+.deskSteps button span,.deskNote span{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;background:var(--paper);font-variant-numeric:tabular-nums}
+.deskSteps button[aria-pressed=true]{background:var(--selected);color:var(--ink);font-weight:570}
+.deskSteps button[aria-pressed=true] span{background:var(--ink);color:var(--sheet)}
+.deskTray{max-height:27dvh;flex:none;overflow:auto;background:var(--sheet);border-top:1px solid var(--hair);font-size:13px}
+.deskTray:empty{display:none}
+.deskNotes>div,.deskIntent>div{flex:1;min-width:0;padding:7px 12px;overflow-wrap:anywhere}
+.deskNotes>div+div,.deskIntent>div+div{border-left:1px solid var(--hair)}
+.deskNotes .deskNote{width:100%;justify-content:start;line-height:1.45;white-space:normal;overflow-wrap:anywhere;font-weight:430;text-align:left;gap:10px}
+.deskNote span{color:var(--warning);background:var(--wash);font-weight:600}
+.deskNote[aria-pressed=true] span{color:var(--sheet);background:var(--blue)}
+.deskDiff{align-items:center;flex-wrap:wrap;gap:5px;padding:10px 15px 4px}
+.deskDiff b{font-weight:600;margin-right:8px}
+.deskDiff .picker{background:var(--selected);border-radius:8px}
+.deskDiff .picker select{max-width:min(54vw,340px)}
+.deskDiff button.iconOnly{background:transparent;color:var(--muted)}
+.deskDiff button.iconOnly:hover{background:var(--hover)}
+.deskDiff button{background:var(--paper);min-height:28px;padding-block:4px}
+.deskDiff button[aria-pressed=true]{background:var(--tint)}
+.deskIntent,.deskEvidence{color:var(--muted);line-height:1.5}
+.deskEvidence{padding:4px 15px 12px;overflow-wrap:anywhere}
+.deskTray>*+.deskIntent{border-top:1px solid var(--hair)}
+@media(min-width:720px){
+  .deskSides{display:contents}
+  .deskSides button{position:absolute;max-width:calc(50% - 92px);transform:translateX(-50%)!important;left:25%}
+  .deskSides button+button{left:75%}
+  .deskBar>.deskSides+button{position:absolute;left:calc(50% - 16px)}
+}
+@media(max-width:719px){
+  .deskBar{gap:2px;padding:5px 6px}
+  .deskSides{gap:2px}
+  .deskSides button{padding-inline:7px;gap:5px}
+  .deskBar:has(button[hidden]) .deskSides{margin-right:0}
+  .deskBody{flex-direction:column}
+  .deskSteps{order:1;display:flex;width:100%;padding:6px 8px;gap:5px;border-right:0;border-top:1px solid var(--hair);scrollbar-width:thin}
+  .deskSteps button{flex:none;white-space:nowrap;margin:0;width:auto;padding:6px 8px;gap:6px}
+  .deskIntent>div,.deskNotes>div{padding:6px 10px}
+  .deskDiff{padding:8px 10px 3px}
+  .deskDiff .picker{flex:1}
+  .deskDiff .picker select{width:100%;max-width:100%}
+  .deskDiff button.iconOnly{width:28px;padding:0}
+}

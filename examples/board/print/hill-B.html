@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Заказы смены · Оттиск</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;background:#f6f5f1;color:#1b1b1a;--blue:#1546d5;--gray:#646460;--line:#dbdbd6}
+body,h1,h2,h3,p{margin:0}
+body{min-width:860px;max-width:1480px;margin:auto;padding:0 clamp(22px,3vw,49px)}
+header,.brand,.clock,.order,.details,.stamp,h2,button{display:flex;align-items:center}
+header{height:88px;border-bottom:1px solid #1b1b1a;gap:23px}
+.brand{gap:9px;font-size:25px;letter-spacing:-.9px;font-weight:750}
+h1{font-size:21px;font-weight:500;line-height:1.2;letter-spacing:-.75px;border-left:1px solid #babbb5;padding-left:22px}
+.clock{margin-left:auto;gap:10px;font-size:15px;color:var(--gray)}
+.clock time{color:#1b1b1a;font-size:23px;font-weight:600;letter-spacing:-.8px}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.1vw,36px);padding-top:32px}
+h2{font-size:21px;letter-spacing:-.65px;font-weight:600;border-bottom:2px solid;padding:0 1px 14px;gap:11px;margin-bottom:16px}
+h2 span{margin-left:auto;font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
+h2 svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linejoin:round}
+#check h2{color:var(--gray)}
+#ready h2{color:var(--blue)}
+.cards{display:grid;gap:14px}
+article{background:white;border:1px solid var(--line);border-radius:8px;padding:17px 19px}
+.order{justify-content:space-between;font-size:15px;font-variant-numeric:tabular-nums}
+.number{font-weight:550;letter-spacing:-.35px}
+.order time{font-weight:600;letter-spacing:-.3px}
+.order span{color:var(--gray);font-size:14px;margin-right:5px}
+.details{gap:14px;margin:21px 0 15px}
+.details svg{height:50px;width:50px;color:var(--blue);flex:none}
+h3{font-size:23px;line-height:1.14;font-weight:600;letter-spacing:-.85px}
+.quantity{margin-top:4px;color:var(--gray)}
+.client{letter-spacing:-.12px;line-height:1.35;font-size:15px;text-wrap:pretty}
+button{justify-content:space-between;background:var(--blue);font:inherit;font-weight:550;letter-spacing:-.15px;color:white;width:100%;height:42px;padding:0 14px;border:0;border-radius:5px;cursor:pointer;margin-top:18px}
+button:hover{background:#123bb4}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+button:disabled{background:#f0f0ee;cursor:default;color:#787874}
+button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7}
+#press button{border:1px solid var(--line);background:white;color:var(--blue)}
+#press button:hover{background:#eef1fc}
+.empty{color:var(--gray);padding:24px 12px;border:1px dashed #bfbfba;border-radius:8px;text-align:center}
+.cards:not(:empty)+.empty{display:none}
+.defs,.live{position:absolute;width:0;height:0;overflow:hidden}
+#press .cards:has(article:nth-child(3)){gap:10px}
+#press .cards:has(article:nth-child(3)) article{padding:12px 15px}
+#press .cards:has(article:nth-child(3)) .details{margin:9px 0 7px;gap:8px}
+#press .cards:has(article:nth-child(3)) .details svg{width:30px;height:30px}
+#press .cards:has(article:nth-child(3)) h3{display:inline;font-size:18px}
+#press .cards:has(article:nth-child(3)) .quantity{display:inline;margin-left:7px;white-space:nowrap;font-size:14px}
+#press .cards:has(article:nth-child(3)) button{height:32px;margin-top:9px;font-size:14px}
+@media(max-width:1000px){
+  body{padding:0 21px}
+  main{gap:15px}
+  article{padding:16px}
+  h2{font-size:20px;gap:9px}
+  .details{gap:11px}
+  .details svg{width:45px;height:45px}
+  .client{font-size:14px}
+}
+</style>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="catalog" viewBox="0 0 50 50">
+    <path d="M5 10 34 3l11 6v32l-31 6 -9 -6z" fill="#e1e8fe"/>
+    <path d="M5 10 34 3l11 6v32l-31 6 -9 -6zm0 0 9 5 31 -6M14 15v32M10 13v31" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M19 19l21 -4v11l-21 4z" fill="currentColor"/>
+  </symbol>
+  <symbol id="poster" viewBox="0 0 50 50">
+    <path d="M7 3h34v37q0 7 -6 7H7Z" fill="#e1e8fe" stroke="currentColor" stroke-width="1.8"/>
+    <circle cx="24" cy="21" r="11" fill="currentColor"/>
+    <path d="M7 46Q14 46 14 38H45Q45 47 37 47H7Z" fill="#fff" stroke="currentColor" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="sheet" viewBox="0 0 50 50">
+    <path d="M4 13 32 4l12 35 -28 9Z" fill="#e1e8fe" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M14 3h30v38H14z" fill="#fff" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M18 7h22v16H18z" fill="currentColor"/>
+    <path d="M18 28h22M18 32h17M18 36h12" stroke="currentColor" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="booklet" viewBox="0 0 50 50">
+    <path d="M3 11l15 -7 14 7 15 -7v35l-15 7 -14 -7 -15 7Z" fill="#e1e8fe" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M18 4l14 7v35l-14 -7Z" fill="currentColor"/>
+    <path d="M7 16l7 -3M7 21l7 -3M36 16l7 -3M36 21l7 -3" stroke="currentColor" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="forward" viewBox="0 0 20 20"><path d="M1 10h17m-7 -7 7 7 -7 7"/></symbol>
+  <symbol id="return" viewBox="0 0 20 20"><path d="M8 3 2 9l6 6M2 9h10q6 0 6 8"/></symbol>
+</svg>
+<header>
+  <div class="brand">
+    <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+      <circle cx="18" cy="18" r="13" fill="none" stroke="#1546d5" stroke-width="2.5"/>
+      <path d="M18 5A13 13 0 0 1 31 18H18V31A13 13 0 0 1 5 18H18Z" fill="#1546d5"/>
+      <path d="M18 0v36M0 18h36" stroke="#1546d5" stroke-width="1.5"/>
+    </svg>
+    Оттиск
+  </div>
+  <h1>Заказы смены</h1>
+  <div class="clock">Сейчас <time>11:20</time></div>
+</header>
+<main>
+  <section id="check" aria-labelledby="checkTitle">
+    <h2 id="checkTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 6 6M7 10.5h7"/></svg>На проверке<span></span></h2>
+    <div class="cards">
+      <article data-number="1042">
+        <div class="order"><div class="number">№ 1042</div><div><span>Сдача</span><time>12:00</time></div></div>
+        <div class="details">
+          <svg aria-hidden="true"><use href="#poster"/></svg>
+          <div><h3>Плакат</h3><div class="quantity">80 экз.</div></div>
+        </div>
+        <p class="client">Фонд «Маяк»</p>
+        <button disabled aria-label="В печать · Заказ № 1042 на проверке">В печать<svg aria-hidden="true"><use href="#forward"/></svg></button>
+      </article>
+    </div>
+  </section>
+  <section id="ready" aria-labelledby="readyTitle">
+    <h2 id="readyTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m7 12 4 4 6 -8"/></svg>Готов<span></span></h2>
+    <div class="cards">
+      <article data-number="1041">
+        <div class="order"><div class="number">№ 1041</div><div><span>Сдача</span><time>13:15</time></div></div>
+        <div class="details">
+          <svg aria-hidden="true"><use href="#catalog"/></svg>
+          <div><h3>Каталог</h3><div class="quantity">350 экз.</div></div>
+        </div>
+        <p class="client">Бюро «Северо-Западная архитектурная мастерская»</p>
+        <button aria-label="В печать · Заказ № 1041">В печать<svg aria-hidden="true"><use href="#forward"/></svg></button>
+      </article>
+      <article data-number="1043">
+        <div class="order"><div class="number">№ 1043</div><div><span>Сдача</span><time>15:30</time></div></div>
+        <div class="details">
+          <svg aria-hidden="true"><use href="#sheet"/></svg>
+          <div><h3>Листовка</h3><div class="quantity">2 000 экз.</div></div>
+        </div>
+        <p class="client">Смена</p>
+        <button aria-label="В печать · Заказ № 1043">В печать<svg aria-hidden="true"><use href="#forward"/></svg></button>
+      </article>
+    </div>
+    <p class="empty">Готовых заказов нет</p>
+  </section>
+  <section id="press" aria-labelledby="pressTitle">
+    <h2 id="pressTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V2h12v6M6 17H2V8h20v9h-4M6 14h12v8H6zM17 11h2"/></svg>В печати<span></span></h2>
+    <div class="cards">
+      <article data-number="1044">
+        <div class="order"><div class="number">№ 1044</div><div><span>Сдача</span><time>16:40</time></div></div>
+        <div class="details">
+          <svg aria-hidden="true"><use href="#booklet"/></svg>
+          <div><h3>Буклет</h3><div class="quantity">500 экз.</div></div>
+        </div>
+        <p class="client">Атлас</p>
+      </article>
+    </div>
+  </section>
+  <p class="live" role="status"></p>
+</main>
+<script>
+const ready = document.querySelector('#ready .cards')
+const press = document.querySelector('#press .cards')
+function count() {
+  for (const section of document.querySelectorAll('section')) {
+    section.querySelector('h2 span').textContent = section.querySelectorAll('article').length
+  }
+}
+for (const button of ready.querySelectorAll('button')) {
+  const card = button.closest('article')
+  const number = card.dataset.number
+  button.onclick = () => {
+    const send = card.parentElement === ready
+    const destination = send ? press : ready
+    const due = card.querySelector('time').textContent
+    const later = Array.from(destination.children).find(other => other.querySelector('time').textContent > due)
+    destination.insertBefore(card, later || null)
+    const label = send ? 'Отменить запуск' : 'В печать'
+    button.firstChild.textContent = label
+    button.setAttribute('aria-label', label + ' · Заказ № ' + number)
+    button.querySelector('use').setAttribute('href', send ? '#return' : '#forward')
+    count()
+    document.querySelector('.live').textContent = 'Заказ № ' + number + (send ? ' в печати.' : ' готов к печати. Запуск отменён.')
+    if (button.matches(':focus-visible') || document.activeElement === document.body) button.focus({preventScroll:true})
+  }
+}
+count()
+</script>
+</html>

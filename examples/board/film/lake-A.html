@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лента · Северный ветер</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#f8f6f2;background:#101b23;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+main{max-width:500px;min-height:100svh;margin:auto;display:flex;flex-direction:column}
+header{position:relative;isolation:isolate;flex:1 0 310px;max-height:405px;padding:22px;overflow:hidden}
+.art{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.bar,.brand,.head,.date,.details div,button{display:flex;align-items:center}
+.bar,.head,.details div{justify-content:space-between}
+.brand{gap:7px;letter-spacing:-.7px;font-size:21px;font-weight:700}
+.age{font-size:13px;border:1px solid #ffffff88;border-radius:6px;padding:3px 6px}
+h1{font:normal clamp(38px,10.8vw,52px)/1.07 Georgia,"Times New Roman",serif;margin:25px 0 9px;letter-spacing:-1.6px}
+p{margin:0;font-size:14px;color:#eff4f5;display:flex;gap:9px;align-items:center}
+p span:before{content:"";display:inline-block;width:3px;height:3px;vertical-align:middle;border-radius:50%;background:#ccd8dc;margin-right:9px}
+section{padding:18px 22px 24px}
+.head{height:30px;margin-bottom:18px}
+h2{font-size:21px;letter-spacing:-.65px;margin:0;font-weight:600}
+.date{font-size:15px;gap:7px;color:#e8ebea}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:none;text-align:left}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:disabled{cursor:default}
+.options{display:grid;gap:8px}
+.slot{border:1px solid #3c4b56;background:#1a2934;height:68px;padding:0 16px;gap:14px;border-radius:14px;font-variant-numeric:tabular-nums}
+.slot:before{content:"";width:18px;height:18px;box-shadow:inset 0 0 0 1.5px #8f9da8;border-radius:50%}
+.slot b{font-size:22px;letter-spacing:-.5px;font-weight:600}
+.hall,.slot:disabled{font-size:15px;color:#b1bec8}
+.cost{margin-left:auto;font-size:17px;font-weight:600;text-align:right}
+.slot small{display:block;font-size:12px;font-weight:400;margin-top:3px}
+.slot:disabled{background:transparent;border-color:#2d3a44;color:#95a5b0}
+.slot:disabled .hall{color:inherit}
+.slot:disabled:before{box-shadow:inset 0 0 0 1px #52626e;background:linear-gradient(135deg,transparent 46%,#52626e 47% 53%,transparent 54%)}
+.slot[aria-pressed=true]{border-color:#ffb58b;box-shadow:inset 0 0 0 .5px #ffb58b;background:#332e2e}
+.slot[aria-pressed=true]:before{box-shadow:inset 0 0 0 2px #ffb58b,inset 0 0 0 5px #332e2e;background:#ffb58b}
+.slot[aria-pressed=true] .cost{color:#ffb58b}
+.action{justify-content:center;gap:10px;height:56px;width:100%;border-radius:14px;margin-top:22px;font-size:17px;font-weight:600;background:#ffb58b;color:#241a16}
+.action:disabled{background:#30404a;color:#acbbc5}
+.details{height:220px;border-radius:14px;padding:10px 19px;background:#1a2934}
+.details div{height:33.333%;color:#c2cdd5}
+.details div+div{border-top:1px solid #3c4b56}
+.details strong{font-size:20px;color:#f8f6f2;font-weight:600}
+.details div:last-child strong{color:#ffb58b}
+@media(max-width:370px){section,header{padding-left:18px;padding-right:18px}.slot{padding:0 13px;gap:12px}}
+</style>
+<main>
+<header>
+<svg class="art" viewBox="0 0 390 352" preserveAspectRatio="xMidYMax slice" role="img" aria-label="На заснеженном берегу фьорда в окне одинокого красного дома горит свет">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#11232f"/><stop offset=".39" stop-color="#405868"/><stop offset=".61" stop-color="#dea991"/><stop offset=".72" stop-color="#94a7ab"/><stop offset="1" stop-color="#213342"/></linearGradient>
+ <linearGradient id="snow" x2=".2" y2="1"><stop stop-color="#d0dce1"/><stop offset="1" stop-color="#4c626f"/></linearGradient>
+ <linearGradient id="dark" x2="0" y2="1"><stop stop-color="#101b23" stop-opacity="0"/><stop offset="1" stop-color="#101b23"/></linearGradient>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+ <pattern id="wind" width="97" height="82" patternUnits="userSpaceOnUse"><path d="M4 13l6 -2m2 38 3 -1m63 -9 6 -2M73 70l3 -1M27 29l5 -2M56 3l2 -1M42 54l2 -1M2 75l3 -1" stroke="#f6f9ff" stroke-width=".8" opacity=".6"/><path d="M18 57l2 -.6M49 15l3 -1M81 22l1 -.4" stroke="#fff" stroke-width="1.5"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0h390v352H0z"/>
+<path fill="#f3d9ce" opacity=".2" d="M0 194l157 -22 -23 7 162 -20 -84 19 178 -17v11l-176 17 58 -12 -272 38z"/>
+<path fill="#425b67" d="M0 185l45 -4 63 26 39 -5 16 6 12 -2 31 6 16 -7 33 -3 26 -20 11 1 43 -28 55 -10v104H0z"/>
+<path fill="#9eaeb7" d="M390 131l-21 6 -23 18 -13 1 -21 19 -13 4 -16 11 -17 4 -13 12 -36 10 -16 9 189 16z"/>
+<path fill="#304653" d="M390 129l-36 37 4 -15 -24 22 -6 -3 -46 41 8 -13 -18 6 -6 9 -21 8 -19 11 164 5z"/>
+<path fill="#e1e4e6" opacity=".49" d="M390 151l-37 33 11 -17 -41 37 25 -11 -43 34 85 -7z"/>
+<path fill="#243945" d="M0 144l26 19 26 9 18 15 26 4 25 17 37 6 22 17 -180 5z"/>
+<path fill="#889ba7" d="M0 148l17 15 32 10 21 18 -31 -11 31 25 -41 -23 -29 -5zM76 191l16 2 28 17 -16 -4z"/>
+<path fill="#8fa3ae" d="M0 226l102 -2 85 5 135 -4 68 2v68H0z"/>
+<path fill="#f4ceb5" opacity=".65" d="M75 229l217 -1 -168 3 107 3 -183 -1 156 5 -118 -1z"/>
+<path fill="#536976" d="M0 209l73 22 33 4 20 8 -126 -1zM390 199l-40 5 -39 17 -53 13 132 -4z"/>
+<path fill="url(#snow)" d="M0 247q72 1 143 7t132 -11l115 -17v126H0z"/>
+<path fill="#617783" d="M390 239l-36 8 -19 -2 -38 12 -25 -3 -29 14 92 -8 55 5z"/>
+<g stroke="#20323c" fill="none"><path d="M69 256l1 -34m-5 3h10M135 260v-24m-4 3h8M182 261v-17m-3 2h7"/><path stroke-width=".65" d="M0 216q37 17 70 9 34 17 65 14 24 11 47 7l45 7"/></g>
+<path fill="#793936" d="M218 239l16 -17 16 15 41 1v25h-73z"/>
+<path fill="#bd4c39" d="M218 239l16 -17 16 15v26h-32z"/>
+<path fill="#28343c" d="M214 240l19 -21h43l19 20 -47 1 -15 -16 -15 16z"/>
+<path fill="#c1cfd4" d="M215 237l17 -19 44 1 14 13 -25 -7 -28 -3 -4 -1 -16 17z"/>
+<path fill="#21323d" d="M265 224v-12h6v15zM228 263v-16h9v16z"/>
+<path fill="#ffd396" d="M232 233h4v5h-4zM255 246h7v8h-7zM277 246h7v8h-7zM220 246h4v7h-4z"/>
+<path fill="#cad6dc" d="M0 259q45 -6 95 4l87 4 63 -6 38 3 107 -13v54l-390 13z"/>
+<path fill="#78909f" d="M0 293l106 -3q64 -12 127 -23l-37 12 -41 8 -49 22 -106 11zM390 266q-67 -1 -155 29l-40 19 195 -11z"/>
+<path fill="#465f6e" d="M0 277l81 13 92 25 -173 7zM390 284l-135 16 -143 52h278z"/>
+<path fill="#fff" filter="url(#grain)" opacity=".2" d="M0 0h390v352H0z"/>
+<path fill="url(#wind)" opacity=".53" d="M0 2h390v350H0z"/>
+<path fill="url(#dark)" d="M0 262h390v90H0z"/>
+</svg>
+<div class="bar"><div class="brand"><svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="3.1" aria-hidden="true"><path d="M1 20L9 3h7l-7 16h7l8-17"/></svg>Лента</div><span class="age">16+</span></div>
+<h1>Северный ветер</h1>
+<p>Авторское кино <span>2026</span><span>1 ч 48 мин</span></p>
+</header>
+<section id="choose" aria-label="Выбор сеанса">
+ <div class="head"><h2>Выберите сеанс</h2><span class="date"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="4" width="16" height="14" rx="3"/><path d="M2 9h16M6 2v4m8-4v4"/></svg>18 мая</span></div>
+ <div class="options">
+  <button class="slot" aria-pressed="false"><b>16:20</b><span class="hall">Зал 1</span><span class="cost">450 ₽</span></button>
+  <button class="slot" aria-pressed="false"><b>18:40</b><span class="hall">Зал 2</span><span class="cost">590 ₽</span></button>
+  <button class="slot" disabled><b>21:10</b><span class="hall">Зал 1</span><span class="cost">690 ₽<small>Распродан</small></span></button>
+ </div>
+ <button class="action" id="next" disabled>Продолжить <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
+</section>
+<section id="review" hidden>
+ <div class="head"><h2 tabindex="-1">Ваш сеанс</h2><span class="date">18 мая</span></div>
+ <div class="details"><div>Начало<strong></strong></div><div>Кинозал<strong></strong></div><div>Стоимость<strong></strong></div></div>
+ <button class="action" id="back">Изменить сеанс</button>
+</section>
+</main>
+<script>
+const choose = document.querySelector('#choose'), review = document.querySelector('#review')
+const next = document.querySelector('#next'), slots = choose.querySelectorAll('.slot:enabled')
+let selection
+for (const slot of slots) slot.onclick = () => {
+  selection = slot
+  for (const other of slots) other.setAttribute('aria-pressed', other === slot)
+  next.disabled = false
+}
+next.onclick = () => {
+  review.querySelectorAll('strong').forEach((field, i) => field.textContent = selection.children[i].textContent)
+  choose.hidden = true
+  review.hidden = false
+  review.querySelector('h2').focus()
+}
+document.querySelector('#back').onclick = () => {
+  review.hidden = true
+  choose.hidden = false
+  selection.focus()
+}
+</script>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru" data-choice="cards"><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px system-ui;color:#101114}
+main{max-width:740px;margin:auto;padding:20px}
+#lead{padding:18px;background:oklch(0.96 0.022 265)}
+button,input{font:inherit;min-width:0}button{padding:0 16px;height:50px;border:0;border-radius:999px;color:white;background:#101114}
+input{max-width:100%;padding:8px}#tools{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+#detail{height:1600px}
+[data-choice=columns] #lead{display:grid;grid-template-columns:1fr 1fr}
+[data-choice=list] #lead{padding-top:48px}
+[data-choice=actions] #tools{flex-direction:column}
+[data-choice*=pick] #primary{width:64px;height:64px;border-radius:50%;font-size:11px;padding:0}
+[data-choice*=stack] #tools{flex-direction:column}
+[data-choice*=center] main{text-align:center}
+</style></head>
+<body><main>
+<section id="home">
+<div id="lead"><h1>Прогулки</h1></div>
+<p id="map">Северная набережная</p><p id="time">Утро</p>
+<p><input aria-label="Поиск прогулок" placeholder="Район"></p>
+<div id="tools"><button id="primary" type="button">Открыть маршрут</button>
+<button id="guide" type="button">Путеводитель</button></div></section>
+<section id="detail" hidden><h2></h2><button id="back" type="button">Назад</button></section>
+</main><script>
+const choice=document.documentElement.dataset.choice
+const get=s=>document.querySelector(s)
+if(choice==='status'){
+  get('#map').textContent='От моста до парка'
+  get('#time').textContent='10 утра · 2 км'
+}
+if(choice.includes('.')){
+  const [intro,way,layout,back]=choice.split('.')
+  get('h1').textContent=intro+' / '+way
+  get('#back').textContent=back
+}
+function show(title){
+  get('h2').textContent=title
+  get('#home').hidden=!!title
+  get('#detail').hidden=!title
+}
+get('#primary').onclick=()=>show('Путь вдоль реки')
+get('#guide').onclick=()=>show('Городские прогулки')
+get('#back').onclick=()=>show('')
+</script></body></html>

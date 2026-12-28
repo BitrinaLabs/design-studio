@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Пиала на круге</title>
+<style>
+*{box-sizing:border-box}body{display:flex;flex-direction:column;min-height:100svh;margin:0 auto;width:min(100%,480px);background:var(--paper);color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}
+header{padding:24px 20px 20px;position:relative}header svg{position:absolute;right:9px;top:17px;width:33%;height:100px}
+h1,h2,p{margin:0}h1{font:normal 37px/.99 Georgia,serif;letter-spacing:-1.6px;width:62%;margin-bottom:18px}h2{font-size:20px;letter-spacing:-.6px;margin-bottom:12px}
+header p,small{font-size:14px}main{display:flex;flex-direction:column;padding:0 20px 16px;flex:1;gap:16px}
+button{color:inherit;border:1px solid var(--line);border-radius:var(--r);background:transparent;min-height:46px;font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #b65700;outline-offset:2px}
+button:disabled{color:var(--muted);background:var(--wash);border-color:transparent;cursor:default}
+button[aria-pressed=true],.primary{background:var(--accent);border-color:var(--accent);color:white}
+.primary{font-weight:600;width:100%;height:54px}.ghost{width:100%;margin-top:7px;border:0;text-decoration:underline;text-underline-offset:4px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.row button{flex:1}
+footer{margin-top:auto}footer p{text-align:center;margin:0 0 12px;font-size:15px}
+.note{padding:12px 14px;background:var(--wash);border-radius:12px;font-size:14px}.note strong{display:block;font-size:16px;margin-bottom:3px}
+.bill{margin-top:10px}.bill h2{color:var(--accent);font-size:23px}
+.big{font:normal 38px/1.1 Georgia,serif;letter-spacing:-1.4px;margin:10px 0 18px}
+.rule{border-top:1px solid var(--line);padding:12px 0}.total{font-size:22px}
+small{display:block}button b{font-size:18px}
+.bowl{color:var(--accent)}
+body{--paper:#fbf6ed;--ink:#39251c;--accent:#953f23;--line:#cbb6a5;--wash:#ede5da;--muted:#675b51;--r:13px;}
+.calendar{display:grid;grid-template-columns:66px 1fr 1fr;gap:8px;align-items:center;text-align:center}
+.calendar button{height:67px}.calendar strong{font:normal 29px Georgia;text-align:left}.calendar span{font-size:14px}
+.calendar span:first-child{text-align:left}.empty{color:var(--muted)}
+.step{border-top:1px solid var(--line);padding-top:14px}.step button{min-width:46px;border-radius:50%;font-size:24px}output{min-width:27px;text-align:center;font-size:20px}
+</style></head>
+<body><header><h1>Пиала на круге</h1><svg class="bowl" viewBox="0 0 144 116" aria-hidden="true">
+<ellipse cx="70" cy="97" rx="66" ry="12" stroke="currentColor" fill="none" opacity=".5"/>
+<ellipse cx="70" cy="97" rx="48" ry="7" stroke="currentColor" fill="none" opacity=".5"/>
+<g transform="rotate(-8,72,48)" fill="currentColor">
+<path d="M8 36Q16 85 51 90L51 96Q70 103 93 96L93 90Q129 85 136 36Z"/>
+<ellipse cx="72" cy="36" rx="64" ry="20"/>
+<g stroke="var(--art,var(--paper))" fill="none" stroke-width="2">
+<ellipse cx="72" cy="36" rx="59" ry="16"/>
+<ellipse cx="72" cy="39" rx="43" ry="10" opacity=".7"/>
+<ellipse cx="72" cy="41" rx="25" ry="6" opacity=".7"/>
+<path d="M10 48Q26 59 72 60T134 48M17 63Q70 94 127 63M49 89Q72 96 95 89"/>
+<path d="M14 54Q73 83 130 54" stroke-dasharray="3 5" stroke-width="5"/>
+</g></g></svg><p>2 часа　·　2 400 ₽ за человека</p></header>
+<main id="app" tabindex="-1" aria-live="polite"></main>
+<script>
+const app=document.querySelector('main'),slots=[[12,'10:00',3],[12,'18:00',1],[13,'10:00',0],[14,'18:00',4]]
+let count=1,selected=-1,booked=-1,mode='pick',evening=false,moved=false
+const money=n=>(2400*n).toLocaleString('ru-RU')+' ₽'
+const date=i=>slots[i][0]+' марта, '+slots[i][1]
+const spaces=n=>n===0?'Мест нет':n+(n===1?' место':' места')
+const group=()=>count+(count===1?' человек':' человека')
+const btn=(id,text,disabled=false,active=null,css='',label='')=>'<button type="button" class="'+css+'" id="'+id+'" '+(disabled?'disabled ':'')+(active===null?'':'aria-pressed="'+active+'" ')+(label?'aria-label="'+label+'"':'')+'>'+text+'</button>'
+const can=i=>i!==booked&&slots[i][2]>=count
+const free=i=>i===booked?'Ваша бронь':spaces(slots[i][2])
+const info=()=>'<div class="note"><strong>Сейчас · '+date(booked)+'</strong>До подтверждения переноса бронь сохранится. '+group()+' · '+money(count)+'</div>'
+const cancel=()=>booked<0?'':btn('cancel','Оставить как есть',false,null,'ghost')
+const bar=(id,text,disabled,summary='')=>'<footer>'+(summary?'<p>'+summary+'</p>':'')+btn(id,text,disabled,null,'primary')+cancel()+'</footer>'
+function picker(){
+ const cell=i=>btn('s'+i,'<b>'+slots[i][1]+'</b><small>'+free(i)+'</small>',!can(i),selected===i,'',date(i)+', '+free(i))
+ const blank='<span class="empty">—</span>'
+ return '<section><h2>Выберите занятие</h2><div class="calendar"><span>Март</span><span>Утро</span><span>Вечер</span><strong>12</strong>'+cell(0)+cell(1)+'<strong>13</strong>'+cell(2)+blank+'<strong>14</strong>'+blank+cell(3)+'</div></section>'+
+ (booked<0?'<div class="row step"><b>Участники</b><div class="row">'+btn('n'+(count-1),'−',count===1,null,'','Убрать участника')+'<output>'+count+'</output>'+btn('n'+(count+1),'+',count===4,null,'','Добавить участника')+'</div></div>':'')+
+ bar('review','Продолжить · '+money(count),selected<0,selected>=0?date(selected)+' · '+group():'Выберите время')
+}
+function render(focus){
+  const change=booked>=0,done=mode==='done'
+  const summary=done?(moved?'Бронь перенесена':'Вы записаны'):change?'Проверьте перенос':'Проверьте запись'
+  const i=done?booked:selected
+  app.innerHTML=mode==='pick'?(change?info():'')+picker():
+    '<section class="bill"><h2>'+summary+'</h2>'+
+    (!done&&change?info()+'<p style="margin-top:16px">Новое время</p>':'')+
+    '<p class="big">'+date(i)+'</p>'+
+    '<div class="row rule">'+group()+'<span>'+count+' × 2 400 ₽</span></div><div class="row rule total"><b>Итого</b><b>'+money(count)+'</b></div></section>'+
+    (done?'<footer>'+btn('move','Перенести бронь',!slots.some((_,k)=>can(k)),null,'primary')+(!slots.some((_,k)=>can(k))?'<small>Нет других занятий на всю группу.</small>':'')+'</footer>':
+    '<footer>'+btn('confirm',change?'Подтвердить перенос':'Подтвердить запись',false,null,'primary')+btn('back','Изменить выбор',false,null,'ghost')+cancel()+'</footer>')
+  if(focus){const el=document.getElementById(focus);(el&&!el.disabled?el:app).focus({preventScroll:true})}
+}
+app.addEventListener('click',event=>{
+  const button=event.target.closest('button')
+  if(!button||button.disabled)return
+  const id=button.id,k=Number(id.slice(1))
+  let focus=id
+  if(id.startsWith('s')&&can(k)){selected=k}
+  if(/^n\d$/.test(id)&&booked<0){count=k;if(selected>=0&&!can(selected))selected=-1}
+  if(id.startsWith('n'))focus='n'+(count+(button.textContent==='+'?1:-1))
+  if(id==='review'&&selected>=0&&can(selected))mode='review'
+  if(id==='back'){mode='pick';focus='review'}
+  if(id==='confirm'&&selected>=0&&can(selected)){moved=booked>=0;booked=selected;mode='done'}
+  if(id==='move'){mode='pick';selected=-1;evening=!slots.some((s,j)=>can(j)&&s[1]==='10:00')}
+  if(id==='cancel'){mode='done';selected=booked;focus='move'}
+  render(focus)
+})
+render()
+</script></body></html>

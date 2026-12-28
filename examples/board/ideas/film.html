@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="ru" data-choice="">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Лента · Северный ветер</title>
+<script id="directions" type="application/json">
+{
+ "project":"film","preview":[390,740],"facts":"Северный ветер, 18 мая. 16:20 — зал 1, 450 ₽. 18:40 — зал 2, 590 ₽. 21:10 — зал 1, 690 ₽, распродан.",
+ "layers":[
+  {"title":"Как выбрать","items":[
+   ["finish","Когда выйду","Показать время выхода для каждого сеанса.",["dusk","tally"]],
+   ["price","Сначала цена","Сколько доплатить за более поздний показ.",["swifts","torn"]],
+   ["clock","Линия дня","Длина фильма в масштабе времени.",["sea","detail"]],
+   ["limit","Успею к…","Подсветить сеансы, которые заканчиваются до нужного времени.",["portrait","sheet"]],
+   ["pair","Два на выбор","Сравнить только доступные сеансы, сохранив поздний на виду.",["snow","pill"]],
+   ["room","Любимый зал","Выбрать зал, затем найти время.",["red","summary"]]
+  ]},
+  {"title":"Афиша","items":[
+   ["sea","Маяк","Светлый пейзаж и крупная антиква."],
+   ["swifts","Графика","Силуэты стрижей на бумажной афише."],
+   ["portrait","Киножурнал","Вертикальный портрет и титры справа."],
+   ["dusk","Сумерки","Ночной сеанс на тёмном фоне."],
+   ["red","Билет","Малая афиша на цветной обложке."],
+   ["snow","Фьорд","Холодный пейзаж в широком кадре."]
+  ]},
+  {"title":"Итог","items":[
+   ["detail","Время и цена","Оба значения видны прямо на кнопке."],
+   ["tally","Рядом с кнопкой","Крупное время и сумма рядом с действием."],
+   ["torn","Корешок","Стоимость отделена линией от действия."],
+   ["sheet","Сводка","Проверить билет в выезжающей снизу панели."],
+   ["pill","В одну строку","Время, зал и цена помещаются в одной строке."],
+   ["summary","Крупная сумма","Акцент на сумме к оплате."]
+  ]}
+ ],
+ "costs":{"finish":"Время выхода расчётное, без рекламы.","price":"Для выбора по времени нужен второй столбец.","clock":"Меньше пространства для цены.","limit":"Сначала надо решить, к какому часу вернуться.","pair":"Рядом можно сравнить только две доступные цены.","room":"Номер зала важнее времени."},
+ "editable":{"focus":"title","states":["Начало"],"parts":{
+  "title":{"name":"Название фильма","selector":"h1","fields":["color","letterSpacing","fontSize"]},
+  "primary":{"name":"Продолжение","selector":"#go","fields":["borderRadius","fontSize","height","backgroundColor"]},
+  "date":{"name":"Дата","selector":"#date","fields":["color","fontSize"]}
+ }}
+}
+</script>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f9f8f2;--ink:#152e50;--accent:#144bbb;--hot:#fff}body{--line:color-mix(in srgb,var(--ink) 18%,transparent);--soft:color-mix(in srgb,var(--ink) 6%,var(--paper));--dim:color-mix(in srgb,var(--ink) 73%,var(--paper))}
+body{margin:0 auto;background:var(--paper);color:var(--ink);font:15px/1.26 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;max-width:480px}
+header{position:relative;isolation:isolate;height:319px;overflow:hidden;padding:18px 20px}
+.logo,.top,.line,.row,.summary div,#footer,#go{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.top{font-weight:680;letter-spacing:-.4px;font-size:18px}
+.top small{font-size:13px;border:1px solid currentColor;border-radius:20px;padding:2px 6px;font-weight:450}
+h1,h2,p{margin:0}
+h1{font:400 clamp(45px,13.2vw,58px)/.93 Georgia,serif;letter-spacing:-.05em;position:relative}
+h1 em{display:block}
+header p{font-size:13px;font-weight:500;letter-spacing:-.1px;margin-top:12px}
+#art{position:absolute;inset:0;z-index:-1}
+#art svg{width:100%;height:100%;display:block}
+.words{margin-top:22px}
+[data-art=dusk]{--paper:#102427;--ink:#fff7df;--accent:#ffe190;--hot:#142827}
+[data-art=dusk] .words{margin-top:40px}
+[data-art=dusk] #art{background:#193433}
+[data-art=dusk] #art svg{opacity:.83}
+[data-art=dusk] h1{font-size:57px;text-shadow:0 1px 14px #0f292b55}
+[data-art=dusk] .words{position:absolute;bottom:22px;left:20px}
+[data-art=swifts]{--paper:#f4efdf;--ink:#1e1b14;--accent:#b42b18}
+[data-art=swifts] header{background:#e8e3cf}
+[data-art=swifts] #art{top:3px;bottom:-48px}
+[data-art=swifts] h1{font:750 clamp(34px,10.6vw,48px)/.96 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.06em;text-transform:uppercase}
+[data-art=swifts] h1 em{font-style:normal}
+[data-art=swifts] p{margin-top:8px;font-size:12px}
+[data-art=portrait]{--paper:#f6eee0;--ink:#2a2520;--accent:#b13724}
+[data-art=portrait] #art,[data-art=red] #art{inset:67px auto auto 20px;width:40%;height:225px}
+[data-art=portrait] .words,[data-art=red] .words{position:absolute;right:5%;top:20%;width:44%;font-size:34px}
+[data-art=portrait] h1,[data-art=red] h1{font-size:clamp(30px,8.9vw,42px);line-height:1.04}
+[data-art=portrait] .words:after,[data-art=red] .words:after{content:"Фильм  /  2026";display:block;font:500 12px/1.3 -apple-system,Arial;letter-spacing:.03em;border-top:1px solid var(--line);margin-top:24px;padding-top:12px;text-transform:uppercase}
+[data-art=portrait] .year,[data-art=red] .year{display:none}
+[data-art=portrait] header,[data-art=red] header{border-bottom:1px solid var(--line)}
+[data-art=red]{--paper:#fff8e9;--ink:#183737;--accent:#1a5557}
+[data-art=red] header{background:#193b3c;color:#fff4d7}
+[data-art=red] #art{left:auto;right:20px;transform:rotate(5deg);top:63px;height:228px}
+[data-art=red] .words{left:20px;top:21%}
+[data-art=red] h1{font-family:Arial,sans-serif;font-weight:700;letter-spacing:-.05em}
+[data-art=red] h1 em{color:#ffd799}
+[data-art=snow]{--paper:#f2f4f4;--ink:#142d37;--accent:#184957}
+[data-art=snow] header{background:#c9d5d9;color:#fff;text-shadow:0 1px 5px #0e233a8c}
+[data-art=snow] .words{margin-top:23px}
+[data-art=snow] h1{font:620 clamp(34px,10vw,43px)/.96 -apple-system,Arial;letter-spacing:-.055em}
+[data-art=snow] h1 em{font-style:normal}
+main{padding:18px 19px 20px;min-height:calc(100svh - 319px);display:flex;flex-direction:column;justify-content:space-between;gap:15px}
+button{color:inherit;background:transparent;border:none;font:inherit;cursor:pointer;text-align:inherit;padding:0}
+button:disabled{cursor:default}
+button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#choices{display:grid;min-width:0}
+.line{margin-bottom:13px}
+h2{font-size:20px;letter-spacing:-.55px;line-height:1.15}
+#date{font-weight:550;font-size:14px}
+.filters{display:flex;gap:6px;margin-bottom:12px}
+.filters button{font-size:13px;padding:8px 14px;min-height:34px;border-radius:30px;color:var(--ink);background:var(--soft);border:1px solid var(--line)}
+.filters button[aria-pressed=true]{color:var(--paper);background:var(--ink)}
+.slot{height:78px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;align-items:center;width:100%;padding:0 6px}
+.slot b{display:block;font-weight:590;font-size:24px;letter-spacing:-1px}
+.slot strong{font-size:18px;font-weight:570;letter-spacing:-.6px}
+.slot small{display:block;font-size:13px;color:var(--dim);margin-top:3px}
+.slot[aria-pressed=true]{color:var(--accent);box-shadow:inset 3px 0 var(--accent);padding-left:12px;background:var(--soft)}
+.slot:disabled{color:var(--dim)}
+.slot:disabled strong{text-decoration:line-through}
+.slot:disabled b{font-weight:460}
+.slot span:last-child{text-align:right}
+.slot .dot{width:18px;height:18px;flex-shrink:0;border:1.25px solid currentColor;border-radius:100%}
+.slot[aria-pressed=true] .dot{border-width:5px}
+.slot:disabled .dot{opacity:0}
+[data-flow=finish] .slot{display:grid;grid-template-columns:63px 17px 66px 1fr 18px;gap:6px}
+[data-flow=finish] .slot>span:nth-child(3){text-align:left}
+[data-flow=finish] .slot>span:nth-child(4){text-align:right}
+[data-flow=finish] .slot b{font-size:22px}
+[data-flow=finish] .slot span:nth-child(3) b{font-weight:400}
+[data-flow=price] .slot{border-color:var(--ink)}
+[data-flow=price] .slot strong{font:normal 32px Georgia;letter-spacing:-1.6px}
+[data-flow=price] .slot span:first-child{width:44%}
+[data-flow=price] .slot b{font-size:20px;font-weight:560}
+[data-flow=clock] .slot{display:grid;height:78px;grid-template-columns:64px 1fr 86px;gap:5px}
+.track{background:var(--line);height:3px;position:relative}
+.track i{position:absolute;background:currentColor;top:-4px;height:11px;width:25%;border-radius:8px}
+[data-flow=clock] .slot span:nth-child(3){text-align:right}
+[data-flow=clock] .slot b{font-size:20px}
+[data-flow=limit] .slot,[data-flow=room] .slot{height:62px}
+.slot.dim{color:var(--dim)}
+.slot.dim:disabled strong{opacity:.86}
+[data-flow=pair] #times{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+[data-flow=pair] .slot:enabled{display:flex;flex-direction:column;align-items:start;justify-content:center;height:158px;gap:12px;background:var(--soft);border-radius:13px;padding:15px 16px;border:1px solid var(--line)}
+[data-flow=pair] .slot[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+[data-flow=pair] .slot:disabled{grid-column:span 2;height:62px}
+[data-flow=pair] .slot b{font-size:28px}
+[data-flow=pair] .slot:disabled b{font-size:18px}
+[data-flow=pair] .slot strong{font-size:20px}
+#footer{border-top:1px solid var(--line);padding-top:16px}
+#go,.summary button{min-height:54px;padding:0 19px;background:var(--accent);color:var(--hot);font-size:16px;font-weight:630;letter-spacing:-.25px;border-radius:12px}
+#go{justify-content:center;flex:1}
+#go:disabled{color:var(--dim);background:var(--soft)}
+#go:focus-visible,.summary button:focus-visible{outline-color:var(--ink)}
+output{display:block;font-weight:550;width:44%;font-size:17px}
+output small{display:block;font-size:13px;color:var(--dim);font-weight:400}
+[data-last=detail] #go{justify-content:space-between;border-radius:28px;padding-inline:21px}
+[data-last=detail] output{display:none}
+[data-last=detail] #go small{font-size:14px;font-weight:500}
+[data-last=summary] output{font-size:23px;letter-spacing:-1px}
+[data-last=summary] #go{border-radius:4px}
+[data-last=torn] #footer{gap:0;border:0;padding:0;background:var(--soft);border-radius:6px}
+[data-last=torn] #go{border-radius:0 6px 6px 0;border-left:2px dashed var(--paper);height:68px}
+[data-last=torn] output{padding-left:14px}
+[data-last=pill] #footer{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding-top:11px}
+[data-last=pill] output{font-size:14px;text-align:center;width:auto}
+[data-last=pill] #go{border-radius:999px}
+.summary{display:grid;gap:0}
+.summary h2{font:normal 36px/1 Georgia;letter-spacing:-1.8px;margin-bottom:17px}
+.summary div{font-size:17px;border-top:1px solid var(--line);height:52px}
+.summary div b{font-weight:580}
+.summary button{font:inherit;margin-top:22px;text-align:center;font-weight:600}
+[data-last=sheet] .summary:not([hidden]){position:fixed;inset:auto 0 0;z-index:2;background:var(--paper);padding:29px 22px 40px;border-radius:24px 24px 0 0;box-shadow:0 -1px 0 var(--line),0 -300px 0 300px #14182045}
+[hidden]{display:none!important}
+@media(max-height:730px){header{height:265px}main{min-height:calc(100svh - 265px)}[data-art=red] #art,[data-art=portrait] #art{top:54px;height:188px}}
+</style></head>
+<body>
+<header>
+ <div id="art"></div>
+ <div class="top"><div class="logo"><svg aria-hidden="true" width="31" height="22" viewBox="0 0 31 22" fill="none" stroke="currentColor" stroke-width="3"><path d="M1 8Q7 0 15 5T30 2M1 14Q7 6 15 11T30 8M1 20Q7 12 15 17T30 14"/></svg>Лента</div><small>16+</small></div>
+ <div class="words"><h1>Северный <em>ветер</em></h1><p>Авторское кино <span class="year">· 2026 </span>· 1 ч 48 мин</p></div>
+</header>
+<main>
+<section id="choices">
+ <div class="line"><h2 id="caption"></h2><span id="date">18 мая</span></div>
+ <div id="filters" class="filters" hidden></div>
+ <div id="times"></div>
+</section>
+<div id="footer"><output id="current"></output><button id="go" disabled>Продолжить</button></div>
+<section class="summary" hidden>
+ <h2 tabindex="-1">Ваш сеанс</h2>
+ <div>Дата<b>18 мая</b></div>
+ <div>Показ<b id="time"></b></div>
+ <div>Билет<b id="hall"></b></div>
+ <div>Итого<b id="sum"></b></div>
+ <button id="return">Изменить сеанс</button>
+</section>
+</main>
+<template id="sea"><svg class="sea" viewBox="0 0 390 350" preserveAspectRatio="xMidYMax slice" role="img" aria-label="На синем утёсе над волнами стоит белый маяк, над ним кружат чайки">
+  <defs>
+   <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#bcdce9"/><stop offset="1" stop-color="#f8f5de"/></linearGradient>
+   <filter id="fiber"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3"/><feColorMatrix type="saturate" values="0"/></filter>
+   <path id="gull" d="M0 5Q6 1 11 4Q15-2 22 1Q16 1 12 7Q5 3 0 5z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H390V350H0z"/>
+  <g fill="#fdfcf3" opacity=".8"><path d="M390 76l-53 40 -91 32 61-28 -28 6 54-22zM390 123l-67 30 49-11 -83 33 101 -20zM0 226l130 -8 -69 12 125 -10 -186 20zM0 62l121-25 -45 15 79-14 -74 21z"/></g>
+  <g fill="#142e55"><use href="#gull" transform="translate(272 75) rotate(-17) scale(1.45)"/><use href="#gull" transform="translate(329 94) rotate(12) scale(.8)"/><use href="#gull" transform="translate(240 145) rotate(-20)"/><use href="#gull" transform="translate(193 162) rotate(14) scale(.65)"/></g>
+  <path fill="#85b1ca" d="M0 242l25 4 7 3 31 1 33 9 44-1 75 13H0z"/>
+  <path fill="#477dae" d="M0 258l184 9 173-19 33 1v101H0z"/>
+  <path fill="#9cc5d7" d="M0 260l150 14 -33-8 193 1 -310 11zM0 281l106-2 48 6z"/>
+  <path fill="#fffdf5" d="M291 164h16l10 80h-38z"/>
+  <path fill="#769cbc" d="M303 166h5l11 76h-9z"/>
+  <path fill="#193452" d="M287 160h24l-4 9h-16zM290 146h18v14h-18zM286 146l13-10 13 10zM298 130h2v8h-2zM292 216h6v22h-6zM296 182h4v8h-4zM284 202h29l-1-8h-27z"/>
+  <path fill="#ffcc72" d="M292 148h6v9h-6zM300 148h5v9h-5z"/>
+  <path stroke="#193452" fill="none" stroke-width="1.5" d="M286 161v-8h26v8z"/>
+  <path fill="#fffdf5" d="M318 225l13-13 22 2 15 8v17h-50z"/>
+  <path fill="#183554" d="M315 225l15-15h25l17 15h-28l-14-12-11 12zM325 227h5v11h-5zM349 229h5v6h-5z"/>
+  <path fill="#275283" d="M390 229l-25 5-48-2-42 5-20-4-20 8-7 11-27 4-11 11-25 6-16 11 45 4 196 47z"/>
+  <path fill="#132f55" d="M390 253l-14-5-23 8-16-11-34 2-23 22 8-20-39 24-37 29-20 22 198 18z"/>
+  <path fill="#648eaa" d="M248 240l33-5-41 22-23 6 23-14zM325 249l-15 9-25 32 46-40z"/>
+  <path fill="#143d75" d="M0 292q53-7 103 8t93-5l-20 21 87-11 127-26v71H0z"/>
+  <path fill="#a2c6d9" d="M0 312q47-14 103 2L38 311l64 12q45 8 104-17l-26 20 48-5-63 12H0z"/>
+  <path fill="#f9f8f2" d="M0 324q55-7 96 4t112-2l34-12-13 13 60-9-33 10 101-26-26 17 59-15v46H0z"/>
+  <path fill="#f9f8f2" d="M0 276q34 4 66 13l-48-5 32 9-50-8zM141 298q52-29 85-24l-54 21 32-19zM190 306q32-26 68-28l-13 7 32-4-43 13 13-7z"/>
+  <path fill="none" stroke="#f9f8f2" d="M18 298q50-9 99 7t96-19M57 276q67 5 87 13M240 309l64-19M105 318q46 9 69-9"/>
+  <path filter="url(#fiber)" opacity=".14" d="M0 0H390V323H0z"/>
+ </svg></template>
+<template id="portrait"><svg class="poster" viewBox="0 0 200 300" role="img" aria-label="Графическая афиша с женским профилем, алым солнцем и берёзами на ветру">
+  <defs>
+   <filter id="print"><feTurbulence type="fractalNoise" baseFrequency=".48" numOctaves="3"/><feColorMatrix type="saturate" values="0"/></filter>
+   <path id="tree" d="M0 300l4-60 -3-17 -6-23 6 13 4 15 2-23 7-14 -5 16 -1 16 11-10 6-16 -4 17 -13 14 2 17 10-12 -1 4 -8 12 3 51z"/>
+  </defs>
+  <path fill="#d9cdb5" d="M0 0h200v300H0z"/>
+  <circle cx="128" cy="104" r="68" fill="#b93724"/>
+  <path fill="#292421" d="M0 85Q25 40 77 42q51 3 61 39l-34 51 9 41 -36 32 -77 8z"/>
+  <path fill="#f3e7d2" d="M121 64q14 15 14 39l-2 12 13 22 -12 5 1 7 -5 5 3 4 -5 4 -1 12q-1 6-13 4l-17-4 -9 36 -61-12 30-58 15-48z"/>
+  <path fill="#312621" d="M0 150l34-53q15-52 72-42l26 14q-1 13-38 34l25-25q-23 17-44 56l10-25q-15 12-18 42l-16 33 -51 1zM103 106q12-8 26-1l-9-6 -7 2zM104 113l21 1 3-4 -8 10 -3-3zM122 154l13-5 -2 5z"/>
+  <path fill="#b93724" d="M0 143l91 37 22 17 -8 19 -76-15L0 179z"/>
+  <path fill="#7b2c20" d="M0 145l74 39 -56-19 76 41 -94-30z"/>
+  <path fill="#211e1a" d="M0 169l88 37 20 -4 7 14 -6 15q28 4 61 69H0z"/>
+  <path fill="#f0e2c9" d="M0 221l100 20 100 -53v112H0z"/>
+  <path fill="#b93724" d="M0 299l144 -61 56 -11v73z"/>
+  <g fill="#282421">
+   <use href="#tree" x="159"/><use href="#tree" x="177" y="12"/>
+   <use href="#tree" x="126" y="26"/><use href="#tree" x="53" y="20"/>
+   <use href="#tree" transform="translate(22 -51) scale(1.2)"/><use href="#tree" transform="translate(77 42) scale(.9)"/>
+   <path d="M200 275l-80 17 -51-3 -69 -18v29h200zM164 39l9 155 17 106h5l-17-107zM179 194l21-54v-5l-21 50zM167 111l-17-28 15 21z"/>
+  </g>
+  <path d="M0 73l89-51M0 94l71-38M0 129l94-47M0 188l77 20M58 25l69-27M0 138l31-13M131 195l69-36M0 231l54 11" fill="none" stroke="#f3e7d2" stroke-width="1.5" opacity=".8"/>
+  <path filter="url(#print)" opacity=".34" d="M0 0h200v300H0z"/>
+ </svg></template>
+<template id="swifts"><svg viewBox="0 0 390 332" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <filter id="paper">
+        <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3"/>
+        <feColorMatrix type="saturate" values="0"/>
+      </filter>
+      <g id="swift" fill="#171916">
+        <path d="M0 0c18 -8 39 -10 67 -8C35 -34 17 -70 13 -98C41 -52 94 -41 115 -5Q147 -1 154 10l14 5 -19 2q-9 10 -32 10C93 69 36 66 -10 96Q9 64 58 34L88 20Q51 11 14 29L44 9Z"/>
+        <path d="M75 -4Q34 -36 21 -73Q46 -34 91 -12L97 -8zM106 20Q87 44 31 66Q66 40 77 36Z" fill="#eee7d0"/>
+      </g>
+      <pattern id="ink" patternUnits="userSpaceOnUse" width="4" height="4">
+        <circle cx="2" cy="2" r=".75" fill="#5c2419"/>
+      </pattern>
+    </defs>
+    <circle cx="308" cy="211" r="100" fill="#e74429"/>
+    <circle cx="308" cy="211" r="100" fill="url(#ink)" opacity=".32"/>
+    <path d="M-25 291Q165 287 302 173M-10 280Q114 277 231 220M-10 265Q134 254 192 221M10 250Q132 234 242 185M-10 236Q108 224 155 201" fill="none" stroke="#181917" opacity=".65" stroke-width=".8"/>
+    <use href="#swift" transform="translate(192 226) rotate(-23) scale(.93 .83)"/>
+    <use href="#swift" transform="translate(97 227) rotate(-23) scale(.31)"/>
+    <use href="#swift" transform="translate(41 211) rotate(-16) scale(.18)"/>
+    <use href="#swift" transform="translate(324 244) rotate(-19) scale(.29)"/>
+    <path d="M0 287h390v45H0z" fill="#e8e3cf"/>
+    <path d="M20 287h350" stroke="#181917"/>
+    <path filter="url(#paper)" opacity=".24" d="M0 0h390v332H0z"/>
+  </svg></template>
+<template id="dusk"><svg class="art" viewBox="0 0 390 434" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x2=".16" y2="1">
+        <stop stop-color="#214851"/><stop offset=".23" stop-color="#789b9e"/><stop offset=".47" stop-color="#eed9af"/><stop offset=".61" stop-color="#d5cdaf"/>
+      </linearGradient>
+      <linearGradient id="sea" x2=".09" y2="1">
+        <stop stop-color="#94a7a1"/><stop offset=".3" stop-color="#496d73"/><stop offset="1" stop-color="#153338"/>
+      </linearGradient>
+      <linearGradient id="mist" x2="0" y2="1">
+        <stop offset=".38" stop-color="#0b1c22" stop-opacity="0"/>
+        <stop offset=".63" stop-color="#0b1c22" stop-opacity=".36"/>
+        <stop offset=".9" stop-color="#0b1c22" stop-opacity=".92"/>
+        <stop offset="1" stop-color="#0b1c22"/>
+      </linearGradient>
+      <linearGradient id="coat">
+        <stop stop-color="#111f25"/><stop offset=".6" stop-color="#25383d"/><stop offset=".95" stop-color="#10212a"/><stop offset="1" stop-color="#927160"/>
+      </linearGradient>
+      <filter id="grain"><feTurbulence baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/></filter>
+      <filter id="soft"><feGaussianBlur stdDeviation="7"/></filter>
+      <path id="gull" d="M0 0q5 -3 10 1q3 -7 13 -7q-9 2 -12 10q-4 -5 -11 -4"/>
+      <pattern id="waves" width="172" height="27" patternUnits="userSpaceOnUse" fill="#d1dbd4">
+        <path d="M2 3h83L49 4zm29 15h65L77 19zm57 -9h77l-61 1zm55 15H89l-16 -1zM0 13h31l-11 1z"/>
+      </pattern>
+    </defs>
+    <path fill="url(#sky)" d="M0 0h390v434H0z"/>
+    <g filter="url(#soft)" fill="#fff1d2" opacity=".37">
+      <path d="M-50 150L265 85 -12 161zM-35 132L163 84 -55 126zM225 122L424 69 415 82z"/>
+      <circle cx="92" cy="158" r="44"/>
+    </g>
+    <circle cx="92" cy="158" r="34" fill="#ffefcb"/>
+    <path fill="#8e9990" d="M0 189l13 -3 15 1 43 -9 12 4 25 -1 19 5 35 -7 16 1 36 -7 43 14 29 -6 104 5v31H0z"/>
+    <path fill="#627e80" d="M0 176l27 7 19 2 21 9 23 2 50 9 39 -5 22 -6 17 2 22 -6 12 3 12 -4 24 -7 57 9 45 4v20H0z"/>
+    <path fill="url(#sea)" d="M0 205h390v229H0z"/>
+    <path fill="url(#waves)" opacity=".55" d="M0 208h390v223H0z"/>
+    <path fill="#ffeac1" opacity=".62" d="M66 207h47l-28 3 17 2 -35 2 22 2 -12 2 39 1 -52 3 24 1 -14 3 36 2 -33 3 -14 2 45 1 -24 3 -7 1 23 1 -32 2 40 4 -24 1 26 6 -33 1 21 3 -36 2 50 5 -34 3 43 3 -67 2 41 -5 -48 -4 33 -4 -21 -4 33 -3 -20 -6 7 -6 -37 -1 28 -4 -7 -3 15 -2 -32 -1 24 -4 -17 -2 23 -6 -20 -3 14 -3z"/>
+    <path fill="#293f44" d="M390 172l-28 12 -10 -1 -43 13 -29 17 -54 8 73 4 91 -4zM0 196l47 11 19 5 -66 1z"/>
+    <g fill="#203237"><use href="#gull" transform="translate(137 100) rotate(-8)"/><use href="#gull" transform="translate(171 84) scale(.66)"/><use href="#gull" transform="translate(112 95) rotate(14) scale(.5)"/><use href="#gull" transform="translate(183 119) scale(.44)"/></g>
+    <path fill="#172b31" d="M390 245l-41 12 -13 -3 -31 14 -42 -2 -20 11 -28 -2 -10 8 -31 3 -59 31L0 335v99h390z"/>
+    <g>
+      <path fill="#15242a" d="M277 136q-13 -2 -21 7c-8 9 -3 24 -19 32c-15 8 -33 -1 -46 15c11 -9 25 0 37 -6q-18 15 -43 11c29 10 37 -6 56 -6l29 -13 2 -20z"/>
+      <g fill="none" stroke="#1b2c30" stroke-width="1.1">
+        <path d="M266 141c-23 -1 -20 46 -69 27M261 146c-14 3 -18 25 -42 29s-29 -6 -48 3M266 150c-14 26 -18 32 -60 36M257 152c-10 42 -71 19 -83 37M256 157c-38 49 -52 28 -73 47M262 170c-17 18 -52 37 -69 29M263 139c-18 4 -18 28 -38 28"/>
+      </g>
+      <path fill="#1a2529" d="M266 179q-9 -6 -9 -21q0 -22 17 -23q12 -1 18 10l-1 6 6 7 -4 2 -1 3 -1 3q0 6 -7 5l-1 9 -12 9z"/>
+      <path fill="#d6af87" d="M288 143l4 2 -1 6 6 7 -4 2 -1 3 -1 3q0 6 -7 5l-4 -2q9 2 10 -4l1 -5 -2 -1 5 -2 -5 -5z" opacity=".85"/>
+      <path fill="url(#coat)" d="M258 175l23 -2 8 10 -2 7q13 13 14 31l-1 24 8 36 6 39 -10 14 2 53 -49 5 -4 -55 -67 -29 20 -29 12 -50q2 -28 34 -43z"/>
+      <path fill="#14272c" d="M250 199l-7 54 -31 43 16 -54zM280 210l4 58 16 54 -25 -33zM265 178l-42 9 -19 -2 -11 8 -24 4 15 5 23 -4 26 1z"/>
+      <path fill="#c68557" d="M284 172l-29 1 -26 10 -24 2 -24 12 -30 6 25 1 33 -9 20 -1 37 -11 21 -3z"/>
+    </g>
+    <path filter="url(#grain)" opacity=".18" d="M0 0h390v434H0z"/>
+    <path fill="url(#mist)" d="M0 0h390v434H0z"/>
+  </svg></template>
+<template id="snow"><svg class="art" viewBox="0 0 390 352" preserveAspectRatio="xMidYMax slice" role="img" aria-label="На заснеженном берегу фьорда в окне одинокого красного дома горит свет">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#11232f"/><stop offset=".39" stop-color="#405868"/><stop offset=".61" stop-color="#dea991"/><stop offset=".72" stop-color="#94a7ab"/><stop offset="1" stop-color="#213342"/></linearGradient>
+ <linearGradient id="snow" x2=".2" y2="1"><stop stop-color="#d0dce1"/><stop offset="1" stop-color="#4c626f"/></linearGradient>
+ <linearGradient id="dark" x2="0" y2="1"><stop stop-color="#101b23" stop-opacity="0"/><stop offset="1" stop-color="#101b23"/></linearGradient>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+ <pattern id="wind" width="97" height="82" patternUnits="userSpaceOnUse"><path d="M4 13l6 -2m2 38 3 -1m63 -9 6 -2M73 70l3 -1M27 29l5 -2M56 3l2 -1M42 54l2 -1M2 75l3 -1" stroke="#f6f9ff" stroke-width=".8" opacity=".6"/><path d="M18 57l2 -.6M49 15l3 -1M81 22l1 -.4" stroke="#fff" stroke-width="1.5"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0h390v352H0z"/>
+<path fill="#f3d9ce" opacity=".2" d="M0 194l157 -22 -23 7 162 -20 -84 19 178 -17v11l-176 17 58 -12 -272 38z"/>
+<path fill="#425b67" d="M0 185l45 -4 63 26 39 -5 16 6 12 -2 31 6 16 -7 33 -3 26 -20 11 1 43 -28 55 -10v104H0z"/>
+<path fill="#9eaeb7" d="M390 131l-21 6 -23 18 -13 1 -21 19 -13 4 -16 11 -17 4 -13 12 -36 10 -16 9 189 16z"/>
+<path fill="#304653" d="M390 129l-36 37 4 -15 -24 22 -6 -3 -46 41 8 -13 -18 6 -6 9 -21 8 -19 11 164 5z"/>
+<path fill="#e1e4e6" opacity=".49" d="M390 151l-37 33 11 -17 -41 37 25 -11 -43 34 85 -7z"/>
+<path fill="#243945" d="M0 144l26 19 26 9 18 15 26 4 25 17 37 6 22 17 -180 5z"/>
+<path fill="#889ba7" d="M0 148l17 15 32 10 21 18 -31 -11 31 25 -41 -23 -29 -5zM76 191l16 2 28 17 -16 -4z"/>
+<path fill="#8fa3ae" d="M0 226l102 -2 85 5 135 -4 68 2v68H0z"/>
+<path fill="#f4ceb5" opacity=".65" d="M75 229l217 -1 -168 3 107 3 -183 -1 156 5 -118 -1z"/>
+<path fill="#536976" d="M0 209l73 22 33 4 20 8 -126 -1zM390 199l-40 5 -39 17 -53 13 132 -4z"/>
+<path fill="url(#snow)" d="M0 247q72 1 143 7t132 -11l115 -17v126H0z"/>
+<path fill="#617783" d="M390 239l-36 8 -19 -2 -38 12 -25 -3 -29 14 92 -8 55 5z"/>
+<g stroke="#20323c" fill="none"><path d="M69 256l1 -34m-5 3h10M135 260v-24m-4 3h8M182 261v-17m-3 2h7"/><path stroke-width=".65" d="M0 216q37 17 70 9 34 17 65 14 24 11 47 7l45 7"/></g>
+<path fill="#793936" d="M218 239l16 -17 16 15 41 1v25h-73z"/>
+<path fill="#bd4c39" d="M218 239l16 -17 16 15v26h-32z"/>
+<path fill="#28343c" d="M214 240l19 -21h43l19 20 -47 1 -15 -16 -15 16z"/>
+<path fill="#c1cfd4" d="M215 237l17 -19 44 1 14 13 -25 -7 -28 -3 -4 -1 -16 17z"/>
+<path fill="#21323d" d="M265 224v-12h6v15zM228 263v-16h9v16z"/>
+<path fill="#ffd396" d="M232 233h4v5h-4zM255 246h7v8h-7zM277 246h7v8h-7zM220 246h4v7h-4z"/>
+<path fill="#cad6dc" d="M0 259q45 -6 95 4l87 4 63 -6 38 3 107 -13v54l-390 13z"/>
+<path fill="#78909f" d="M0 293l106 -3q64 -12 127 -23l-37 12 -41 8 -49 22 -106 11zM390 266q-67 -1 -155 29l-40 19 195 -11z"/>
+<path fill="#465f6e" d="M0 277l81 13 92 25 -173 7zM390 284l-135 16 -143 52h278z"/>
+<path fill="#fff" filter="url(#grain)" opacity=".2" d="M0 0h390v352H0z"/>
+<path fill="url(#wind)" opacity=".53" d="M0 2h390v350H0z"/>
+<path fill="url(#dark)" d="M0 262h390v90H0z"/>
+</svg></template>
+<template id="red"><svg class="cover" viewBox="0 0 128 176" aria-hidden="true">
+    <defs>
+     <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#1b3544"/><stop offset=".46" stop-color="#587e81"/><stop offset=".75" stop-color="#efac75"/></linearGradient>
+     <filter id="dust"><feTurbulence baseFrequency=".7" numOctaves="3"/></filter>
+    </defs>
+    <path d="M0 0H128V176H0Z" fill="url(#dusk)"/>
+    <circle cx="69" cy="68" r="44" fill="#ffdeb4"/>
+    <path d="M-5 41L66 35 21 41 83 40 14 46 8 45-5 52ZM91 60L128 51V56L78 62 110 56Z" fill="#779397"/>
+    <path d="M0 93L13 89 33 116 75 119 97 108 128 99V176H0Z" fill="#37565c"/>
+    <path d="M0 117Q38 111 79 131L128 108V176H0Z" fill="#588184"/>
+    <path d="M76 104L81 62H91L96 104Z" fill="#c64c31"/>
+    <path fill="#fff3d4" d="M80 74H92L93 84H79ZM47 116H72V99H47Z"/>
+    <path fill="#18363c" d="M42 100L58 89 77 100ZM77 59H95V64H77ZM78 50L86 42 94 50ZM82 52H90V59H82ZM52 106H57V118H52Z"/>
+    <path fill="#ffca7e" d="M82 52H90V58H82Z"/>
+    <path fill="#ffeec1" opacity=".8" d="M0 56L84 52V57L0 76Z"/>
+    <path d="M128 85L97 102 73 105 65 114 44 114 31 130 21 130 10 151 0 155V176H128Z" fill="#142f36"/>
+    <path d="M0 144L22 140 13 145 38 139 57 143 72 140 128 148V176H0Z" fill="#244c52"/>
+    <path d="M0 147Q12 142 30 145L14 150 54 148 28 155 79 151 55 158 109 155 33 166 48 160 0 169Z" fill="#b9d1c5"/>
+    <path d="M33 25Q40 24 42 28Q45 21 54 19Q43 25 43 32ZM17 32Q21 32 23 34L29 31 23 37Z" fill="#18363c"/>
+    <rect width="128" height="176" filter="url(#dust)" opacity=".18"/>
+   </svg></template>
+<script>
+const [flow,art,last]=(document.documentElement.dataset.choice||'finish.dusk.tally').split('.')
+Object.assign(document.body.dataset,{flow,art,last})
+const $=id=>document.getElementById(id)
+$('art').append($(art).content.cloneNode(true))
+const shows=[['16:20',1,450,'18:08'],['18:40',2,590,'20:28'],['21:10',1,690,'22:58']]
+const captions={finish:'Начало и конец',price:'Цена билета',clock:'Время в кино',limit:'Когда освободиться?',pair:'Два сеанса',room:'Выберите зал'}
+$('caption').textContent=captions[flow]
+let current=-1,filter=0
+const choices=flow==='limit'?['До 19:00','До 21:00','Все']:flow==='room'?['Зал 1','Зал 2','Все']:[]
+function draw(){
+ const filters=$('filters')
+ filters.hidden=!choices.length
+ filters.innerHTML=choices.map((label,i)=>'<button data-filter="'+i+'" aria-pressed="'+(filter===i)+'">'+label+'</button>').join('')
+ const order=flow==='room'&&filter===1?[1,0,2]:flow==='room'&&filter===0?[0,2,1]:[0,1,2]
+ $('times').innerHTML=order.map(i=>{
+   const [start,room,price,end]=shows[i],sold=i===2
+   const tag='<small>Зал '+room+'</small>',time='<b>'+start+'</b>',cost='<strong>'+price+' ₽</strong>',stamp='<small>до '+end+'</small>'
+   const soldOut='<small>Распродан</small>'
+   const dim=flow==='limit'&&filter!==2&&Number(end.slice(0,2))>18+filter*2||flow==='room'&&filter!==2&&filter+1!==room
+   let data='<span>'+time+tag+'</span><span>'+cost+(sold?soldOut:stamp)+'</span>'
+   if(flow==='finish')data='<span>'+time+tag+'</span><span>→</span><span><b>'+end+'</b></span><span>'+cost+(sold?soldOut:'')+'</span><i class="dot"></i>'
+   if(flow==='price')data='<span>'+cost+'<small>'+[ 'Лучшая цена','На 140 ₽ дороже','Распродан'][i]+'</small></span><span>'+time+tag+'</span><i class="dot"></i>'
+   if(flow==='clock')data='<span>'+time+tag+'</span><span class="track"><i style="left:'+([1,35,72][i])+'%"></i></span><span>'+cost+(sold?soldOut:stamp)+'</span>'
+   if(flow==='room')data='<span><b>Зал '+room+'</b></span><span>'+time+'</span><span>'+cost+(sold?soldOut:'')+'</span>'
+   if(flow==='pair'&&!sold)data='<span>'+time+stamp+'</span><span>Зал '+room+'</span>'+cost
+   return '<button class="slot'+(dim?' dim':'')+'" data-slot="'+i+'" '+(sold?'disabled':'aria-pressed="'+(i===current)+'"')+'>'+data+'</button>'
+ }).join('')
+}
+function show(){
+ const [start,room,price,end]=shows[current]||[]
+ const cost=price+' ₽'
+ const label={tally:start+' · '+cost,torn:cost,summary:cost,sheet:start,pill:start+' · Зал '+room+' · '+cost}[last]
+ const hint=last==='tally'?'Зал '+room:last==='sheet'?cost:start+' · Зал '+room
+ $('current').innerHTML=start?label+(last==='pill'?'':'<small>'+hint+'</small>'):last==='summary'?'— ₽':last==='torn'?'Билет':'Выберите сеанс'
+ $('go').disabled=current<0
+ $('go').innerHTML='Продолжить'+(last==='detail'?'<small>'+(start?start+' · '+cost:'→')+'</small>':'')
+ if(start){$('time').textContent=start+' – '+end;$('sum').textContent=cost;$('hall').textContent='Зал '+room}
+}
+$('filters').onclick=e=>{
+ const b=e.target.closest('button')
+ if(b){filter=+b.dataset.filter;draw();$('filters').children[filter].focus()}
+}
+$('times').onclick=e=>{
+ const b=e.target.closest('button')
+ if(!b||b.disabled)return
+ current=+b.dataset.slot
+ for(const el of $('times').querySelectorAll('button:enabled'))el.setAttribute('aria-pressed',el===b)
+ show()
+}
+const summary=document.querySelector('.summary')
+$('go').onclick=()=>{summary.hidden=false;$('choices').hidden=$('footer').hidden=true;summary.querySelector('h2').focus()}
+$('return').onclick=()=>{summary.hidden=true;$('choices').hidden=$('footer').hidden=false;document.querySelector('[data-slot="'+current+'"]').focus()}
+draw();show()
+</script></body></html>
