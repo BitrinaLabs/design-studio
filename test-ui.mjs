@@ -44,7 +44,7 @@ try{
   }
   if(!url)throw Error('Тестовый сервер не запустился.')
 
-  for(const name of ['workspace-check','visual-check','live-check','acceptance','exploration-check','recovery'])
+  for(const name of ['workspace-check','visual-check','live-check','acceptance','exploration-check','gallery-check','recovery'])
     run(name+'.mjs',url,join(output,name))
   addWorkshop()
   run('scenario-check.mjs',url,join(output,'scenario-check'))

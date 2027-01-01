@@ -1,277 +1,213 @@
-import {indexProject,layout,bounds,fit,clamp,zoomAt,projectPoint,intersects,snap,comparison} from './model.js'
+import {indexProject,screenBase,layout,bounds,fit,clamp,zoomAt,projectPoint,intersects,snap} from './model.js'
 import {$,button,pressed,node,icon} from './ui.js'
-import {read,loadFrame,createFrame,updateFrame} from './frames.js'
+import {read,sandbox,loadFrame,createFrame,updateFrame} from './frames.js'
 import {preferences,lastProject,rememberProject,withLocal,pending,restoreExport} from './storage.js'
 import {validate} from './manifest.js'
 import {draft,history} from './tasks.js'
 import {noteText,roles,tasks} from './brief.js'
 import {schema} from './design.js'
-import {openEditor,results} from './editor.js'
-import {openLibrary} from './library.js'
-import {controls,describe,route,wide} from './live.js'
-import {arrangeSeries,appendSeries,alignment} from './canvas.js'
-import {explore} from './explore.js'
-import {createDesk} from './desk.js'
+import {draftHTML,openEditor,results} from './editor.js'
+import {openLibrary,openVersion,showConditions} from './library.js'
+import {describe,route,verifyHandoff} from './live.js'
+import {demoState,stateLabel,transferSnapshot} from './handoff.js'
+import {arrangeSeries,alignment,placeBatch} from './canvas.js'
+import {collection} from './explore.js'
+import {createDesk,hasJourney} from './desk.js'
 
-const view=$('view'), cards=new Map()
+const view=$('view'),cards=new Map(),temporary=new Map()
 const desktop=matchMedia('(min-width:1100px)')
 let book,project,index,prefs,data,chosen=[],highlight=[],sections=[]
-let camera={x:0,y:0,z:1},mode='board',active,stack=[],animation,space=false
-let undo=[],redo=[],pair=[],pool=[],single=false,gesture,skipClick=false,hand=false
-let sources=[]
-let viewing=[],previous,noting=false,initialGrid=false,gridPositions
-let gallery
-function closeIdeas(changeProject=false){
-  if(!gallery)return
-  gallery.close()
-  gallery=null
-  document.body.classList.remove('exploring')
-  data.exploration.open=false
-  if(!changeProject)for(const card of cards.values())if(!card.request)load(card)
-  refresh()
-  persist()
-  $(inPreview()?'ideas':'findIdeas').focus({preventScroll:true})
-}
-function openIdeas(target=''){
-  if(!project||gallery)return
-  if(noting)setNoting(false)
-  stop()
-  $('menu').hidePopover()
-  document.body.classList.add('exploring')
-  $('toast').hidden=true
-  const origin=(inPreview()?viewing:chosen).map(file=>({file,hash:cards.get(file)?.hash}))
-  gallery=explore({project,book,data,index,cards,prefs,target,origin,load,desk,brief:()=>task('new'),close:()=>closeIdeas(),
-    change:id=>changeProject(id,{project:id,files:['ideas']}),
-    show:(file,stored)=>{
-      closeIdeas()
-      if(!cards.has(file))reconcile(project)
-      $('toast').hidden=true
-      openLive([file])
-      if(stored)notify('На доске · '+cards.get(file).item.name,()=>{toBoard();choose([file]);show([file])})
-    }})
-  return gallery.ready
-}
-$('ideas').onclick=$('findIdeas').onclick=()=>openIdeas()
-const inPreview=()=>mode==='live'
-function liveTools(){
-  const starred=data.stars.includes(active)
-  if(viewing.length===2)$('split').title='Оставить «'+current().item.name+'»'
-  pressed($('favorite'),starred)
-  $('favorite').title=starred?'Убрать из избранного':'В избранное'
-  $('favorite').setAttribute('aria-label',$('favorite').title)
-  const count=viewing.reduce((n,f)=>n+openNotes(f).length,0)
-  const tool=$('pinNote')
-  tool.dataset.count=count||''
-  tool.title=noting?'Выйти из пометок · Esc':count?'Пометки · '+count:'Пометить область'
-  tool.setAttribute('aria-label',tool.title)
-  pressed(tool,noting)
-  for(const [i,picker] of $('pickers').querySelectorAll('label').entries())
-    picker.classList.toggle('active',viewing[i]===active)
-}
-function setNoting(on){
-  if(!on&&gesture?.kind==='mark')endGesture(true)
-  noting=on
-  view.classList.toggle('noting',on)
-  if(on)for(const f of viewing)markers(cards.get(f))
-  liveTools()
-  paint()
-}
-$('pinNote').onclick=()=>setNoting(!noting)
-$('favorite').onclick=()=>toggleStar(active)
-$('canvas').onclick=()=>overview()
-function describeView(){
-  if(desk.open)return desk.sync()
-  if(gallery)return
-  const comparing=mode==='compare'
-  describe({project,index,cards,data,mode,active,previous,
-    files:inPreview()?viewing:comparing&&!single?pair:mode==='board'?chosen:active?[active]:[],
-    sources:comparing?sources:[]})
-}
-function openLive(files,focus=false){
-  if(!files[0]||!cards.has(files[0]))return
-  if(noting)setNoting(false)
-  stop()
-  stack=[]
-  const [left,right]=files
-  previous=viewing[0]!==left?viewing[0]||previous:right||previous
-  if(previous===left||!cards.has(previous))previous=undefined
-  viewing=wide.matches&&cards.has(right)&&right!==left?[left,right]:[left]
-  active=left
-  mode='live'
-  data.live=viewing
-  data.previous=previous
-  refresh()
-  persist()
-  if(focus)($('strip').querySelector('#variants:not([hidden]) [aria-selected=true],#pickers:not([hidden]) select')||$('more')).focus()
-}
-function previewBar(){
-  const [left,right]=viewing
-  const other=previous||cards.get(left).item.parent||allFiles().find(f=>f!==left)
-  controls({project,cards,files:viewing,other,collapse:()=>openLive([active],true),choose:files=>{
-    const side=document.activeElement.getAttribute('aria-label')
-    openLive(files,document.activeElement.getAttribute('role')==='tab')
-    if(side==='Справа'&&viewing[1]){
-      active=viewing[1]
-      liveTools()
-      describeView()
-    }
-    if(side)$('pickers').querySelector('[aria-label="'+CSS.escape(side)+'"]')?.focus()
-  },menu:()=>{
-    const root=$('quick')
-    root.replaceChildren()
-    const add=(name,action,symbol)=>button(root,name,()=>{$('menu').hidePopover();action()},'',symbol)
-    $('jump').replaceChildren(...book.projects.map(p=>new Option(p.title,p.id)))
-    $('jump').value=project.id
-    $('jump').onchange=()=>{
-      $('menu').hidePopover()
-      $('projects').value=$('jump').value
-      $('projects').onchange()
-    }
-    node(root,'hr')
-    node(root,'b',(right?(active===right?'Справа · ':'Слева · '):'')+current().item.name)
-    node(root,'small',current().item.idea)
-    if(previous&&cards.has(previous))add('Предыдущий вариант',()=>openLive([previous],true),'back')
-    if(right)add('Объединить',()=>task('merge',[left,right]),'stack')
-    if(schema(current().item)&&current().code)add('Править',()=>edit(),'edit')
-    if(!$('favorite').offsetWidth)add(data.stars.includes(active)?'Убрать из избранного':'В избранное',()=>toggleStar(active),'star')
-    if(openNotes(active).length)add('Все пометки · '+openNotes(active).length,notesMenu,'mark')
-    add('Код',source,'code')
-    if(current().item.parent||current().item.trace)add('О версии',()=>results(current().item,inspectDifference),'undo')
-    add('Действия с экраном',actions,'more')
-    node(root,'hr')
-    add('Система проекта',()=>$('library').click(),'stack')
-    add('Бриф нового проекта',()=>task('new'),'brief')
-    add('Черновики',()=>$('drafts').click(),'frame')
-    add('Порядок передачи',handoff,'check')
-    add('Добавить',()=>$('add').click(),'plus')
-  }})
-  liveTools()
-}
-function grid(added){
-  const width=Math.max(1,W()-2*pad()),height=Math.max(1,H()-2*pad()-58)
-  // A mobile width selected for one screen must not reserve an entire desktop column.
-  const items=new Map()
-  for(const [f,v] of index.items)items.set(f,{...v,w:cards.get(f)?.width??v.w})
-  const board={items,groups:index.groups}
-  if(added)return appendSeries(board,data.positions,added,width,height)
-  gridPositions=arrangeSeries(board,width,height)
-  return gridPositions
-}
-function restoreBoard(){
-  if(initialGrid||data.camera?.autoGrid){
-    data.positions=grid()
-    initialGrid=false
-    data.camera=target(allFiles())
-    if(data.camera)data.camera.autoGrid=true
-  }
-  move(data.camera || target(allFiles()) || {x:0,y:0,z:1})
-}
-function overview(){
-  if(!inPreview())return
-  if(noting)setNoting(false)
-  mode='board'
-  chosen=data.selection??[]
-  active=chosen.at(-1)
-  refresh()
-  restoreBoard()
-  view.focus({preventScroll:true})
-}
-$('watch').onclick=()=>openLive(active?[active]:viewing.length?viewing:[allFiles()[0]],true)
-window.addEventListener('hashchange',()=>{
-  if(!project||document.querySelector('dialog[open]:not(#desk)'))return
-  const r=route()
-  if(r.project===project.id&&r.files[0]?.startsWith('desk/'))return desk.link(r.files)
-  if(desk.open)desk.close()
-  if(r.project!==project.id){
-    if(book.projects.some(p=>p.id===r.project))changeProject(r.project,r)
-    return
-  }
-  if(gallery)closeIdeas()
-  if(r.files[0]?.startsWith('ideas'))openIdeas(r.files[0])
-  else if(r.files[0]==='board')toBoard()
-  else openLive(r.files)
-})
+let camera={x:0,y:0,z:1},active,animation,space=false
+let undo=[],redo=[],gesture,skipClick=false,hand=false,noting=false
+let study,items=[],selected=[],playing,previous,editor,full=false,blind=false,opening=false
+let focusReturn,storing=false
 const current=()=>cards.get(active)
-const W=()=>view.clientWidth, H=()=>view.clientHeight
+const W=()=>view.clientWidth,H=()=>view.clientHeight
 const world=f=>({...data.positions[f],w:cards.get(f).width,h:index.items.get(f).h})
-const rect=f=>mode==='compare'?single?{...world(f),x:0,y:0}:comparison(pair,cards,W()).rects[f]:world(f)
-const box=files=>bounds(files.map(rect))
-const allFiles=()=>[...index.items.keys()]
-const pad=()=>W()<600?16:24
-const screen=(r)=>projectPoint(r,camera,W(),H())
+const box=files=>bounds(files.map(world))
+const allFiles=()=>items.map(c=>c.file)
+const pad=()=>W()<600?14:22
+const screen=r=>projectPoint(r,camera,W(),H())
+const overview=()=>study.page.kind==='project'
+const itemName=c=>c.item.title||c.item.name
+const label=c=>'№'+c.item.number+' · '+itemName(c)
+const interest=c=>data.stars.includes(c.file)||study.pins.includes(study.key(c.item))
+const selectedFiles=()=>selected.length?selected:chosen.length>1?chosen:[]
+const gallery={
+  get items(){return items},
+  get selection(){return selectedFiles()},
+  set selection(files){selected=[...files];persist()}
+}
+function describeView(){
+  if(!study||opening)return
+  if(desk.open)return desk.sync()
+  describe({project,index,cards,data,mode:overview()?'board':'ideas',active,previous,playing,layer:editor?.part,
+    items,selection:selectedFiles(),study,files:chosen})
+}
 function persist(){
-  if(mode==='board') {
-    data.camera=camera
-    data.last=active
-    data.selection=chosen
-  }
+  if(!study||opening)return
+  data.camera=camera
+  data.last=active
+  data.selection=chosen
+  data.previous=previous
+  data.exploration.open=!overview()
+  study.page.focus=current()?study.key(current().item):''
+  study.page.compared=selected
   prefs.save()
 }
-function place(el,r) {
+function place(el,r){
   el.style.transform='translate('+r.x+'px,'+r.y+'px)'
   el.style.width=r.w+'px'
   el.style.height=r.h+'px'
 }
-function paint() {
-  if(desk.open)return
-  if(inPreview()){
-    for(const [f,c] of cards){
-      const visible=viewing.includes(f)
-      c.el.hidden=!visible
-      c.el.className=visible?(viewing[1]===f?'live right':'live'):''
-      c.frame.inert=!visible||noting
-      c.frame.tabIndex=visible&&!noting?0:-1
-      c.cover.hidden=!noting
-      c.marks.hidden=!noting
-      if(!visible)continue
-      const {w,narrow}=c.item
-      c.el.style.setProperty('--min',((narrow||w)>480?(narrow||w):0)+'px')
-      c.el.style.setProperty('--max',w<=480?w+'px':'none')
-      c.el.style.setProperty('--offset',w<=480?w/2+'px':'100%')
-    }
-    return
+function grid(){
+  const width=Math.max(1,W()-2*pad()),height=Math.max(1,H()-2*pad()-58)
+  const visible=new Map(items.map(c=>[c.file,{...c.item,w:c.width}]))
+  const board={items:visible,groups:overview()?index.groups.filter(g=>g.files.every(f=>visible.has(f))):[{files:allFiles()}]}
+  return {...data.positions,...arrangeSeries(board,width,height)}
+}
+function startLayout(files){
+  // One readable row. A smaller overview is always available without changing positions.
+  const height=Math.max(...files.map(f=>index.items.get(f).h))
+  const z=Math.min(1,(W()-2*pad())/Math.max(...files.map(f=>cards.get(f).width)),Math.max(1,H()-56)/height)
+  let x=0
+  for(const file of files){
+    data.positions[file]={x,y:0}
+    x+=cards.get(file).width+Math.ceil(22/z)
   }
-  $('percent').textContent=+(camera.z*100).toFixed(1)+'%'
-  view.style.setProperty('--scale',camera.z)
-  const board=mode==='board'
-  const spacing=20*camera.z/2**Math.round(Math.log2(camera.z))
-  view.style.backgroundSize=spacing+'px '+spacing+'px'
-  view.style.backgroundPosition=(W()/2-camera.x*camera.z)%spacing+'px '+(H()/2-camera.y*camera.z)%spacing+'px'
-  $('groups').hidden=!board
-  if(board) for(const {group,el} of sections) {
+}
+function initialView(files=allFiles()){
+  if(!files.length)return {x:0,y:0,z:1}
+  const first=target([files[0]])
+  const row=files.filter(f=>world(f).y===world(files[0]).y)
+  let count=1
+  while(count<row.length&&box(row.slice(0,count+1)).w*first.z<=W()-pad()*2)count++
+  if(count===1&&row.length>1&&W()>=690&&cards.get(row[0]).width<=480)count=2
+  return target(row.slice(0,count))
+}
+function paint(){
+  if(desk.open||!study)return
+  const zoom=full?target([playing]):camera
+  $('percent').lastElementChild.textContent=Math.round(zoom.z*100)+'%'
+  view.style.setProperty('--scale',zoom.z)
+  $('groups').hidden=!overview()||full||sections.length<2
+  if(!$('groups').hidden)for(const {group,el} of sections){
     const r=screen(box(group.files))
-    const far=group.files.every(f=>{const frame=screen(rect(f));return frame.h<62||frame.w<75})
+    const far=r.h<62||r.w<75
     el.classList.toggle('distant',far)
     place(el,{x:r.x,y:r.y-(far?20:55),w:r.w,h:r.h+(far?20:55)})
   }
-  for(const [file,c] of cards) {
-    c.el.removeAttribute('role')
-    c.el.removeAttribute('aria-labelledby')
-    const visible=board || active===file || mode==='compare' && !single && pair.includes(file)
-    const live=mode==='play' && active===file && !hand
-    const interactive=live||mode==='compare'&&visible
-    c.el.classList.remove('right')
-    if(c.frame.inert===interactive||c.cover.hidden!==interactive){
-      c.frame.inert=!interactive
-      c.frame.tabIndex=interactive?0:-1
-      c.cover.hidden=interactive
-    }
-    c.el.classList.toggle('live',live)
-    c.el.hidden=!visible
-    if(!visible) continue
-    const r=screen(rect(file))
+  for(const c of cards.values()){
+    const f=c.file,show=full?f===playing:items.includes(c)
+    c.el.hidden=!show
+    const interactive=show&&playing===f&&!hand&&!noting&&!space
+    c.frame.inert=!interactive||editor?.testing&&editor.file===f
+    c.frame.tabIndex=interactive?0:-1
+    c.cover.hidden=interactive
+    if(!show){c.el.classList.remove('chosen','live');continue}
+    const r=projectPoint(world(f),zoom,W(),H())
     place(c.el,r)
-    c.surface.style.transform='scale('+camera.z+')'
-    c.el.classList.toggle('compact',r.w<165)
-    c.el.classList.toggle('tiny',board && (r.h<62||r.w<75))
-    c.el.classList.toggle('viewed',board && viewing.includes(file))
-    c.el.classList.toggle('chosen',board?chosen.includes(file):mode==='compare' && active===file)
-    c.el.classList.toggle('highlight',board && highlight.includes(file))
-    c.el.classList.toggle('approved',board && data.approvals.includes(file))
-    c.marks.hidden=interactive||mode==='mark'
-    pressed(c.name,chosen.includes(file))
-    pressed(c.star,data.stars.includes(file))
+    c.surface.style.transform='scale('+zoom.z+')'
+    c.el.classList.toggle('live',playing===f)
+    c.el.classList.toggle('compact',r.w<210)
+    c.el.classList.toggle('tiny',r.w<96||r.h<62)
+    c.el.classList.toggle('chosen',chosen.includes(f))
+    c.el.classList.toggle('highlight',highlight.includes(f))
+    c.el.classList.toggle('approved',data.approvals.includes(f))
+    c.marks.hidden=interactive
+    pressed(c.name,chosen.includes(f))
+    pressed(c.star,interest(c))
+    pressed(c.pick,selected.includes(f))
   }
+  const root=$('context')
+  if(root.childElementCount){
+    const r=current()&&!current().el.hidden?screen(world(active)):{x:0,w:W(),y:H(),h:0}
+    const left=clamp(r.x+(r.w-root.offsetWidth)/2,6,W()-root.offsetWidth-6)
+    const top=r.y>74?r.y-72:r.y+r.h+8
+    root.style.left=left+'px'
+    root.style.top=clamp(top,4,H()-root.offsetHeight-6)+'px'
+  }
+  editor?.position()
+}
+function setNoting(on){
+  if(!on&&gesture?.kind==='mark')endGesture(true)
+  hand=false
+  noting=on
+  if(on)closeEditor()
+  refresh()
+}
+// A design is an inert snapshot. Keep the prototype mounted underneath it
+// so Edit never rewinds the user's actions, scroll or unsubmitted inputs.
+function design(c){
+  c.still?.remove()
+  c.still=null
+  c.el.classList.remove('hasDraft')
+  if(!c.code||!schema(c.item)||playing===c.file||editor?.file===c.file)return
+  let html
+  try{html=draftHTML(c,project,cards)}
+  catch(error){notice('Проверьте черновик · '+error.message);return}
+  if(!html&&!c.changedByUser&&!c.waypoint?.manual)return
+  const frame=c.still=document.createElement('iframe')
+  frame.setAttribute('sandbox','allow-scripts')
+  frame.className='design'
+  frame.title='Дизайн · '+c.item.name
+  frame.inert=true
+  frame.width=c.width
+  frame.height=c.item.h
+  frame.srcdoc=sandbox(html||c.code)
+  c.el.classList.toggle('hasDraft',!!html)
+  c.surface.prepend(frame)
+}
+function closeEditor(){
+  if(!editor)return
+  const c=cards.get(editor.file)
+  editor.close()
+  editor=null
+  design(c)
+}
+function exitPlay(){
+  const c=cards.get(playing)
+  if(!c)return
+  playing=undefined
+  if(editor?.testing)editor.tryDraft(false)
+  else design(c)
+  full=false
+  document.body.classList.remove('full')
+  refresh()
+  c.play.focus({preventScroll:true})
+}
+function play(file,expand=false){
+  const c=cards.get(file)
+  if(!c?.code||!c.interactive)return
+  stop()
+  if(playing&&playing!==file)exitPlay()
+  if(editor?.file===file&&editor.changed)editor.tryDraft(true)
+  else closeEditor()
+  hand=noting=false
+  choose([file])
+  playing=file
+  c.still?.remove()
+  c.still=null
+  full=expand
+  document.body.classList.toggle('full',full)
+  if(data.tried?.file!==file)data.tried={file,hash:c.hash}
+  refresh()
+  persist()
+  c.play.focus({preventScroll:true})
+}
+function launch(file,anchor){
+  if(playing===file)return exitPlay()
+  const menu=$('launch')
+  menu.replaceChildren()
+  node(menu,'small',label(cards.get(file))+(editor?.file===file&&editor.changed?' · Черновик':''))
+  for(const [text,expand] of [['На холсте',false],['Во весь экран',true]]){
+    button(menu,text,()=>{menu.hidePopover();play(file,expand)},'',expand?'fit':'play')
+  }
+  const rect=anchor.getBoundingClientRect()
+  menu.showPopover()
+  menu.style.left=clamp(rect.right-menu.offsetWidth,6,innerWidth-menu.offsetWidth-6)+'px'
+  menu.style.top=clamp(rect.bottom+4,4,innerHeight-menu.offsetHeight-4)+'px'
+  menu.querySelector('button').focus()
 }
 function openNotes(file){
   return (data.notes[file]||[]).filter(n=>!n.done&&!n.deleted)
@@ -279,15 +215,13 @@ function openNotes(file){
 function markers(c){
   c.marks.replaceChildren()
   for(const n of openNotes(c.file)){
-    const width=inPreview()?c.frame.clientWidth:c.width
+    const width=c.width
     const el=node(c.marks,'span','','area')
     el.style.cssText='--x:'+n.x+';--y:'+n.y+';width:'+n.w*100+'%;height:'+n.h*100+'%'
     el.classList.toggle('stale',n.width!==width||n.state!==c.state||n.hash&&n.hash!==c.hash||
       n.scroll!=null&&n.scroll!==c.visible?.scroll)
     const pin=button(el,String(n.id),()=>{
-      if(mode==='board')choose([c.file])
-      else if(mode==='compare')selectSide(c.file)
-      else if(inPreview()){active=c.file;describeView();liveTools()}
+      choose([c.file])
       editNote(n,pin.getBoundingClientRect())
     },'notePin')
     pin.title=noteText(n,width)
@@ -314,220 +248,341 @@ function move(to,smooth=false) {
   }
   animation=requestAnimationFrame(tick)
 }
-function target(files) {
-  const padding=pad(), inset=mode==='compare'?12:mode==='play'?16:padding
-  return fit(box(files),W(),H()+2*(padding-inset),padding,mode==='board'?58:mode==='play'?0:30)
+function target(files){
+  return fit(box(files),W(),H(),pad(),overview()&&sections.length>1&&!full?58:32)
 }
-function show(files,smooth=true) {
+function show(files,smooth=true){
   if(!files.length)return
-  if(mode==='board'&&data.positions===gridPositions&&files.length===cards.size){
-    data.positions=grid()
-    move({...target(files),autoGrid:true},smooth)
-  }else move(target(files),smooth)
+  move(target(files),smooth)
+  if(!smooth)persist()
 }
-function zoom(z,x=0,y=0) {
-  const min=mode==='board'?Math.min(.05,target(allFiles())?.z||.05):.05
-  move(zoomAt(camera,clamp(z,min,4),x,y))
+function zoom(z,x=0,y=0){
+  move(zoomAt(camera,clamp(z,Math.min(.05,target(allFiles())?.z||.05),4),x,y))
 }
-function choose(files) {
-  chosen=files
-  active=files.at(-1)
+function choose(files){
+  if(editor&&editor.file!==files.at(-1))closeEditor()
+  if(active&&files.length&&active!==files.at(-1))previous=active
+  chosen=[...files]
+  active=chosen.at(-1)
   refresh()
   persist()
 }
-function clickFrame(f,e) {
-  if(mode==='compare')return selectSide(f)
-  if(mode!=='board')return
+function clickFrame(f,e){
+  if(hand||noting)return
   highlight=[]
-  choose(e.shiftKey ? chosen.includes(f)?chosen.filter(x=>x!==f):[...chosen,f] : [f])
+  if(e.shiftKey)return pick(f)
+  closeEditor()
+  choose([f])
 }
-function focusFrame(file) {
-  if(!file || mode!=='board')return
+function pick(f){
+  if(!selected.length&&chosen.length===1&&chosen[0]!==f)selected=[...chosen]
+  selected=selected.includes(f)?selected.filter(v=>v!==f):[...selected,f]
+  choose(selected)
+}
+function focusFrame(file){
+  if(!file)return
   stop()
+  if(!focusReturn)focusReturn=camera
   choose([file])
-  stack.push({mode,active,camera,chosen,focus:document.activeElement})
-  mode='focus'
-  refresh()
   show([file],false)
-  view.focus({preventScroll:true})
 }
-function play(file) {
-  if(!file || !cards.get(file).code || mode==='play')return
-  stop()
-  if(mode==='board')choose([file])
-  if(mode==='compare')active=file
-  stack.push({mode,active,camera,chosen,focus:document.activeElement})
-  active=file
-  hand=false
-  mode='play'
-  refresh()
-  if(stack.at(-1).mode!=='focus')show([file],false)
-  $('back').focus({preventScroll:true})
+function back(){
+  if(editor?.testing)return exitPlay()
+  if(editor){
+    const c=current()
+    closeEditor()
+    refresh()
+    c.name.focus({preventScroll:true})
+  }else if(noting)setNoting(false)
+  else if(hand)$('pointer').click()
+  else if(playing)exitPlay()
+  else if(focusReturn){
+    move(focusReturn)
+    focusReturn=null
+    persist()
+  }else if(!overview()&&(study.page.path.length||study.page.kind!=='grid'||study.page.batches.length))changePage(()=>study.back())
+  else {selected=[];choose([])}
 }
-function back() {
-  stop()
-  if(!stack.length) {choose([]);return}
-  const prev=stack.pop()
-  ;({mode,active,camera,chosen}=prev)
-  refresh()
-  if(mode==='board'&&camera.autoGrid)restoreBoard()
-  const dest=prev.focus?.isConnected && prev.focus.offsetWidth ? prev.focus : current()?.name || view
-  dest.focus({preventScroll:true})
-}
-function toBoard(){while(stack.length) back();overview()}
 function source() {
   const c=current()
   $('path').textContent=c.file
   $('source').textContent=c.code || c.error || 'Загрузка…'
   $('code').showModal()
 }
-function changeSize() {
+function changeSize(){
   const c=current()
-  const small=c.width===c.item.w
-  for(const file of mode==='compare'?pair:[active]){
-    const other=cards.get(file)
-    other.width=small && other.item.narrow?other.item.narrow:other.item.w
-    other.frame.width=other.width
-    data.widths[file]=other.width
-    markers(other)
-  }
-  persist()
+  if(!c?.item.narrow)return
+  c.frame.width=c.width=data.widths[active]=c.width===c.item.w?c.item.narrow:c.item.w
+  if(c.still)c.still.width=c.width
+  markers(c)
   refresh()
-  show(mode==='compare'&&!single?pair:[active],false)
+  show([active],false)
 }
 function options(title,entries){
   const root=$('options')
   root.replaceChildren()
   $('commands').querySelector('h2').textContent=title
-  for(const [label,action] of entries) {
-    button(root,label,()=>{$('commands').close();action()}).disabled=!action
+  for(const [label,action,detail] of entries) {
+    const row=button(root,detail?'':label,()=>{$('commands').close();action()})
+    row.disabled=!action
+    if(detail){
+      row.className='briefEntry'
+      node(row,'span',label)
+      node(row,'small',detail)
+    }
   }
   $('commands').showModal()
 }
 const emptyProject={id:''}
-function task(action,files=[active],id,request){
-  draft(action,project??emptyProject,action==='new'?[]:files,{data,index,cards,edit},id,request)
+function task(action,files=[active],id,request,owner=project??emptyProject){
+  if(action==='new'&&!request){
+    // A manually reopened draft must not receive the old chat's receipt.
+    desk.forgetBrief()
+    interruptedBrief(null)
+  }
+  const onBrief=briefNotice.bind(null,owner)
+  draft(action,owner,action==='new'?[]:files,{data,index,cards,edit,onBrief},id,request)
+}
+// A reload loses the WebMCP request. Keep only a tab-local pointer to the
+// existing draft, never the answers or a decision that could be replayed.
+function interruptedBrief(value){
+  const key='studio:'+document.documentElement.dataset.studio+':pendingBrief'
+  try{
+    if(value===undefined)return JSON.parse(sessionStorage.getItem(key))
+    if(value)sessionStorage.setItem(key,JSON.stringify(value))
+    else sessionStorage.removeItem(key)
+  }catch{$('temporary').hidden=false}
+}
+function briefNotice(owner,id,status,received=false,count){
+  const notice=$('briefNotice')
+  if(status==='editing'){
+    notice.hidden=true
+    interruptedBrief({project:owner.id,id})
+    return
+  }
+  if(received||status==='cancelled')interruptedBrief(null)
+  if(received&&(notice.hidden||notice.dataset.draft!==id))return
+  const entry=history(owner).find(d=>d.id===id)
+  const waiting='Codex ещё не подтвердил получение. Проверьте чат.'
+  const [title,next]={
+    draft:['Черновик брифа','Чтобы начать работу, подготовьте сводку и напишите в чате.'],
+    summary:['Бриф подготовлен','Откройте черновик, покажите сводку и напишите в чате «Создай по брифу».'],
+    interrupted:['Ожидание прервано',entry?'Проверьте чат перед повторным запуском. Ответы остались в черновике.':'Проверьте чат. Черновик недоступен.'],
+    ready:[received?'Codex получил бриф':'Бриф подтверждён',received?'Продолжение в чате.':waiting],
+    skipped:['Бриф пропущен',received?'Codex получил решение продолжить по исходному запросу.':waiting],
+    cancelled:['Запуск отменён','Ответы не переданы в чат.']
+  }[status]
+  if(!project)$('welcomeMain').append(notice)
+  else $('alert').after(notice)
+  notice.dataset.draft=id
+  notice.hidden=false
+  $('briefOutcome').textContent=title
+  const forms={one:'макет',few:'макета',many:'макетов'}
+  $('briefStep').textContent=(status==='ready'&&count?count+' '+forms[new Intl.PluralRules('ru').select(count)]+'. ':'')+next
+  $('resumeBrief').hidden=!entry
+  $('resumeBrief').classList.toggle('primary',status!=='ready'&&status!=='skipped')
+  $('dismissBrief').setAttribute('aria-label',project?'Закрыть уведомление':'К началу')
+  $('resumeBrief').onclick=()=>task('new',[],id,undefined,owner)
+  $('dismissBrief').onclick=()=>{
+    if(status==='interrupted')interruptedBrief(null)
+    notice.hidden=true
+  }
 }
 $('startBrief').onclick=()=>task('new')
 $('welcomeDrafts').onclick=$('drafts').onclick=()=>{
-  const entries=history(project??emptyProject).map(d=>[tasks[d.action][0]+' · '+(d.sources.map(s=>s.name).join(' / ')||d.prompt.slice(0,40)),()=>task(d.action,d.sources.map(s=>s.file),d.id)])
+  const entries=history(project??emptyProject).map((d,i)=>{
+    const title=tasks[d.action][0]+' · '+(d.sources.map(s=>s.name).join(' / ')||d.prompt.slice(0,40))
+    const open=()=>task(d.action,d.sources.map(s=>s.file),d.id)
+    if(!d.brief)return [title,open]
+    const time=new Date(d.time).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'})
+    const count=d.brief.count
+    const choice=d.brief.answers.flatMap(a=>a.selected)[0]||(d.brief.answers.some(a=>a.text.trim())?'Свой ответ':'')
+    return [title,open,['№ '+(i+1),time,count&&'Макетов '+count,choice?.slice(0,40)].filter(Boolean).join(' · ')]
+  })
   options('Черновики',entries.length?entries:[['Пока нет заданий']])
 }
-$('library').onclick=()=>openLibrary({project,index,data,file:active,prefs,edit,cards})
-function edit(file=active,proposal){
-  const live=inPreview()
-  openEditor({project,index,data,prefs,cards,file,proposal,save:version=>{
-    data.widths[version.file]=cards.get(version.parent).width
-    reconcile(project)
-    $('toast').hidden=true
-    if(live)openLive([version.file])
-    else {
-      toBoard()
-      choose([version.parent,version.file])
-      compare(chosen)
-    }
-    results(version,inspectDifference)
-  }})
+function saveDecision(){
+  prefs.save()
+  describeView()
+}
+function aboutVersion(){
+  const item=current().item
+  openVersion({project,index,data,file:active,cards,
+    preview:file=>desk.openItems('preview',[file]),report:()=>results(item,inspectDifference)})
+}
+$('library').onclick=()=>openLibrary({project,index,data,file:active,prefs,edit,cards,saveDecision})
+function edit(file=active,proposal={},point){
+  const c=cards.get(file)
+  if(!c?.code||!schema(c.item))return
+  if(desk.open)desk.close()
+  $('draft').close()
+  $('system').close()
+  if(playing)exitPlay()
+  if(editor?.file===file&&point)return editor.select(point)
+  closeEditor()
+  hand=noting=false
+  if(!items.includes(c))return board([file]).then(()=>edit(file,proposal,point))
+  choose([file])
+  c.still?.remove()
+  c.still=null
+  editor=openEditor({project,index,data,prefs,cards,file,proposal,point,saveDecision,
+    ensure:()=>ensure(c),dismiss:back,describe:describeView,resize:()=>{paint();persist()},
+    reveal:r=>{
+      const a=screen(world(file))
+      const x=a.x+r.x*camera.z,y=a.y+r.y*camera.z
+      const dx=x-clamp(x,6,Math.max(6,W()-6-r.w*camera.z))
+      const dy=y-clamp(y,6,Math.max(6,H()-6-r.h*camera.z))
+      if(dx||dy)move({...camera,x:camera.x+dx/camera.z,y:camera.y+dy/camera.z})
+    },
+    save:version=>{
+      data.widths[version.file]=cards.get(version.parent).width
+      closeEditor()
+      reconcile(project)
+      $('toast').hidden=true
+      choose([version.file])
+      show([version.file],false)
+      results(version,inspectDifference)
+    }})
+  if(!point)show([file],false)
+  refresh()
 }
 function inspectDifference(v,issue){
-  toBoard()
-  choose([v.parent,v.file])
-  compare(chosen)
-  if(current().width!==issue.width)changeSize()
-  if(issue.id)edit(v.file,{part:issue.id,width:issue.width,state:issue.state})
+  edit(v.file,{part:issue.id,width:issue.width,state:issue.state})
 }
 $('add').onclick=()=>options('Добавить',[
   ['Новый проект',()=>task('new')],
-  ['Справка по студии',()=>$('guide').showModal()],
-  ['Экран в этом проекте',current()?.code && (()=>task('screen'))],
-  ['Ещё варианты выбранного',current()?.code && (()=>task('more'))]
+  ['Экран в этом проекте',current()?.code&&(()=>task('screen'))],
+  ['Ещё четыре варианта',current()?.code&&(()=>task('more'))],
+  ['Создать копию',current()?.code&&schema(current().item)&&(()=>edit(active,{copy:true}))]
 ])
-function approve(file){
-  const approved=data.approvals
-  if(approved.includes(file)){
-    approved.splice(approved.indexOf(file),1)
-    delete data.approvedHashes[file]
-  }else{
-    approved.push(file)
-    data.approvedHashes[file]=cards.get(file).hash
-  }
-  refresh()
+function approvalsChanged(){
+  desk.invalidate()
   persist()
+  refresh()
+}
+function approveFiles(files){
+  if(files.some(file=>!cards.get(file)?.code||cards.get(file).error))return false
+  // Fill missing steps around already selected screens. Never reorder an
+  // existing approval or replace the state captured when it was selected.
+  const list=data.approvals
+  let at=list.findIndex(file=>files.includes(file))
+  if(at<0)at=list.length
+  for(const file of files){
+    const position=list.indexOf(file)
+    if(position>=0){at=position+1;continue}
+    const card=cards.get(file)
+    list.splice(at++,0,file)
+    data.approvedHashes[file]=card.hash
+    data.approvedStates[file]=demoState(card)
+  }
+  approvalsChanged()
+  return true
+}
+function approve(file){
+  const i=data.approvals.indexOf(file)
+  if(i<0)return approveFiles([file])
+  data.approvals.splice(i,1)
+  delete data.approvedHashes[file]
+  delete data.approvedStates[file]
+  approvalsChanged()
+  return true
 }
 function handoff(){
   const steps=$('steps'),files=data.approvals
+  const {handoff:{items,status,warnings}}=transferSnapshot({project,index,cards,data})
   steps.replaceChildren()
-  const warnings=[]
+  if(!items.length)node(steps,'p','Выберите «В список» рядом с нужной работой.')
   const reorder=(i,j)=>{
     ;[files[i],files[j]]=[files[j],files[i]]
-    persist()
+    approvalsChanged()
     handoff()
+    const row=steps.children[j]
+    const next=row.querySelector(j>i?'[title="Ниже"]':'[title="Выше"]')
+    ;(next.disabled?row.querySelector('button:enabled'):next).focus()
   }
-  const missing=files.some(f=>!cards.get(f)?.code||data.approvedHashes[f]!==cards.get(f).hash)
-  if(missing)warnings.push('Файл недоступен, изменился или утверждён в прежней студии. Сверьте его и утвердите заново.')
-  files.forEach((f,i)=>{
-    const item=index.items.get(f)
-    if(item?.parent && files.includes(item.parent))warnings.push('Выбраны исходник и его версия. Уточните назначение обоих шагов.')
-    if(item?.previousScreen && files.indexOf(item.previousScreen)>i)warnings.push('Предыдущий шаг стоит позже. Проверьте порядок.')
-    const row=document.createElement('div')
-    row.className='row'
-    const label=document.createElement('div')
-    label.textContent=(i+1)+'. '+(item?.name||'Недоступно')
-    const path=document.createElement('small')
-    path.textContent=f
-    label.append(path)
-    row.append(label)
-    button(row,'↑',()=>reorder(i,i-1),'',null,'Выше').disabled=i===0
-    button(row,'↓',()=>reorder(i,i+1),'',null,'Ниже').disabled=i===files.length-1
-    button(row,'',()=>{approve(f);handoff()},'','close','Исключить · '+f)
-    steps.append(row)
+  items.forEach((item,i)=>{
+    const {file,name,position,atApproval,current,transition}=item
+    const section=node(steps,'section')
+    const row=node(section,'div','','row')
+    node(row,'b',position+'. '+name)
+    const move=(label,arrow,j)=>{
+      const b=button(row,arrow,()=>reorder(i,j),'',null,label)
+      b.disabled=!items[j]
+      b.setAttribute('aria-label',label+' · '+name)
+    }
+    move('Выше','↑',i-1)
+    move('Ниже','↓',i+1)
+    button(row,'',()=>{
+      approve(file)
+      handoff()
+      const next=steps.children[Math.min(i,files.length-1)]
+      ;(next?.querySelector('[data-icon="close"]')||$('handoff').querySelector('[data-close]')).focus()
+    },'','close','Исключить · '+file)
+    node(section,'small','При отметке · '+stateLabel(atApproval)+(atApproval?.width?' · '+atApproval.width+' px':''),'demoText')
+    node(section,'small','Сейчас · '+stateLabel(current)+(current?.width?' · '+current.width+' px':''),'demoText')
+    if(item.error)node(section,'small',item.error,'discrepancy')
+    if(transition.message)node(section,'small',transition.message,transition.status==='linked'?'':'discrepancy')
+    if(transition.status==='unlinked')node(section,'small','Переход не описан')
+    const details=node(section,'details')
+    node(details,'summary','Файл и условия')
+    node(details,'code',file)
+    if(item.hash)node(details,'small','SHA-256 · '+item.hash)
+    showConditions(details,{project,data,index},item)
   })
-  $('warnings').textContent=[...new Set(warnings)].join(' ')
-  $('build').disabled=!files.length || missing
+  $('warnings').textContent=warnings.filter(w=>!w.startsWith('№ ')).join(' ')
+  $('build').disabled=!files.length||status==='unavailable'
   $('build').onclick=()=>{$('handoff').close();task('build',[...files])}
-  if(!$('handoff').open)$('handoff').showModal()
+  if(!$('handoff').open){
+    $('handoff').showModal()
+    $('handoffBody').scrollTop=0
+  }
+  const first=steps.firstChild
+  if(!$('build').disabled)verifyHandoff(cards,items).catch(error=>{
+    if(steps.firstChild!==first)return
+    $('warnings').textContent=error.message
+    $('build').disabled=true
+  })
 }
 $('approved').onclick=handoff
+const approvalLabel=()=>data.approvals.includes(active)?'Убрать из списка':'В список'
 function actions(){
   const v=current().item
-  const parents=v.sources || (v.parent?[{file:v.parent,role:'base'}]:[])
   const entries=[
-    [data.approvals.includes(active)?'Снять с реализации':'В реализацию',current().code&&(()=>approve(active))],
-    ['Сохранить решение',()=>$('library').click()],
-    ['Порядок передачи',handoff],
+    [approvalLabel(),()=>markApproved(current())],
+    ['О версии',aboutVersion],
+    ['Черновик для Codex',()=>task('edit')],
     ['Код',source],
-    ['Ещё три',()=>task('more')],
     ['Пометить область',startMark],
-    [data.stars.includes(active)?'Убрать из избранного':'В избранное',()=>toggleStar(active)],
+    [interest(current())?'Убрать из избранного':'В избранное',()=>toggleStar(active)],
+    ['Размещение',moveMenu],
     ['Перезагрузить этот экран',()=>$('reset').showModal()]
   ]
-  if(mode==='board')entries.push(['Размещение',moveMenu])
-  if(mode==='compare'){
-    entries.unshift(['Убрать из сравнения · '+cards.get(pair[1]).item.name,removeCandidate])
-    entries.unshift(['Доработать',current().code&&(()=>task('edit'))])
-    if(schema(v))entries.unshift(['Править',current().code&&(()=>edit())])
-    if(!sources.includes(pair[1]))entries.unshift(['Заменить источник',replaceSource])
-  }
+  if(hasJourney(current(),project,index))entries.unshift(['Сценарий',()=>inspectItems('journey',[active])])
+  if(v.narrow)entries.push(['Ширина · '+current().width+' px ⇄',changeSize])
+  if(schema(v))entries.unshift(['Свойства',()=>edit()],['Создать копию',()=>edit(active,{copy:true})])
   if(data.notes[active]?.length)entries.push(['Все пометки · '+data.notes[active].length,notesMenu])
-  if(v.parent)entries.unshift(['Сравнить с исходником',cards.has(v.parent)&&(()=>{const f=active;if(inPreview())openLive([v.parent,f]);else{toBoard();compare([v.parent,f])}})],['Что изменилось',()=>results(v,inspectDifference)])
+  if(v.parent)entries.unshift(['Основа · '+index.items.get(v.parent).name,()=>goTo(v.parent)],
+    ['Сравнить с исходником',()=>inspectItems('changes',[v.file])],['Что изменилось',()=>results(v,inspectDifference)])
+  if(study.generated(v)){
+    entries.unshift(['Развить',()=>develop(current())])
+    if(temporary.has(v.file))entries.push(['Сохранить версию',async()=>{if(await ensure(current()))notice('Сохранено локально')}])
+    const key=study.key(v)
+    entries.push([study.excluded.includes(key)?'Вернуть':'Не предлагать',()=>changePage(()=>{
+      toggle(study.excluded,key)
+      if(study.excluded.includes(key)&&interest(current()))toggleStar(v.file)
+    })])
+  }
   if(v.local)entries.unshift(['Скачать HTML',()=>download(v.file.split('/').pop(),v.html,'text/html')])
-  for(const s of parents)entries.push([roles[s.role]+' · '+(index.items.get(s.file)?.name||'Недоступно')+' · '+s.file+(s.note?' · '+s.note:''),cards.has(s.file)&&(()=>{toBoard();choose([s.file]);show([s.file])})])
-  if(v.previousScreen)entries.push(['Предыдущий шаг · '+v.previousScreen,()=>{toBoard();choose([v.previousScreen]);show([v.previousScreen])}])
-  for(const item of index.items.values())if(item.previousScreen===active)entries.push(['Следующий шаг · '+item.name,()=>{toBoard();choose([item.file]);show([item.file])}])
-  options(v.name,entries)
+  for(const s of v.sources||[])if(s.role!=='base')entries.push([roles[s.role]+' · '+(index.items.get(s.file)?.name||'Недоступно')+' · '+s.file+(s.note?' · '+s.note:''),cards.has(s.file)&&(()=>goTo(s.file))])
+  const prior=screenBase(index,active)?.previousScreen
+  if(prior)entries.push(['Предыдущий шаг · '+prior,()=>goTo(prior)])
+  for(const item of index.items.values())if(item.previousScreen===active)entries.push(['Следующий шаг · '+item.name,()=>goTo(item.file)])
+  options(label(current()),entries)
   const info=document.createElement('p')
   info.textContent=v.idea+' · '+v.file
   $('options').prepend(info)
 }
-function startMark(){
-  stop()
-  if(inPreview()){setNoting(true);return}
-  stack.push({mode,active,camera,chosen,focus:document.activeElement})
-  const fitFrame=['compare','board'].includes(mode)
-  mode='mark'
-  refresh()
-  if(fitFrame)show([active],false)
-}
+function startMark(){setNoting(true)}
 function notesMenu(){
   const entries=[]
   for(const n of data.notes[active]){
@@ -535,7 +590,6 @@ function notesMenu(){
       n[key]=!n[key]
       markers(current())
       persist()
-      if(inPreview())liveTools()
       describeView()
       notesMenu()
     }
@@ -554,23 +608,32 @@ function editNote(area,anchor){
   $('note').querySelector('details').open=false
   $('comment').value=area.text||''
   $('noteKind').value=area.kind||'Изменить'
-  $('noteState').value=area.state??current().state
+  // A single-line input strips line breaks from the original screen title.
+  const state=area.state??current().state??''
+  const line=state.replace(/[\r\n]+/g,' ')
+  $('noteState').value=line
   $('resolveNote').hidden=!area.id
   const finish=()=>{
     $('note').close()
-    if(mode==='mark')back()
     if(noting)setNoting(false)
     markers(current())
     persist()
     refresh()
   }
   $('resolveNote').onclick=()=>{area.done=true;finish()}
-  $('saveNote').onclick=()=>{
+  function storeNote(){
     const notes=data.notes[file]??=[]
     const n=area.id?area:{...area,id:notes.length+1,file,hash:current().hash}
-    Object.assign(n,{text:$('comment').value.trim(),kind:$('noteKind').value,state:$('noteState').value})
+    const value=$('noteState').value
+    Object.assign(n,{text:$('comment').value.trim(),kind:$('noteKind').value,state:value===line?state:value})
     if(!area.id)notes.push(n)
     finish()
+    return n
+  }
+  $('saveNote').onclick=storeNote
+  $('noteDraft').onclick=()=>{
+    const n=storeNote()
+    draft('edit',project,[file],{data,index,cards,edit,note:n})
   }
   dialog.showModal()
   if(anchor){
@@ -590,50 +653,39 @@ function editNote(area,anchor){
 $('note').onclose=()=>{
   $('rubber').hidden=true
   if(noting)setNoting(false)
-  if(mode==='mark')back()
-  if(inPreview())$('pinNote').focus({preventScroll:true})
+  $('pinNote').focus({preventScroll:true})
 }
-function context() {
+function compareActions(files,visible,i){
+  const f=files[i]
+  options('Сравнение',[
+    ['Объединить '+files.length,()=>task('merge',files)],
+    ...(visible.length>1&&visible.length<files.length?[['Только видимые '+visible.length,()=>task('merge',visible)]]:[]),
+    ['Заменить · '+label(cards.get(f)),()=>options('Выберите другую работу',items.filter(c=>!files.includes(c.file)).map(c=>
+      [label(c),()=>inspectItems('compare',files.with(i,c.file))]))],
+    ['Убрать из сравнения',()=>files.length>2?inspectItems('compare',files.filter(id=>id!==f)):desk.close()],
+    ['К работе · '+label(cards.get(f)),()=>{desk.close();goTo(f)}],
+    ['Замысел',()=>options('Замысел вариантов',files.map(id=>[label(cards.get(id)),null,cards.get(id).item.idea]))]
+  ])
+}
+function context(){
   const root=$('context')
   root.replaceChildren()
-  root.scrollLeft=0
-  $('insight').hidden=mode!=='compare'
-  if(!active)return
-  if(mode==='mark'){
-    button(root,'Укажите точку или область · Отмена',back)
+  if(full||editor||hand||noting)return
+  if(selected.length>1){
+    const resume=button(root,'Сравнить '+selected.length,()=>inspectItems('compare',selected),'primary','split')
+    resume.title=selected.map(f=>label(cards.get(f))+' · '+(cards.get(f).waypoint?.detail||'')).join(' / ')
+    button(root,'Объединить',()=>task('merge',selected))
+    button(root,'',()=>{selected=[];choose([])},'','close','Снять выделение')
     return
   }
-  if(mode==='board' && chosen.length>1){
-    button(root,'Сравнить '+chosen.length,()=>compare(chosen),'primary','stack')
-    button(root,'Объединить',()=>task('merge',chosen))
-    button(root,'Переместить',moveMenu,'relocate','arrange','Переместить')
-    return
-  }
-  if(mode!=='play') button(root,'',()=>play(active),'primary','play','Запустить').disabled=!current().code
-  if(mode==='compare'){
-    button(root,'Объединить '+sources.length,()=>task('merge',sources))
-    if(pair.length!==sources.length||pair.some((f,i)=>f!==sources[i]))button(root,'Только видимые '+pair.length,()=>task('merge',pair))
-    const v=current().item
-    $('insight').title=v.idea+(v.tradeoff?' · '+v.tradeoff:'')
-    $('insight').onclick=()=>options('Замысел вариантов',pair.map(f=>{
-      const item=index.items.get(f)
-      return [item.name+' · '+item.idea+' · '+(item.tradeoff||project.rounds.find(r=>r.name===item.group)?.note||'Компромисс ещё не описан'),()=>selectSide(f)]
-    }))
-    button(root,'',startMark,'','mark','Пометить область')
-    button(root,'',actions,'','more','Действия с экраном')
-    return
-  }
-  if(mode==='board'){
-    const star=button(root,'',()=>toggleStar(active),'','star',data.stars.includes(active)?'Убрать из избранного':'В избранное')
-    pressed(star,data.stars.includes(active))
-  }
-  if(schema(current().item))button(root,'Править',()=>edit(),'editAction','edit','Править').disabled=!current().code
-  if(mode==='board')button(root,'',()=>focusFrame(active),'','fit','Крупно')
-  if(mode==='board')button(root,'',()=>task('edit'),'','brief','Доработать').disabled=!current().code
-  else button(root,'Доработать',()=>task('edit')).disabled=!current().code
-  if(mode!=='play')button(root,'',startMark,'','mark','Пометить область')
-  if(mode==='play')button(root,'',source,'','code','Код')
-  if(current().error)button(root,'Сброс',()=>$('reset').showModal())
+  if(!active||playing===active)return
+  const c=current()
+  if(c.el.classList.contains('hasDraft'))button(root,'Черновик',()=>edit())
+  if(c.code&&!c.interactive)button(root,'Статичный',()=>notice('Попросите Codex добавить взаимодействие в чате.'))
+  if(schema(c.item))button(root,'',()=>edit(),'','settings','Свойства')
+  if(study.generated(c.item))button(root,'Развить',()=>develop(c),'','fork')
+  if(c.item.parent)button(root,'Основа',()=>goTo(c.item.parent),'','back')
+  button(root,approvalLabel(),()=>markApproved(c),'',data.approvals.includes(active)?'check':'plus')
   button(root,'',actions,'','more','Действия с экраном')
 }
 function tabStops(){
@@ -649,51 +701,81 @@ $('context').onkeydown=e=>{
   buttons.forEach((b,k)=>b.tabIndex=k===j?0:-1)
   buttons[j]?.focus()
 }
-function refresh() {
-  if(desk.open)return desk.sync()
-  if(gallery)return
-  document.body.classList.toggle('preview',inPreview())
-  document.body.dataset.mode=mode
-  view.tabIndex=inPreview()?-1:0
-  view.setAttribute('aria-label',inPreview()?'Макеты':'Доска')
-  $('watch').disabled=!cards.size
-  if(inPreview()){
-    previewBar()
-    paint()
-    describeView()
-    return
-  }
-  document.title=project.title+' · Доска'
-  window.history.replaceState(null,'','#'+project.id+':board')
-  const board=mode==='board'
-  $('tidy').hidden=!board||cards.size<2
-  view.classList.toggle('marking',mode==='mark')
-  $('undo').disabled=!board || !undo.length
-  $('redo').disabled=!board || !redo.length
-  $('compare').hidden=mode!=='compare'
-  $('hand').hidden=mode!=='play'
-  pressed($('hand'),hand)
-  view.classList.toggle('hand',mode==='play' && hand)
-  if(mode==='compare')compareTools()
-  $('mode').hidden=board
-  $('back').lastChild.textContent=stack.length>1?'Назад':'К доске'
-  $('exit').hidden=stack.length<=1
-  $('tools').hidden=!board
-  $('nav').hidden=!board || !navOpen
-  $('selected').disabled=!chosen.length
-  $('picks').hidden=!project.picks?.length
-  $('stars').disabled=!data.stars.length
-  $('picks').title=project.summary || 'Показать подборку'
-  $('navToggle').title='Экраны проекта'
-  $('projects').title=project.brief
+function refresh(){
+  if(!study)return
+  $('more').lastElementChild.textContent=project.title.split(' · ')[0]
+  $('more').title=project.title
   $('approved').hidden=!data.approvals.length
   $('approved').lastChild.textContent=data.approvals.length
-  $('empty').hidden=!!cards.size
-  $('status').textContent=!board?'':chosen.length===1 ? current().item.name : chosen.length?'Выбрано · '+chosen.length:'Экранов · '+cards.size
-  if(!board) {
-    updateTitle()
-    $('size').textContent=current().width+' × '+current().item.h+(current().item.narrow?' ⇄':'')
-    $('size').disabled=mode==='mark'||!current().item.narrow
+  if(desk.open)return desk.sync()
+  const p=study.page
+  const title={favorites:'Избранное',hidden:'Исключённые',history:'История',mix:'Сборка',project:'Все экраны',
+    new:items[0]?.item.group,grid:study.kit?.layers[p.axis]?.title}[p.kind]||'Экраны'
+  $('navToggle').lastElementChild.textContent=overview()&&sections.length===1?sections[0].group.name:title
+  document.title=project.title+' · '+(current()?label(current()):title)
+  const key=current()&&study.key(current().item)
+  const suffix=active&&current().item.parent&&!study.generated(current().item)?active:overview()?active||'board':p.kind==='favorites'?'ideas/favorites':p.kind==='new'?'ideas/series/'+p.incoming[0]:
+    key&&study.generated(current().item)?'ideas/'+key:'ideas'
+  window.history.replaceState(null,'','#'+project.id+':'+suffix)
+  $('undo').disabled=!undo.length
+  $('redo').disabled=!redo.length
+  $('selected').disabled=!chosen.length
+  $('tidy').hidden=items.length<2
+  $('picks').hidden=!project.picks?.length
+  $('stars').disabled=!data.stars.length&&!study.pins.length
+  $('projects').title=project.brief
+  $('empty').hidden=!!items.length
+  $('empty').textContent=overview()?'Здесь появятся экраны проекта':'В этой подборке пока нет работ'
+  view.classList.toggle('noting',noting)
+  view.classList.toggle('hand',hand)
+  pressed($('hand'),hand)
+  pressed($('pointer'),!hand&&!noting)
+  pressed($('pinNote'),noting)
+  pressed($('props'),!!editor)
+  $('props').disabled=editor?.testing||!current()?.code||!schema(current().item)
+  const run=$('run')
+  const target=current()||items[0]
+  run.hidden=!!target?.code&&!target.interactive
+  run.disabled=!target?.interactive
+  run.title=target?.interactive?((playing===target.file?'Edit':'Play')+' · '+label(target)):'Попросите интерактивность в чате Codex'
+  run.setAttribute('aria-label',run.title)
+  run.onclick=()=>launch(target.file,run)
+  symbol(run,target&&playing===target.file?'edit':'play')
+  for(const c of items){
+    const text=blind?'№'+c.item.number:label(c)
+    if(c.name.textContent!==text)c.name.textContent=text
+    c.name.title=blind?'':c.item.name+' · '+c.item.idea+' · '+c.file
+    const action=playing===c.file?'Edit':'Play'
+    symbol(c.play,action==='Edit'?'edit':'play',action)
+    for(const [b,t] of [[c.play,action],[c.pick,'Сравнить'],[c.options,'Действия'],[c.star,interest(c)?'Убрать из избранного':'В избранное']]){
+      b.title=t+' · '+text
+      b.setAttribute('aria-label',b.title)
+    }
+  }
+  const trail=$('trail')
+  trail.replaceChildren()
+  if(!overview()&&(p.path.length||p.batches.length||p.kind!=='grid'))
+    button(trail,'Назад',()=>changePage(()=>study.back()),'','back')
+  if(study.kit&&p.kind==='grid')button(trail,'Ещё сочетания',()=>changePage(()=>study.batch())).id='nextIdeas'
+  if(p.kind==='favorites'&&study.choices().length>1)button(trail,'Собрать',()=>changePage(()=>study.blend()))
+  if(p.kind==='mix')for(const [i,l] of study.kit.layers.entries()){
+    const s=node(trail,'select')
+    s.setAttribute('aria-label',l.title)
+    const choices=new Map()
+    for(const k of study.choices()){
+      const id=k.split('.')[i]
+      if(!choices.has(id))choices.set(id,k)
+    }
+    for(const [id,k] of choices)s.add(new Option(l.items.find(row=>row[0]===id)[1],k))
+    s.value=choices.get(p.mix[i].split('.')[i])
+    s.onchange=()=>changePage(()=>study.blend(p.mix.with(i,s.value)))
+  }
+  if(selected.length===1)node(trail,'small','Выберите ещё одну работу')
+  if(items.length>1&&(!overview()||W()<720)){
+    for(const [n,s] of [[-1,'left'],[1,'right']])button(trail,'',()=>{
+      const i=Math.max(0,items.indexOf(current()))
+      focusFrame(items[(i+n+items.length)%items.length].file)
+    },'',s,n<0?'Предыдущая работа':'Следующая работа')
   }
   context()
   tabStops()
@@ -701,14 +783,14 @@ function refresh() {
   paint()
   describeView()
 }
-function updateTitle(){
-  const c=current()
-  const subtitle=c.state&&c.state!=='Начало'?' · '+c.state:''
-  $('modeName').textContent=c.item.name+subtitle
-  $('modeName').title=$('modeName').textContent
+function symbol(b,name,text=''){
+  if(b.dataset.icon===name)return
+  b.textContent=text
+  icon(b,name)
 }
 let navOpen=false
 function nav(open,search=false) {
+  if(open&&desk.open)desk.close()
   if(!desktop.matches) $('nav').classList.remove('pinned')
   navOpen=open
   $('nav').hidden=!open
@@ -725,13 +807,24 @@ function dismissNav(){
   if(!$('nav').classList.contains('pinned')) nav(false)
 }
 function navigate(files) {
+  if(!files.every(f=>items.includes(cards.get(f))))return board(files)
   dismissNav()
   highlight=files
   show(files)
 }
+function toggle(list,key){
+  const i=list.indexOf(key)
+  if(i<0)list.push(key)
+  else list.splice(i,1)
+}
 function toggleStar(file){
-  data.stars=data.stars.includes(file)?data.stars.filter(f=>f!==file):[...data.stars,file]
-  highlight=highlight.filter(f=>data.stars.includes(f))
+  const c=cards.get(file),k=study.key(c.item)
+  if(interest(c)){
+    if(data.stars.includes(file))toggle(data.stars,file)
+    if(study.pins.includes(k))toggle(study.pins,k)
+  }else if(study.generated(c.item))study.pins.push(k)
+  else data.stars.push(file)
+  if(study.page.kind==='favorites')return changePage(()=>{})
   refresh()
   persist()
 }
@@ -762,6 +855,7 @@ function list(){
       row.append(check)
       const b=button(row,'',e=>{
         dismissNav()
+        if(!items.includes(cards.get(f)))return goTo(f)
         clickFrame(f,e)
         show([f])
       },'grow',null,name+' · '+f)
@@ -771,25 +865,22 @@ function list(){
       const description=node(b,'small',idea)
       description.setAttribute('aria-hidden','true')
       b.title=idea+' · '+f
-      pressed(button(row,'',()=>toggleStar(f),'','star','В избранное · '+name),data.stars.includes(f))
+      pressed(button(row,'',()=>toggleStar(f),'','heart','В избранное · '+name),interest(cards.get(f)))
       root.append(row)
     }
   }
   if(!root.childElementCount)root.textContent='Совпадений нет'
 }
-async function load(c) {
+async function load(c){
   c.ready=loadFrame(c)
   await c.ready
   if(cards.get(c.file)!==c)return
-  describeView()
   markers(c)
-  if(c===current()&&!inPreview()){
-    context()
-    tabStops()
-    if($('code').open)$('source').textContent=c.code || c.error
-  }
+  describeView()
+  design(c)
+  if(!opening&&(c===current()||c===items[0]))refresh()
 }
-function mount(item,defer=false) {
+function mount(item,defer=false){
   const {file}=item
   const c=createFrame(project.id,item)
   c.el.id='page-'+cards.size
@@ -803,34 +894,63 @@ function mount(item,defer=false) {
         prefs.save()
       }
     }
-    if(desk.open)return desk.sync()
-    if(mode==='compare'&&pair.includes(file)&&document.activeElement===c.frame&&active!==file)selectSide(file)
-    if(inPreview()&&viewing.includes(file)&&document.activeElement===c.frame&&active!==file){
-      active=file
-      liveTools()
+    if(c.changedByUser||c.waypoint?.goal&&c.waypoint.goal!=='sessions'){
+      const checkpoint={file,hash:c.hash,goal:c.waypoint?.goal,detail:c.waypoint?.detail,trail:c.visible?.trail?.length,state:c.visible?undefined:c.state}
+      if(JSON.stringify(data.tried)!==JSON.stringify(checkpoint)){
+        data.tried=checkpoint
+        prefs.save()
+      }
     }
-    if(!c.el.hidden)describeView()
+    if(c.restoring){
+      const saved=c.restoring
+      c.restoring=null
+      const same=c.hash===saved.hash&&(
+        saved.state&&saved.state===c.state||
+        saved.goal&&saved.goal!=='sessions'&&saved.goal===c.waypoint?.goal&&saved.detail===c.waypoint?.detail||
+        saved.trail&&saved.trail===c.visible?.trail?.length)
+      notice('Вид восстановлен · '+label(c)+'. '+(same?'Шаг пробы восстановлен.':'Повторите пробу.')+' Ввод в полях не сохраняется.')
+      const content=$('toast').firstChild
+      document.addEventListener('pointerdown',()=>{
+        if(content===$('toast').firstChild)$('toast').hidden=true
+      },{once:true})
+    }
+    if(desk.open||items.includes(c))describeView()
   }
+  c.escape=()=>{if(!desk.open&&playing===file&&!noting&&document.activeElement===c.frame)exitPlay()}
   if(data.widths[file]===item.narrow&&item.narrow)c.frame.width=c.width=item.narrow
   c.restoreState=schema(item)?.states?.indexOf(data.states[file])>0?schema(item).states.indexOf(data.states[file]):0
   c.onstate=state=>{
     markers(c)
-    if(current()===c&&mode!=='board'&&!inPreview())updateTitle()
+    if(state&&state!=='Начало')data.sessions[file]={hash:c.hash}
     if(data.states[file]===state||!data.states[file]&&state==='Начало')return
     data.states[file]=state
     prefs.save()
   }
   cards.set(file,c)
-  c.name.onclick=c.cover.onclick=e=>clickFrame(file,e)
-  c.name.ondblclick=c.cover.ondblclick=()=>{if(mode==='board')openLive([file],true)}
+  c.name.onclick=e=>clickFrame(file,e)
+  c.name.ondblclick=()=>focusFrame(file)
+  c.name.onfocus=()=>{
+    const r=screen(world(file))
+    if(r.x+r.w<10||r.x>W()-10||r.y<25||r.y>H())show([file],false)
+  }
+  c.cover.onclick=e=>{
+    if(hand||noting)return
+    if(e.shiftKey||!schema(c.item)||!e.detail)return clickFrame(file,e)
+    const r=c.cover.getBoundingClientRect()
+    edit(file,{}, {x:(e.clientX-r.left)/camera.z,y:(e.clientY-r.top)/camera.z,double:e.detail===2})
+  }
+  c.cover.ondblclick=()=>editor?.text()
   c.star.onclick=()=>toggleStar(file)
-  c.play.onclick=()=>play(file)
+  c.pick.onclick=()=>pick(file)
+  c.options.onclick=()=>{clickFrame(file,{});actions()}
+  c.play.onclick=()=>launch(file,c.play)
   $('cards').append(c.el)
   if(!defer)load(c)
+  return c
 }
 function groups(){
   $('groups').replaceChildren()
-  sections=index.groups.map(group=>{
+  sections=index.groups.filter(g=>g.files.some(f=>!temporary.has(f))).map(group=>{
     const el=document.createElement('div')
     el.className='group'
     const b=button(el,'',()=>navigate(group.files))
@@ -843,87 +963,206 @@ function groups(){
     return {el,group}
   })
 }
-async function switchProject(id,board=false,r=route()) {
+function indexOf(next){
+  const p=withLocal(next,data)
+  const published=new Set(p.rounds.flatMap(r=>r.variants.map(v=>v.file)))
+  const variants=[...temporary.values()].filter(v=>!published.has(v.file))
+  return indexProject(!variants.length?p:{...p,rounds:[...p.rounds,{name:'Варианты',variants}]})
+}
+async function ensure(c){
+  if(!temporary.has(c.file))return true
+  if(storing)return false
+  storing=true
+  $('status').textContent='Проверяю…'
+  try{
+    const stored=await study.keep(c.item,prefs)
+    temporary.delete(c.file)
+    reconcile(project)
+    if(!stored)notice('Только в памяти. Скачайте проект до закрытия.')
+    return true
+  }catch(error){notice(error.message);return false}
+  finally{storing=false;$('status').textContent=''}
+}
+async function markApproved(c){
+  if(await ensure(c))approve(c.file)
+}
+function notice(text){
+  const toast=$('toast')
+  toast.hidden=false
+  toast.textContent=text
+  button(toast,'',()=>toast.hidden=true,'','close','Закрыть')
+}
+function goTo(f){
+  if(!items.includes(cards.get(f))){
+    const c=cards.get(f)
+    if(temporary.has(f))return changePage(()=>study.route('ideas/'+study.key(c.item),project))
+    return board([f])
+  }
+  focusFrame(f)
+}
+function develop(c){
+  const r=project.rounds.findLast(r=>r.exploration?.base===c.file)
+  if(r)return changePage(()=>study.route('ideas/series/'+r.exploration.files[0],project))
+  return changePage(()=>study.develop(c.item,c.item.number))
+}
+async function inspectItems(action,files,goal){
+  closeEditor()
+  if(noting)setNoting(false)
+  refresh()
+  return desk.openItems(action,files,goal)
+}
+function board(files=[]){
+  return changePage(()=>{study.page.kind='project'},files)
+}
+async function changePage(update,files=[],restore=false){
+  if(opening||storing)return
+  if(desk.open)desk.close()
   stop()
-  $('toast').hidden=true
-  $('conflict').hidden=true
-  const next=book.projects.find(p=>p.id===id) || book.projects[0]
-  const saved=await preferences(next,indexProject(next))
-  project=next
+  closeEditor()
+  if(playing)exitPlay()
+  dismissNav()
+  opening=true
+  const p=study.page,old=structuredClone(p)
+  try{
+    if(!restore){
+      data.exploration.origin=chosen.map(f=>({file:f,hash:cards.get(f)?.hash}))
+      p.focus=''
+      update()
+    }
+    const entries=await study.entries()
+    for(const entry of entries)if(typeof entry!=='string'&&!cards.has(entry.file))temporary.set(entry.file,entry)
+    index=indexOf(project)
+    for(const v of index.items.values())if(!cards.has(v.file))mount(v)
+    const ids=overview()?[...index.items.keys()].filter(f=>!temporary.has(f)):entries.map(v=>v.file||v)
+    items=[...new Set(ids)].map(f=>cards.get(f)).filter(Boolean)
+    const visible=allFiles()
+    for(const f of [...visible,...data.approvals]){
+      const c=cards.get(f)
+      if(c&&!c.request)load(c)
+    }
+    if(files.length===1&&active&&active!==files[0])previous=active
+    const focus=items.find(c=>study.key(c.item)===(p.focus||study.base()))
+    chosen=files.length?files.filter(f=>visible.includes(f)):restore&&data.selection?.some(f=>visible.includes(f))?
+      data.selection.filter(f=>visible.includes(f)):focus?[focus.file]:[]
+    active=chosen.at(-1)
+    selected=restore?(p.compared||[]).filter(f=>visible.includes(f)):[]
+    hand=noting=false
+    focusReturn=null
+    groups()
+    const existing=data.positions
+    const fresh=visible.filter(f=>!existing[f])
+    const anchor=items.find(c=>study.key(c.item)===study.base())?.file
+    const multi=overview()&&sections.length>1
+    if(fresh.length){
+      if(multi&&fresh.length===visible.length)data.positions=grid()
+      else if(!multi&&fresh.length===visible.length){
+        startLayout(visible)
+        const offset=Math.max(0,...Object.entries(existing).filter(([f])=>!visible.includes(f)&&cards.has(f)).map(([f,v])=>v.y+cards.get(f).item.h+170))
+        for(const f of visible)existing[f].y=offset
+      }else if(anchor&&existing[anchor])data.positions=placeBatch(index,existing,fresh,anchor)
+      else data.positions=layout(index,existing)
+    }
+    const same=restore&&data.camera&&!fresh.length
+    const overviewFit=multi&&W()>=720
+    camera=same?data.camera:chosen.length?target(chosen):overviewFit?target(visible):initialView()
+    if(!camera)camera={x:0,y:0,z:1}
+    if(!same&&overviewFit&&!active)camera.autoGrid=true
+    undo=[];redo=[]
+    opening=false
+    refresh()
+    persist()
+  }catch(error){
+    Object.assign(p,old)
+    notice(error.message)
+    opening=false
+    refresh()
+  }
+}
+async function destination(r,restore=false){
+  const files=r.project===project.id?r.files:[]
+  const first=files[0]||''
+  const deskLink=first.startsWith('desk/')
+  if(first.startsWith('ideas')){
+    const same=restore&&data.exploration.open&&(first==='ideas'||first==='ideas/'+study.page.focus||
+      first==='ideas/favorites'&&study.page.kind==='favorites'||first==='ideas/series/'+study.page.incoming[0])
+    await changePage(()=>study.route(first,project),[],same)
+  }else if(first==='board'||cards.has(first)){
+    const same=restore&&!data.exploration.open&&(first==='board'||first===data.last)
+    if(same)study.page.kind='project'
+    await changePage(()=>study.page.kind='project',files.filter(f=>cards.has(f)),same)
+    if(files.length===2)await inspectItems('compare',files)
+  }else{
+    if(data.exploration.open===false||!data.exploration.open&&data.live?.length)study.page.kind='project'
+    const legacy=data.selection===undefined&&!data.exploration.open?(data.live?.length?data.live:data.last?[data.last]:[]):[]
+    await changePage(null,legacy,true)
+    if(deskLink)await desk.link(files)
+  }
+}
+async function switchProject(id,r=route()){
+  stop()
+  closeEditor()
+  if(desk.open)desk.close()
+  $('toast').hidden=$('conflict').hidden=true
+  project=book.projects.find(p=>p.id===id)||book.projects[0]
   $('projects').value=project.id
-  prefs=saved
+  prefs=await preferences(project,indexProject(project))
   data=prefs.data
-  index=indexProject(withLocal(project,data))
-  const baseline=layout(index)
-  initialGrid=Object.entries(data.positions).every(([f,v])=>v?.x===baseline[f]?.x&&v?.y===baseline[f]?.y)
-  data.positions=layout(index,data.positions)
+  temporary.clear()
   cards.clear()
   $('cards').replaceChildren()
-  mode='board'
-  stack=[]
-  undo=[]
-  redo=[]
-  highlight=[]
-  chosen=data.selection??(data.last?[data.last]:[])
-  active=chosen.at(-1)
-  viewing=[]
-  noting=false
-  view.classList.remove('noting')
+  items=[];chosen=[];selected=[];sections=[]
+  playing=active=undefined
+  full=hand=noting=false
+  document.body.classList.remove('full')
   previous=data.previous
-  const requested=r.project===project.id?r.files:[]
-  const firstVisit=!r.project&&index.items.size&&!data.last&&!data.live?.length&&data.exploration.open===undefined
-  const ideas=requested[0]?.startsWith('ideas')||(!board&&!requested.length&&(data.exploration.open||firstVisit))
-  for(const item of index.items.values())mount(item,ideas)
-  groups()
-  const pinned=desktop.matches && data.pinned===true
+  study=null
+  $('status').textContent='Загрузка…'
+  if(!r.files.length||r.files[0]?.startsWith('ideas')){
+    const hash='#'+project.id+':'+(r.files[0]||'ideas')
+    window.history.replaceState(null,'',hash)
+    view.dataset.context=JSON.stringify({mode:'ideas',project:project.id,visible:[],approved:[]})
+  }
+  const startHash=location.hash
+  study=await collection(project,data)
+  if(location.hash!==startHash)r=route()
+  $('status').textContent=''
+  index=indexOf(project)
+  for(const item of index.items.values())mount(item,true)
+  const pinned=desktop.matches&&data.pinned===true
   $('nav').classList.toggle('pinned',pinned)
   nav(pinned)
-  const start=[requested[0],data.live?.[0],data.last,project.picks?.[0],allFiles()[0]].find(f=>cards.has(f))
-  if(start&&!board&&requested[0]!=='board'){
-    $('empty').hidden=true
-    openLive([start,requested[1]||(!requested.length&&data.live?.[1])])
-  }else{
-    refresh()
-    restoreBoard()
-    persist()
-  }
-  if(ideas)await openIdeas(requested[0])
-  else if(requested[0]?.startsWith('desk/'))await desk.link(requested)
+  const last=data.tried
+  if(last&&cards.has(last.file))cards.get(last.file).restoring=last
+  await destination(r,true)
+  rememberProject(project.id)
 }
 let switching=false
 $('projects').onchange=()=>changeProject($('projects').value)
-async function changeProject(id,destination){
-  if(switching||!project)return
+async function changeProject(id,r={project:id,files:[]}){
+  if(switching||storing||!project)return
   switching=true
   try{
     persist()
     if(!$('conflict').hidden){$('projects').value=project.id;return}
-    if(gallery)closeIdeas(true)
-    await switchProject(id,destination?destination.files[0]==='board':!inPreview(),destination)
-    rememberProject(project.id)
+    await switchProject(id,r)
   }finally{switching=false}
 }
-window.addEventListener('storage',e=>{if(e.key===prefs?.key)prefs.conflict()})
-$('reread').onclick=async()=>{
-  if(gallery)closeIdeas()
-  stop()
-  toBoard()
-  prefs=await preferences(project,indexProject(project))
-  data=prefs.data
-  camera=data.camera||camera
-  chosen=data.selection??(data.last?[data.last]:[])
-  active=chosen.at(-1)
-  reconcile(project)
-  for(const c of cards.values()){
-    c.frame.width=c.width=data.widths[c.file]||c.item.w
-    markers(c)
+window.addEventListener('hashchange',event=>{
+  if(!project||!study||storing||$('workspace').inert||document.querySelector('dialog[open]:not(#desk)'))return
+  const r=route(new URL(event.newURL).hash)
+  if(desk.open)desk.close()
+  if(r.project!==project.id){
+    if(book.projects.some(p=>p.id===r.project))changeProject(r.project,r)
+    return
   }
-  undo=[]
-  redo=[]
-  $('conflict').hidden=true
-  refresh()
-  move(data.camera||target(allFiles()))
-}
+  if(r.files[0]?.startsWith('desk/'))desk.link(r.files)
+  else destination(r)
+})
+window.addEventListener('storage',e=>{
+  if(e.key===prefs?.key)prefs.conflict()
+  editor?.conflict()
+})
+$('reread').onclick=()=>switchProject(project.id,{project:project.id,files:[]})
 function download(name,content,type){
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([content],{type}))
@@ -943,7 +1182,7 @@ $('import').onchange=async e=>{
     await restoreExport(project,prefs,JSON.parse(await file.text()))
     $('system').close()
     await switchProject(project.id)
-    if(data.versions.length)openLive([data.versions.at(-1).file])
+    if(data.versions.length)await board([data.versions.at(-1).file])
   }catch(error){$('system').close();options('Восстановление',[[error.message]])}
 }
 $('pin').onclick=()=>{
@@ -953,40 +1192,64 @@ $('pin').onclick=()=>{
 }
 $('closeNav').onclick=()=>nav(false)
 $('navToggle').onclick=()=>nav(!navOpen)
-const narrowTools=matchMedia('(max-width:650px)')
-function dockActions(){
-  if(narrowTools.matches)$('nav').append($('projectActions'))
-  else $('add').before($('projectActions'))
-}
-narrowTools.onchange=dockActions
-dockActions()
-$('search').onclick=()=>{toBoard();nav(true,true)}
+$('search').onclick=()=>nav(true,true)
 $('query').oninput=list
-$('picks').onclick=()=>navigate(project.picks)
-$('stars').onclick=()=>navigate(data.stars)
-$('back').onclick=back
-$('exit').onclick=toBoard
+$('picks').onclick=()=>board(project.picks)
+$('stars').onclick=()=>changePage(()=>study.page.kind='favorites')
+$('history').onclick=()=>options('История',[
+  ...(previous&&cards.has(previous)?[['Предыдущий просмотр · '+label(cards.get(previous)),()=>goTo(previous)]]:[]),
+  ...[...cards.values()].reverse().map(c=>[c.item.group+' · '+label(c),()=>goTo(c.file),c.item.parent?'Основа · '+cards.get(c.item.parent).item.name:c.file])
+])
+$('guideButton').onclick=()=>$('guide').showModal()
+$('download').onclick=()=>$('export').click()
+$('expand').onclick=async()=>{
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen()
+    else await document.documentElement.requestFullscreen()
+  }catch{notice('Браузер не разрешил полный экран.')}
+}
+$('comments').onclick=()=>options('Комментарии',[
+  ['Пометить область',startMark],
+  ...[...cards.values()].filter(c=>data.notes[c.file]?.length).map(c=>[label(c)+' · '+openNotes(c.file).length,async()=>{await goTo(c.file);notesMenu()}])
+])
+$('props').onclick=()=>editor?back():edit()
+$('pointer').onclick=()=>{if(playing)exitPlay();setNoting(false)}
+$('pinNote').onclick=()=>setNoting(!noting)
+$('hand').onclick=()=>{hand=!hand;noting=false;refresh();view.focus({preventScroll:true})}
+$('menu').onbeforetoggle=e=>{
+  if(e.newState!=='open')return
+  const root=$('quick')
+  root.replaceChildren()
+  if(study.kit)button(root,'Первые варианты',()=>changePage(()=>study.reset()),'','grid')
+  button(root,'Все серии',()=>board(),'','stack')
+  if(study.history.length)button(root,'История выбора',()=>changePage(()=>study.page.kind='history'),'','branch')
+  if(study.excluded.length)button(root,'Исключённые',()=>changePage(()=>study.page.kind='hidden'),'','minus')
+  button(root,blind?'Вернуть названия':'Скрыть названия',()=>{blind=!blind;refresh()},'','frame')
+  button(root,'Новый проект',()=>task('new'),'','plus')
+}
+for(const id of ['menu','zoom']){
+  $(id).addEventListener('click',e=>{if(e.target.closest('button'))$(id).hidePopover()},true)
+}
+$('projects').addEventListener('change',()=>$('menu').hidePopover())
 $('reload').onclick=()=>{
   $('reset').close()
   load(current())
 }
-$('size').onclick=changeSize
-$('hand').onclick=()=>{hand=!hand;refresh();view.focus({preventScroll:true})}
 $('actual').onclick=()=>{zoom(1);persist()}
 $('plus').onclick=()=>{zoom(camera.z*1.25);persist()}
 $('minus').onclick=()=>{zoom(camera.z/1.25);persist()}
-$('all').onclick=()=>{toBoard();highlight=[];show(allFiles())}
-$('selected').onclick=()=>show(mode==='board'?chosen:[active])
+$('all').onclick=()=>{highlight=[];focusReturn=null;show(allFiles())}
+$('selected').onclick=()=>show(chosen)
 $('tidy').onclick=()=>arrange('grid')
 view.onclick=e=>{
-  if(e.target===view){dismissNav();highlight=[];if(mode==='board')choose([])}
+  if(e.target===view){dismissNav();highlight=[];selected=[];closeEditor();choose([])}
 }
 view.addEventListener('click',e=>{
   if(skipClick&&e.detail){e.stopImmediatePropagation();e.preventDefault();skipClick=false}
 },true)
 let idle
 view.addEventListener('wheel',e=>{
-  if(!project||inPreview()||gallery)return
+  if(!project||full||desk.open)return
   e.preventDefault()
   const unit=[1,16,H()][e.deltaMode] || 1
   if(e.ctrlKey || e.metaKey) {
@@ -997,41 +1260,37 @@ view.addEventListener('wheel',e=>{
   idle=setTimeout(persist,180)
 },{passive:false})
 document.addEventListener('keydown',e=>{
-  if(!project || document.querySelector('dialog[open],:popover-open') || !$('annotation-mode').hidden)return
-  if(gallery)return gallery.keydown(e)
-  if(inPreview()){
-    if(e.key==='Escape'&&noting){setNoting(false);$('pinNote').focus({preventScroll:true});return}
-    if(e.shiftKey&&e.code==='Digit1'){$('all').click();e.preventDefault()}
-    if((e.metaKey||e.ctrlKey)&&e.code==='KeyK'){$('search').click();e.preventDefault()}
-    if(e.key==='Escape'&&viewing.length>1)openLive([active],true)
-    return
-  }
+  if(desk.open&&e.key==='Escape'&&!e.defaultPrevented&&!document.querySelector('dialog[open]:not(#desk),:popover-open')){desk.close();return}
+  if(!project||$('workspace').inert||document.querySelector('dialog[open],:popover-open') || !$('annotation-mode').hidden)return
   if(e.key==='Escape'){
-    if(gesture){endGesture(true);return}
-    if(navOpen && !$('nav').classList.contains('pinned'))nav(false)
+    if(gesture){endGesture(true);if(noting)setNoting(false);return}
+    if(navOpen&&!$('nav').classList.contains('pinned'))nav(false)
     else back()
     return
   }
   if(e.target.closest('input,textarea,select,[contenteditable]'))return
   if(e.metaKey||e.ctrlKey){
     if(e.code==='KeyK'){e.preventDefault();$('search').click()}
-    if(e.code==='KeyZ'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}
+    if(e.code==='KeyZ'){e.preventDefault();$(editor?e.shiftKey?'editRedo':'editUndo':e.shiftKey?'redo':'undo').click()}
     return
   }
-  if(e.shiftKey && e.code==='Digit1'){toBoard();show(allFiles(),false);persist()}
-  if(e.shiftKey && e.code==='Digit2'){show(mode==='board'?chosen:[active],false);persist()}
-  if(e.shiftKey && e.code==='Digit0')$('actual').click()
+  if(e.shiftKey&&e.code==='Digit1'){show(allFiles(),false);persist();return}
+  if(e.shiftKey&&e.code==='Digit2')show(chosen,false)
+  if(e.shiftKey&&e.code==='Digit0')$('actual').click()
   if(e.code==='KeyF')focusFrame(active)
-  if(e.code==='KeyC'&&active&&mode==='board'){startMark();return}
-  if(e.code==='Enter' && (!e.target.closest('button') || e.target.matches('.cover,.name'))){
+  if(e.code==='KeyC')startMark()
+  if(!e.shiftKey&&Number(e.key)>0&&items[Number(e.key)-1])focusFrame(items[Number(e.key)-1].file)
+  if(e.code==='Enter'&&(!e.target.closest('button')||e.target.matches('.cover,.name'))){
     e.preventDefault()
-    play(e.target.closest('article')?.dataset.file || active)
+    const f=e.target.closest('article')?.dataset.file||active
+    if(schema(cards.get(f)?.item)){edit(f);$('layer').focus()}
+    else if(f)choose([f])
   }
-  if(e.code==='Space' && !e.target.closest('button')){space=true;e.preventDefault();view.classList.add('pan')}
+  if(e.code==='Space'&&!e.target.closest('button')){space=true;e.preventDefault();view.classList.add('pan');paint()}
   if(view.contains(e.target)&&e.code.startsWith('Arrow')){
     e.preventDefault()
     if(gesture)return
-    const nudge=mode==='board'&&chosen.length&&e.altKey
+    const nudge=chosen.length&&e.altKey
     const step=(nudge?e.shiftKey?10:1:48)/camera.z
     const dx=step*((e.code==='ArrowRight')-(e.code==='ArrowLeft'))
     const dy=step*((e.code==='ArrowDown')-(e.code==='ArrowUp'))
@@ -1047,23 +1306,17 @@ document.addEventListener('keydown',e=>{
     }
   }
 })
-function releaseSpace(){space=false;view.classList.remove('pan')}
+function releaseSpace(){if(space){space=false;view.classList.remove('pan');paint()}}
 window.addEventListener('keyup',e=>{if(e.code==='Space')releaseSpace()})
 window.addEventListener('blur',()=>{releaseSpace();endGesture(true)})
 new ResizeObserver(()=>{
-  if(!prefs||gallery||desk.open)return
-  if(mode==='board'&&camera.autoGrid&&!gesture){
+  if(!study||desk.open||opening)return
+  if(camera.autoGrid&&!gesture&&!editor){
     data.positions=grid()
     move({...target(allFiles()),autoGrid:true})
     persist()
-    return
-  }
-  if(inPreview()){
-    if(viewing.length===2&&!wide.matches){openLive([active]);return}
-    previewBar()
-    describeView()
-  }
-  paint()
+  }else paint()
+  describeView()
 }).observe(view)
 desktop.onchange=()=>{if(project)nav(false)}
 window.addEventListener('pagehide',()=>{if(project)persist()})
@@ -1077,13 +1330,13 @@ function commit(old){
   persist()
 }
 function restore(from,to){
-  if(mode!=='board'||!from.length)return
+  if(!from.length)return
   to.push({positions:data.positions,camera})
   const prior=from.pop()
   data.positions={...data.positions,...prior.positions}
-  if(prior.camera.autoGrid&&Object.keys(data.positions).length===Object.keys(prior.positions).length)gridPositions=data.positions
   stop()
-  camera={...prior.camera,autoGrid:data.positions===gridPositions}
+  const unchanged=Object.keys(data.positions).length===Object.keys(prior.positions).length
+  camera={...prior.camera,autoGrid:!!prior.camera.autoGrid&&unchanged}
   refresh()
   persist()
 }
@@ -1124,28 +1377,28 @@ function moveMenu(){
 }
 view.onpointerdown=e=>{
   if(!gesture)skipClick=false
-  if(gesture || !project || gallery || (inPreview()&&!noting) || !e.isPrimary || e.button>1)return
+  if(gesture||!project||full||!e.isPrimary||e.button>1)return
   const file=e.target.closest('article')?.dataset.file
   const section=sections.find(s=>s.el.contains(e.target))
-  const marking=(mode==='mark'||noting) && e.target.closest('.cover')
-  if(noting){
-    if(!marking||e.button!==0)return
-    active=file
-    liveTools()
-    describeView()
-  }
-  const pan=space || e.button===1 || mode!=='board'
-  if(e.target.closest('.notePin')||!pan && file && !e.target.closest('.name,.cover'))return
+  const marking=noting&&e.target.closest('.cover')
+  if(marking)choose([file])
+  const pan=space||hand||e.button===1
+  if(e.target.closest('.notePin')||!pan&&file&&!e.target.closest('.name,.cover'))return
   stop()
-  const files=section?.group.files || (file?chosen.includes(file)?chosen:[file]:[])
-  const kind=marking && !space?'mark':pan?'pan':files.length?'move':'select'
+  const files=section?.group.files||(file&&e.target.closest('.name')?chosen.includes(file)?chosen:[file]:[])
+  const kind=marking&&!pan?'mark':pan||e.pointerType==='touch'&&!files.length?'pan':files.length?'move':file?'layer':'select'
   const r=view.getBoundingClientRect()
-  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,kind,files,old:data.positions,camera,chosen,active,add:e.shiftKey}
+  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,kind,files:kind==='layer'?[file]:files,old:data.positions,camera,chosen,active,add:e.shiftKey}
 }
 view.onpointermove=e=>{
   const g=gesture
   if(!g || g.id!==e.pointerId)return
   const dx=e.clientX-g.x,dy=e.clientY-g.y,z=g.camera.z
+  if(g.kind==='layer'){
+    if(!editor?.movable||!g.files.includes(editor.file)||!editor.contains(g.x,g.y))return
+    if(Math.hypot(dx,dy)>4){g.started=true;view.setPointerCapture(g.id);editor.drag(dx/z,dy/z)}
+    return
+  }
   if(!g.started){
     if(Math.hypot(dx,dy)<4)return
     view.setPointerCapture(g.id)
@@ -1164,7 +1417,7 @@ view.onpointermove=e=>{
     place($('rubber'),r)
     $('rubber').hidden=false
     if(g.kind==='mark')return
-    const hits=allFiles().filter(f=>intersects(screen(rect(f)),r))
+    const hits=allFiles().filter(f=>intersects(screen(world(f)),r))
     chosen=g.add?[...new Set([...g.chosen,...hits])]:hits
     active=chosen.at(-1)
   }else{
@@ -1191,6 +1444,8 @@ function endGesture(cancel){
   $('guideX').hidden=$('guideY').hidden=true
   view.classList.remove('dragging')
   if(view.hasPointerCapture(g.id))view.releasePointerCapture(g.id)
+  if(g.kind==='layer'){editor?.drop(cancel);return}
+  if(g.kind==='select'&&!cancel)selected=[...chosen]
   if(cancel){
     camera=g.camera
     data.positions=g.old
@@ -1207,7 +1462,7 @@ function endGesture(cancel){
     const left=r.left+x*r.width,top=r.top+y*r.height
     place($('rubber'),{x:left-g.left,y:top-g.top,w:Math.max(4,w*r.width),h:Math.max(4,h*r.height)})
     $('rubber').hidden=false
-    editNote({width:inPreview()?current().frame.clientWidth:current().width,scroll:current().visible?.scroll,x,y,w,h},
+    editNote({width:current().width,scroll:current().visible?.scroll,x,y,w,h},
       {left,top,right:left+w*r.width,bottom:top+h*r.height})
   }
   refresh()
@@ -1221,122 +1476,49 @@ window.addEventListener('pointerup',e=>{
 })
 window.addEventListener('pointercancel',e=>{if(gesture?.id===e.pointerId)endGesture(true)})
 
-function compare(files){
-  if(files.length<2)return
-  stop()
-  stack.push({mode,active,camera,chosen,focus:document.activeElement})
-  mode='compare'
-  sources=[...files]
-  $('nav').hidden=true
-  pool=[...new Set([...files,...allFiles()])]
-  pair=files.slice(0,files.length>=3 && !comparison(files.slice(0,3),cards,W()).single?3:2)
-  active=pair[1]
-  const phones=wide.matches&&pair.every(f=>cards.get(f).width<=480)
-  single=!phones&&comparison(pair,cards,W()).single
-  refresh()
-  show(single?[active]:pair,false)
-  view.focus({preventScroll:true})
-}
-function selectSide(f){
-  if(!pair.includes(f))return
-  active=f
-  refresh()
-}
-function replaceSource(){
-  options('Заменить на «'+cards.get(pair[1]).item.name+'»',sources.map((f,i)=>[cards.get(f).item.name,()=>{
-    sources[i]=pair[1]
-    stack.at(-1).chosen=[...sources]
-    stack.at(-1).active=sources.at(-1)
-    data.selection=[...sources]
-    data.last=sources.at(-1)
-    persist()
-    refresh()
-  }]))
-}
-function compareTools(){
-  const bar=$('pair'),picker=$('candidatePicker')
-  bar.replaceChildren()
-  pair.forEach((f,i)=>{
-    const name=String.fromCharCode(65+i)+' · '+cards.get(f).item.name
-    pressed(button(bar,name,()=>selectSide(f),'grow',i===0?'check':null,i===0?'Закреплено · '+name:name),active===f)
-    if(i===1)bar.append(picker)
-  })
-  $('candidate').replaceChildren(...pool.filter(f=>!pair.includes(f)||f===pair[1]).map(f=>new Option(cards.get(f).item.name,f)))
-  $('candidate').value=pair[1]
-  $('side').textContent=single?'Рядом':'По одному'
-  $('next').disabled=$('prev').disabled=$('candidate').length<2
-}
-function replaceCandidate(f){
-  const narrow=cards.get(pair[1]).width!==cards.get(pair[1]).item.w
-  const c=cards.get(f)
-  c.width=narrow && c.item.narrow?c.item.narrow:c.item.w
-  c.frame.width=c.width
-  markers(c)
-  pair[1]=f
-  selectSide(f)
-}
-function cycle(step){
-  const s=$('candidate')
-  replaceCandidate(s.options[(s.selectedIndex+step+s.length)%s.length].value)
-}
-$('candidate').onchange=e=>replaceCandidate(e.target.value)
-$('prev').onclick=()=>cycle(-1)
-$('next').onclick=()=>cycle(1)
-$('swap').onclick=()=>{
-  const i=Math.max(1,pair.indexOf(active))
-  ;[pair[0],pair[i]]=[pair[i],pair[0]]
-  refresh()
-}
-function removeCandidate(){
-  const f=pair[1]
-  pool=pool.filter(x=>x!==f)
-  if(pair.length>2){pair.splice(1,1);selectSide(pair[1]);show(pair,false)}
-  else if(pool.length>1)replaceCandidate(pool.find(x=>x!==pair[0]))
-  else back()
-}
-$('side').onclick=()=>{
-  single=!single
-  refresh()
-  show(single?[active]:pair,false)
-}
 let revision,reading=false
 function notify(message,action) {
   const toast=$('toast')
+  $('briefNotice').hidden=true
   if(desk.open)$('desk').append(toast)
   toast.hidden=false
   toast.textContent=message+' '
   button(toast,'Показать',()=>{toast.hidden=true;desk.close();action()})
   button(toast,'',()=>toast.hidden=true,'','close','Закрыть')
 }
-function reconcile(next) {
-  const fresh=indexProject(withLocal(next,data))
-  const added=[...fresh.items.keys()].filter(f=>!cards.has(f))
-  if(added.length&&data.camera?.autoGrid){
-    data.camera.autoGrid=false
-    camera.autoGrid=false
+function reconcile(next){
+  for(const round of next.rounds)for(const v of round.variants){
+    if(temporary.has(v.file)){
+      if(v.hash&&v.hash!==temporary.get(v.file).hash)throw Error('Не совпадает версия · '+v.file)
+      temporary.delete(v.file)
+    }
   }
+  const fresh=indexOf(next)
+  const added=[...fresh.items.keys()].filter(f=>!cards.has(f))
   for(const f of cards.keys())if(!fresh.items.has(f))throw Error('Пропал исходный путь '+f)
-  for(const [f,c] of cards) {
+  for(const [f,c] of cards){
     const v=fresh.items.get(f)
     if(JSON.stringify(v)!==JSON.stringify(c.item))updateFrame(c,v)
   }
   project=next
   index=fresh
-  const firstBatch=!cards.size&&added.length
-  data.positions=added.length>1&&!firstBatch?grid(added):layout(index,data.positions)
   for(const f of added)mount(index.items.get(f))
-  if(mode==='compare' || stack.some(s=>s.mode==='compare'))pool.push(...added)
+  if(added.length){
+    camera.autoGrid=false
+    const base=index.items.get(added[0]).parent||index.items.get(added[0]).previousScreen
+    if(overview()||allFiles().includes(base)){
+      // Keep origin positions stable when adding a revision beside its source.
+      items.push(...added.map(f=>cards.get(f)))
+    }
+    data.positions=placeBatch(index,data.positions,added,base)
+  }
   groups()
   refresh()
-  if(firstBatch){initialGrid=true;restoreBoard()}
   persist()
-  if(added.length)notify('Добавлено · '+added.length,()=>{
-    if(gallery)return gallery.added(added,index,project)
+  if(added.length)notify('Готово · '+added.length,()=>{
     const series=project.rounds.findLast(r=>r.exploration?.files.some(f=>added.includes(f)))
-    if(series)return openIdeas('ideas/series/'+series.exploration.files[0])
-    if(inPreview())return openLive([added[0]],true)
-    toBoard()
-    dismissNav()
+    if(series)return changePage(()=>study.route('ideas/series/'+series.exploration.files[0],project))
+    if(!added.every(f=>items.includes(cards.get(f))))return board(added)
     choose(added)
     show(added)
   })
@@ -1344,15 +1526,11 @@ function reconcile(next) {
   if(added.length===1&&item.parent)button($('toast'),'Сравнить',()=>{
     $('toast').hidden=true
     desk.close()
-    if(gallery)closeIdeas()
-    if(inPreview())return openLive([item.parent,item.file])
-    toBoard()
-    compare([item.parent,item.file])
-    results(item,inspectDifference)
+    inspectItems('changes',[item.file])
   })
 }
 async function update(){
-  if(reading || switching || gesture || document.querySelector('dialog[open]:not(#desk)'))return
+  if(reading || switching || opening || storing || gesture || document.querySelector('dialog[open]:not(#desk)'))return
   reading=true
   try{
     const selected=project
@@ -1369,7 +1547,8 @@ async function update(){
       $('welcome').hidden=next.projects.length>0
       if(!next.projects.length){
         $('welcomeDrafts').hidden=!history(emptyProject).length
-        view.dataset.context=JSON.stringify({origin:location.origin,studio:document.documentElement.dataset.studio,mode:'empty',visible:[]})
+        view.dataset.context=JSON.stringify({origin:location.origin,studio:document.documentElement.dataset.studio,mode:'empty',
+          project:null,visible:[],approved:[]})
         revision=raw
         $('alert').hidden=true
         return
@@ -1400,25 +1579,19 @@ async function update(){
 }
 const desk=createDesk({
   brief:request=>task('new',[],undefined,request),
-  state:()=>({project,index,cards,data,mode,gallery,load,
-    busy:switching||!!gesture||noting||mode==='mark'||gallery?.busy||!$('conflict').hidden}),
+  state:()=>({project,index,cards,data,gallery:study?gallery:null,load,approve,approveFiles,handoff,interest,compareActions,
+    received:({target,count})=>notice('Codex принял задание'+(target?' · '+label(cards.get(target)):'')+' · вариантов '+count),
+    busy:switching||storing||opening||!!editor||!!gesture||noting||!$('conflict').hidden}),
   async navigate(action){
-    if(action==='board'){
-      if(gallery)closeIdeas()
-      toBoard()
-    }else if(action==='back'){
-      if(gallery)await gallery.back()
-      else if(inPreview())overview()
-      else back()
-    }else if(gallery)await gallery.display(action)
-    else await openIdeas('ideas/'+(action==='favorites'?'favorites':'all'))
+    if(action==='board')return board()
+    if(action==='back')return back()
+    return changePage(()=>study.route('ideas/'+(action==='favorites'?'favorites':'all'),project))
   },
-  restore(){
-    if(gallery)gallery.resume()
-    else refresh()
-  }
+  restore:refresh
 })
 await update()
+const interrupted=interruptedBrief()
+if(interrupted)briefNotice({id:interrupted.project},interrupted.id,'interrupted')
 const address=new URL(location.href)
 if(address.searchParams.has('brief')&&$('alert').hidden&&!document.querySelector('dialog[open]')){
   address.searchParams.delete('brief')

@@ -1,6 +1,6 @@
 import {readFileSync as read,writeFileSync as write,mkdirSync} from 'node:fs'
 import {strict as assert} from 'node:assert'
-import {launch} from './browser-check.mjs'
+import {launch,responseDigest} from './browser-check.mjs'
 import {readKit,variants,makeDirection,recoverDirection} from './board/directions.js'
 import {sandbox} from './board/sandbox.js'
 import {inspect,cases} from './board/audit.js'
@@ -20,7 +20,7 @@ if(run==='all'){
   for(const key of basis)for(let i=1;i<kit.layers.length;i++)for(const child of variants(kit,key,i))plans.add(child)
 }
 if(dir)mkdirSync(dir,{recursive:true})
-const b=await launch(), fail=[],stats=[],paint=new Set()
+const b=await launch(), fail=[],stats=[],paint=new Set(),examples=new Set()
 try{
  const p=await b.newPage({viewport:{width:Math.max(project.width,960)+16,height:project.height+16},reducedMotion:'reduce'})
  p.setDefaultTimeout(7500)
@@ -48,14 +48,19 @@ try{
        return {height:document.documentElement.scrollHeight,cropped:cropped.map(n=>n.id||n.className||n.innerText.slice(0,40))}
      })
      if(initial.cropped.length)fail.push([key,width,'обрезка',initial.cropped])
-     if(basis.includes(key)||run==='initial'){
-       const png=await frame.screenshot()
-       const hash=await digest(png.toString('base64'))
-       if(paint.has(hash))fail.push([key,width,'одинаковый снимок'])
+     let hash
+     if(basis.includes(key)){
+       const png=await frame.screenshot({animations:'disabled'})
+       hash=await digest(png.toString('base64'))
        paint.add(hash)
        if(dir)write(dir+'/'+projectId+'-'+key.split('.')[0]+'-'+width+'.png',png)
      }
-     const result=await inner.evaluate(inspect,{project:project.example,width,parts:kit.editable?.parts||{},tests:cases[project.example],route:v.route})
+     const result=await inner.evaluate(inspect,{project:project.example,width,parts:kit.editable?.parts||{},tests:cases[project.example],route:v.route,observe:!!hash})
+     if(hash){
+       const example=hash+await responseDigest(result.observations)
+       if(examples.has(example))fail.push([key,width,'одинаковый снимок и сценарий'])
+       examples.add(example)
+     }
      if(result.errors.length)fail.push([key,width,...result.errors])
      if(result.coverage.includes('Сценарий не проверен'))fail.push([key,width,result.coverage])
      stats.push({key,width,height:initial.height,coverage:result.coverage})

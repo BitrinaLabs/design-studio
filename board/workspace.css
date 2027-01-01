@@ -13,10 +13,34 @@
 #sources .row{padding:0;border:none;align-items:center;justify-content:space-between}
 #sources b{font-size:13px;font-weight:590}
 #sources label{font-size:12px;margin:6px 0 0}
-#sources input:not([type=checkbox]){margin-top:4px;padding:6px;font-size:13px;font-weight:400}
+#sources input:not([type=checkbox]),#sources textarea{margin-top:4px;padding:6px;font-size:13px;font-weight:400}
 #sources select{padding:4px;font-size:12px}
 #sources,#delivery{color:var(--muted);font-size:13px;overflow-wrap:anywhere;margin:10px 0}
 #sources select{border:1px solid var(--hair);max-width:45%;flex:none}
+#handoff{--pad:22px;width:min(590px,96vw);padding:0;overflow-wrap:anywhere}
+#handoff[open]{display:flex;flex-direction:column;overflow:hidden}
+#handoff h2{margin:var(--pad) var(--pad) 5px}
+#handoffBody{padding:0 var(--pad);overflow:auto;overscroll-behavior:contain}
+#handoffBody>p{margin:0 0 10px;color:var(--muted);font-size:13px}
+#handoff #warnings{border-radius:9px;color:var(--warning);margin-block:2px 12px}
+#handoff>.row{flex:none;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:12px var(--pad);border-top:1px solid var(--hair)}
+#steps section{padding-block:10px;border-top:1px solid var(--hair)}
+#steps .row{padding-block:0;border-bottom:0}
+#steps b{margin-right:auto;min-width:0;font-weight:600;font-size:15px;letter-spacing:-.15px}
+#steps button{width:34px;min-height:34px;background:var(--paper);font-size:16px}
+#steps button:disabled{background:transparent}
+#steps small{font-size:13px;margin:3px 0}
+#steps .demoText,#sources .demoText,#stale .demoText{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#steps .discrepancy{color:var(--warning);font-weight:550}
+#steps summary{margin:6px 0 0;font-weight:510}
+#steps code{display:block;font:12px/1.5 ui-monospace,monospace;margin-top:5px}
+#steps details p{font-size:13px;margin:5px 0}
+@media(max-width:440px){
+  #handoff{--pad:14px;max-width:calc(100vw - 14px);max-height:calc(100dvh - 18px)}
+  #steps .row{align-items:flex-start}
+  #steps b{padding-block:6px}
+  #handoff>.row button{min-height:40px;padding-inline:10px}
+}
 #draft h2{margin-bottom:0}
 #draft button{white-space:normal}
 #draft .row:last-child{flex-wrap:wrap}
@@ -24,17 +48,25 @@
 #draft .foot{justify-content:flex-end}
 #draft .foot #preview:not([hidden])+#copy{background:var(--selected);color:var(--ink)}
 #draft .foot #annotate{order:-1;margin-right:auto}
-#draft.brief{width:min(590px,96vw);padding:0 24px;scroll-padding:68px 0}
-#draft.brief>.row:first-child{padding:18px 0 8px;top:0}
+#draftBody{display:contents}
+#draft.brief{--pad:24px;width:min(560px,96vw);max-width:calc(100vw - 16px);max-height:calc(100dvh - 32px);padding:0;overflow:hidden}
+#draft.brief[open]{display:flex;flex-direction:column}
+#draft.brief #draftBody{display:block;overflow:auto;overscroll-behavior:contain;padding:0 var(--pad) 20px;scroll-padding:16px}
+#draft.brief>.row:first-child{padding:15px var(--pad) 12px;flex:none;position:static}
+#draft.brief [data-close]{margin-right:-7px;color:var(--muted)}
+#draft.fromChat [data-close]{padding-inline:7px;width:auto}
+#draft.fromChat [data-close]::before{content:'Отменить'}
+#draft.fromChat [data-close] svg{width:15px}
 #draft.brief h2{font-size:21px;letter-spacing:-.55px}
+#draft.brief h2:focus{outline:none}
 #draft.brief #draftInfo,#draft.brief #sources{display:none}
-#draft.brief #question{margin-top:8px}
-#draft.brief #prompt{display:block;min-height:64px;line-height:1.45}
-#briefFields fieldset{margin:19px 0 0;padding:0;border:0;min-width:0}
+#draft.brief #question{margin-top:4px}
+#draft.brief #prompt{display:block;min-height:66px;line-height:1.45}
+#briefFields fieldset{margin:20px 0 0;padding:0;border:0;min-width:0}
 #briefFields legend{width:100%;padding:0;font-weight:560;overflow-wrap:anywhere}
 #briefFields legend small{display:inline-block;margin-left:9px}
 .briefChoices{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 6px}
-.briefChoices button{border:1px solid var(--hair);font-weight:490;min-height:36px;text-align:left;overflow-wrap:anywhere}
+.briefChoices button{border:1px solid var(--hair);font-weight:490;min-height:38px;text-align:left;overflow-wrap:anywhere;max-width:100%}
 .briefChoices button:has(small){flex:1 1 160px;justify-content:start;padding:8px 10px}
 .briefChoices small{display:block;margin-top:3px;line-height:1.35}
 .briefChoices button::before{content:'';flex:none;width:12px;height:12px;border:1px solid var(--dot);border-radius:50%}
@@ -45,28 +77,38 @@
 #briefFields input{font-size:13px;font-weight:400;background:var(--paper);padding:8px 10px;border-color:transparent}
 #briefFields input:focus{background:var(--sheet)}
 #briefFields input::placeholder,#briefCount input::placeholder,#draft.brief textarea::placeholder{color:var(--muted)}
-#briefCount{font-size:13px;font-weight:510;margin:0 auto 0 0;display:flex;align-items:center;gap:9px}
-#briefCount input{width:74px;padding:8px}
-#draft.brief .foot{padding:13px 0}
-#draft.brief .foot button{min-height:36px}
-#draft.brief #delivery{margin:15px 0}
+#briefCount{font-size:13px;font-weight:510;margin:10px 0;display:flex;align-items:center;gap:9px}
+#briefCount input{width:72px;padding:6px 8px}
+#draft.brief .foot{padding:10px var(--pad) 16px;flex:none;border:0;position:static;box-shadow:none}
+#draft.brief .foot button{min-height:38px}
+#draft.brief #delivery{margin:0;padding:13px var(--pad) 0;border-top:1px solid var(--hair)}
+#draft.fromChat #skipBrief{margin-right:auto;background:var(--paper)}
+#draft.fromChat #skipBrief:hover{background:var(--selected)}
 #briefReview{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 18px;font-size:15px}
 #editBrief{margin-right:auto}
 @media(max-width:540px){
-  #draft.brief{padding-inline:16px}
+  #draft.brief{--pad:16px;max-height:calc(100dvh - 18px)}
+  #draft.brief h2{font-size:19px}
+  #draft.brief>.row:first-child{padding-block:10px}
   #briefFields legend small{display:block;margin:2px 0 0}
   #briefFields input,#draft.brief #prompt,#briefCount input{font-size:16px}
-  #briefFields button,#draft.brief .foot button{min-height:40px}
+  #briefFields button,#draft.brief .foot button,#draft.brief [data-close]{min-height:40px}
+  #draft.brief .foot{padding-bottom:12px}
 }
-@media(max-width:420px){
-  #draft .foot:has(#skipBrief:not([hidden])) #briefCount{flex-basis:100%}
-  #skipBrief:not([hidden]),#skipBrief:not([hidden])+#finishBrief{flex:1}
+@media(max-width:350px){
+  #draft.brief{--pad:12px}
+  #draft.fromChat .foot button{padding-inline:8px}
+}
+@media(max-height:360px){
+  #draft.brief[open]{display:block;overflow:auto}
+  #draft.brief #draftBody{overflow:visible}
 }
 #stale:empty,#problem:empty,.warning:empty,#editChecks:empty{display:none}
 #problem,#stale,.warning,#editChecks{background:var(--wash);color:var(--warning);font-size:13px;padding:10px;border-radius:8px;margin:8px 0;overflow-wrap:anywhere}
 #stale button,.previous button{font-size:12px;color:var(--blue);background:var(--sheet)}
 .previous{margin-top:6px}
 #constraints h3,#catalog h3,#report h3{margin:18px 0 9px;font-size:14px}
+#constraints{overflow-wrap:anywhere}
 #constraints p,#catalog p,#report p{font-size:13px;margin:6px 0}
 #constraints small,#catalog small,#report small{display:block;line-height:1.55}
 #catalog input,#constraints input:not([type=checkbox]){margin-top:6px}
@@ -81,20 +123,8 @@
 .chips .toggle:has(:checked){background:var(--tint);color:var(--blue)}
 .entry{justify-content:space-between;font-size:13px;overflow-wrap:anywhere}
 .entry button{flex:none;color:var(--blue)}
-#inspector{width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;border-radius:0}
-#inspector[open],#artboard{display:flex;flex-direction:column}
-.editHead{padding:7px 12px;flex:none;border:none;border-bottom:1px solid var(--hair)}
-.editHead b{letter-spacing:-.25px}
-#editSpace{flex:1;min-height:0;display:grid;grid-template-columns:1fr 302px}
-#artboard{min-height:0;min-width:0;background-color:var(--paper);background-size:20px 20px}
-.editTools{justify-content:center;gap:4px;padding:10px 6px 0}
-.editTools button{background:var(--sheet);border:1px solid var(--hair);font-weight:480}
-#inspector .editTools button[aria-pressed=true]{background:var(--tint);color:var(--blue)}
-#stage{position:relative;min-height:0;flex:1;overflow:clip}
-#stage iframe{position:absolute;left:50%;top:50%;box-shadow:0 6px 30px #1521361c;background:white}
-#stage.original::after{content:'Оригинал';position:absolute;bottom:8px;left:12px;background:#262635;color:white;padding:5px 10px;border-radius:8px}
-#properties{min-height:0;overflow:auto;padding:16px;border-left:1px solid var(--hair)}
-#properties>.row{background:var(--sheet);position:sticky;top:-16px;z-index:1;padding:0 0 12px;border-bottom:1px solid var(--hair)}
+#properties{padding:12px}
+#properties>.row{gap:6px}
 #properties label,#catalog label,#constraints>label{font-size:13px}
 #properties input:not([type=checkbox]),#properties textarea,#properties select{padding:7px;width:100%;max-width:none;font-size:13px;font-weight:450}
 #properties fieldset{margin:0;padding:0;border:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -114,12 +144,18 @@
 #properties .accent{margin:4px 0}
 #clearLayer{flex:none}
 #fields .toggle{margin:12px 0}
-#inspector.expanded #editSpace{display:flex}
-#inspector.expanded #artboard{flex:1}
-#inspector.expanded #properties{display:none}
 .diff,.bad{display:block;text-align:left;white-space:normal;width:100%;background:var(--tint);color:var(--blue);margin:6px 0}
 .bad{background:var(--error);color:var(--danger)}
 #report{overflow-wrap:anywhere}
+.versionInfo{overflow-wrap:anywhere}
+.versionInfo h3{margin:16px 0 4px;font-size:14px}
+.versionInfo small{display:block}
+#options .versionInfo p{margin:4px 0;color:var(--ink)}
+#options .versionInfo button{width:fit-content;max-width:100%;font-weight:450}
+#options .versionInfo .versionLink{padding:7px 0;text-decoration:underline;text-decoration-color:var(--dot);text-underline-offset:3px}
+#options .versionInfo .versionLink:is(:hover,:focus-visible){text-decoration-color:currentColor}
+.versionInfo button+small{margin:0 0 4px}
+.versionInfo details+button{background:var(--paper)}
 .marks .area{z-index:1}
 #tools button,#context button{scroll-margin:10px}
 #draftInfo,#report,#catalog,#sources,.warning,.toggle{overflow-wrap:anywhere}
@@ -140,15 +176,5 @@
 @media(min-width:850px){
   #context button{padding-inline:6px}
 }
-@media(max-width:760px){
-  #editSpace{grid-template-columns:100%;grid-template-rows:58% 42%}
-  #properties{border:none;border-top:1px solid var(--hair);padding:0 14px 24px}
-  #properties>.row{top:0;padding:10px 0}
-  #properties fieldset{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .editHead{padding:7px;gap:2px}
-  .editHead button{padding:6px 8px;font-size:12px}
-  .editTools button,#inspector .editTools select{padding:5px;font-size:12px;max-width:42vw}
-  #draft{max-height:97dvh}
-}
-@media(max-width:510px){.editHead b{display:none}.editHead{justify-content:space-between}#context{justify-content:flex-start}}
+@media(max-width:760px){#draft{max-height:97dvh}}
 @media(max-width:410px){#sources{grid-template-columns:1fr}}

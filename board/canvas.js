@@ -1,4 +1,4 @@
-import {bounds,layout,snap} from './model.js'
+import {layout,intersects} from './model.js'
 
 // The artboards scale, their labels stay in CSS pixels. Try whole series on
 // each line before wrapping variants. A manual move always takes precedence.
@@ -59,28 +59,6 @@ export function arrangeSeries({items,groups},width,height){
   return positions
 }
 
-// Add a complete new batch below the hand-arranged screens. Keep its columns
-// and leave room for the series handle and caption at the overview scale.
-export function appendSeries(index,positions,files,width,height){
-  const next=arrangeSeries(index,width,height)
-  const rect=(f,p)=>({x:p.x,y:p.y,w:index.items.get(f).w,h:index.items.get(f).h})
-  const pinned=Object.entries(positions).map(([f,p])=>rect(f,p))
-  const old=bounds(pinned)
-  const batch=bounds(files.map(f=>rect(f,next[f])))
-  const z=Math.min(1,width/Math.max(old.w,batch.w),Math.max(1,height-84)/(old.h+batch.h))
-  const dx=old.x+(old.w-batch.w)/2-batch.x,dy=old.y+old.h+84/z-batch.y
-  const result={...positions}
-  // Follow an existing column if close enough. The tolerance stays below
-  // half a gutter even when the previous board is much bigger than the batch.
-  const scale=Math.max(z,width/batch.w)
-  for(const f of files){
-    const r=rect(f,next[f])
-    const {x}=snap([r],pinned,{x:dx,y:dy},scale)
-    result[f]={x:r.x+x,y:r.y+dy}
-  }
-  return result
-}
-
 // Show the same edges the existing snap calculation brought together.
 export function alignment(moving,others){
   const axes=[]
@@ -90,4 +68,31 @@ export function alignment(moving,others){
     axes.push(edges(moving).find(a=>targets.some(b=>Math.abs(a-b)<.05)))
   }
   return axes
+}
+
+// Keep the existing coordinates. Search outwards from the source for a
+// free horizontal run so a continuation doesn't split the original series.
+export function placeBatch(index,positions,files,base){
+  const origin=positions[base]
+  if(!origin)return layout(index,positions)
+  const {w,h}=index.items.get(base)
+  const occupied=Object.entries(positions).flatMap(([f,p])=>index.items.has(f)?[{...index.items.get(f),...p}]:[])
+  const width=files.reduce((sum,f)=>sum+index.items.get(f).w+48,-48)
+  const height=Math.max(...files.map(f=>index.items.get(f).h))
+  const slot={x:origin.x+w+48,y:origin.y,w:width,h:height}
+  if(occupied.some(r=>intersects(slot,r,48))){
+    slot.x=origin.x
+    slot.y=origin.y+h+140
+    for(;;){
+      const hits=occupied.filter(r=>intersects(slot,r,80))
+      if(!hits.length)break
+      slot.y=Math.max(...hits.map(r=>r.y+r.h))+140
+    }
+  }
+  const next={...positions}
+  for(const file of files){
+    next[file]={x:slot.x,y:slot.y}
+    slot.x+=index.items.get(file).w+48
+  }
+  return next
 }

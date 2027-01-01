@@ -5,10 +5,37 @@ function check(ok,message) {
 }
 const text=s=>typeof s==='string' && s.trim()
 const dimension=n=>Number.isSafeInteger(n) && n>0
-function route(steps){
+export function validateRoute(steps){
   if(steps===undefined)return
-  check(Array.isArray(steps)&&steps.length&&steps.every(s=>text(s.name)&&text(s.click)&&
+  check(Array.isArray(steps)&&steps.length&&steps.every(s=>text(s?.name)&&text(s.click)&&
     (text(s.text)||text(s.disabled))&&(!s.within||text(s.within))),'Нужны шаги с действием и ожидаемым результатом')
+  const goals=new Set()
+  for(const {goal,shows} of steps){
+    if(goal!==undefined){
+      check(text(goal)&&/^[a-z][a-z0-9_-]*$/.test(goal)&&!goals.has(goal),'Нужен уникальный ключ результата в маршруте')
+      goals.add(goal)
+    }
+    if(shows!==undefined)check(goal&&Array.isArray(shows)&&shows.length&&shows.every(s=>text(s?.within)&&text(s.text)),
+      'Для проверки результата укажите область и видимый текст')
+  }
+}
+export function validateLayers(editable,file){
+  const {focus,parts,states,steps}=editable
+  check(parts&&Object.hasOwn(parts,focus)&&Array.isArray(states)&&states.length&&states.every(text)&&
+    Object.values(parts).every(p=>text(p.name)&&text(p.selector)&&Array.isArray(p.fields)&&p.fields.every(k=>Object.hasOwn(properties,k))),
+    file+' · проверь описание редактора')
+  if(states.length>1)check(Array.isArray(steps)&&steps.length===states.length&&steps.every(row=>Array.isArray(row)&&row.every(text)),
+    file+' · нужны шаги для каждого состояния')
+  for(const [id,p] of Object.entries(parts)){
+    const seen=new Set([id])
+    for(let k=p.parent;k!==undefined;k=parts[k].parent){
+      check(Object.hasOwn(parts,k)&&!seen.has(k),file+' · неверная вложенность слоёв')
+      seen.add(k)
+    }
+    const movable=p.fields.filter(k=>['left','top','order'].includes(k))
+    check(!p.move&&!movable.length||p.move==='free'&&movable.length===2&&movable.includes('left')&&movable.includes('top')||
+      p.move==='row'&&p.parent&&movable.length===1&&movable[0]==='order',file+' · проверьте перемещение слоя '+id)
+  }
 }
 export function validate(book) {
   check(Array.isArray(book?.projects),'Нужен список проектов')
@@ -16,7 +43,7 @@ export function validate(book) {
   const ids=new Set(),paths=new Set()
   for(const p of book.projects){
     const {id,title,brief,rounds}=p
-    route(p.route)
+    validateRoute(p.route)
     check(text(id) && /^[a-z0-9_-]+$/.test(id) && !ids.has(id),'Неверный или повторный id проекта '+id)
     ids.add(id)
     check(text(title) && text(brief) && dimension(p.width) && dimension(p.height),id+' · название, задача или размеры')
@@ -40,20 +67,14 @@ export function validate(book) {
       check(text(groupKey)&&!keys.has(groupKey),'Неверный ключ серии '+name)
       keys.add(groupKey)
       for(const v of variants) {
-        route(v.route)
+        validateRoute(v.route)
         if(v.trace)check(Array.isArray(v.trace.parts)&&v.trace.parts.every(part=>text(part.layer)&&text(part.name))&&
           (!v.trace.blend||Array.isArray(v.trace.blend)&&v.trace.blend.every(part=>text(part.from)&&text(part.layer))),v.file+' · неверное описание сборки')
         check(!('local' in v||'html' in v||'scenario' in v),'Служебное поле варианта · '+v.file)
         const {file,name,idea}=v
         if(v.kit)check(Object.hasOwn(kits,v.kit),file+' · неизвестный шаблон')
-        if(v.editable){
-          const {focus,parts,states,steps}=v.editable
-          check(parts&&Object.hasOwn(parts,focus)&&Array.isArray(states)&&states.length&&states.every(text)&&
-            Object.values(parts).every(p=>text(p.name)&&text(p.selector)&&Array.isArray(p.fields)&&p.fields.every(k=>Object.hasOwn(properties,k))),
-            file+' · проверь описание редактора')
-          if(states.length>1)check(Array.isArray(steps)&&steps.length===states.length&&steps.every(row=>Array.isArray(row)&&row.every(text)),
-            file+' · нужны шаги для каждого состояния')
-        }
+        if(v.editable)validateLayers(v.editable,file)
+        if(v.interactive!==undefined)check(typeof v.interactive==='boolean',file+' · интерактивность')
         if(v.locks)check(Array.isArray(v.locks)&&v.locks.every(k=>Object.hasOwn(schema(v)?.parts||{},k)),file+' · неизвестная закреплённая часть')
         check(text(name)&&text(idea),id+' · нужны имя и отличие варианта')
         check(text(file)&&/^[\w-]+\/[\w-]+\.html$/.test(file)&&!paths.has(file),'Проверь путь или повтор файла '+file)

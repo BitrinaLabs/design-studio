@@ -1,7 +1,8 @@
 /* Same surface, typography and controls as the native studio views. */
-#desk{inset:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;padding:0;border:0;border-radius:0;background:var(--paper);color:var(--ink);box-shadow:none}
+#desk{position:absolute;inset:0;z-index:5;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;padding:0;border:0;border-radius:0;background:var(--paper);color:var(--ink);box-shadow:none}
 #desk[open]{display:flex;flex-direction:column}
-#desk::backdrop{background:var(--paper)}
+main:has(#desk[open]) #tools,main:has(#desk[open]) #context{visibility:hidden}
+.deskBar .deskTitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .deskBar,.deskSides,.deskStage,.deskBody,.deskNotes,.deskIntent,.deskDiff{display:flex;min-width:0}
 .deskBar{position:relative;align-items:center;gap:6px;min-height:46px;padding:6px 10px;background:var(--sheet);border-bottom:1px solid var(--hair);flex:none}
 .deskBar b{font-size:13px;font-weight:600;margin-left:4px}
@@ -12,10 +13,10 @@
 .deskSides small{font-weight:500;letter-spacing:.04em}
 .deskSides button[aria-pressed=true]{color:var(--ink);background:var(--selected)}
 .deskSides button[aria-pressed=true] small{color:var(--blue)}
-.deskBar:has(button[hidden]) .deskSides{margin-right:38px}
-.deskBody,.deskStage,.deskPane{flex:1;min-width:0;min-height:0}
-.deskStage{background:var(--hair);gap:1px}
-.deskPane{position:relative;overflow:hidden;background:var(--paper)}
+.deskBody,.deskStage,.deskPane,.deskArea{flex:1;min-width:0;min-height:0}
+.deskStage{position:relative;background:var(--hair);gap:1px}
+.deskPane{position:relative;overflow:hidden;background:var(--paper);display:flex;flex-direction:column}
+.deskArea{position:relative;overflow:hidden}
 .deskSurface{position:relative;transform-origin:top left;margin:0 auto}
 .deskSurface iframe{height:100%;width:100%;display:block;border:0;background:#fff}
 .deskOutline{position:absolute;pointer-events:none;outline:2px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 9999px #0e162720;border-radius:5px;min-width:6px;min-height:6px}
@@ -25,6 +26,37 @@
 .deskSteps button span,.deskNote span{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;background:var(--paper);font-variant-numeric:tabular-nums}
 .deskSteps button[aria-pressed=true]{background:var(--selected);color:var(--ink);font-weight:570}
 .deskSteps button[aria-pressed=true] span{background:var(--ink);color:var(--sheet)}
+.deskSteps .edited div::after{content:" · Изменено";color:var(--blue)}
+.deskCopy{display:flex;align-items:center;justify-content:center;gap:14px;background:var(--sheet);border-top:1px solid var(--hair);padding:6px 12px;flex:none}
+.deskCopy small{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.deskCopy button{flex:none}
+
+/* A row of live variants, or the steps of one version. */
+/* A shared heading row keeps the live screens aligned even when labels wrap. */
+.deskStage.series{display:grid;grid-template-rows:auto minmax(0,1fr);grid-auto-flow:column;grid-auto-columns:minmax(0,var(--column,1fr));padding:16px clamp(12px,2vw,28px) 20px;gap:0 clamp(16px,2vw,26px);background:var(--paper);justify-content:center}
+.series .deskPane{display:grid;grid-row:1 / -1;grid-template-rows:subgrid;width:100%;justify-self:center;overflow:visible}
+.series .deskPane:focus-visible{outline-offset:4px}
+.deskArea.phone{display:flex;justify-content:center;overflow:visible}
+.deskArea.phone .deskSurface{transform-origin:top center;flex:none;box-shadow:0 0 0 1px var(--hair),var(--shadow)}
+.series .deskHeading{width:min(100%,max(260px,var(--span,100%)));margin:0 auto 10px}
+.deskLine{display:flex;align-items:center;gap:8px;min-height:32px}
+.deskLine b,.deskBar .deskTitle{font-size:13px;font-weight:600;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.deskLine button{padding:5px 7px;min-height:30px;font-size:12px;color:var(--muted);gap:5px;flex:none}
+.deskLine button svg{width:15px;height:15px}
+.deskHeading small{display:block;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.deskStatus.manual{color:var(--blue);font-weight:550}
+.deskStatus.manual::before{content:"Ваш выбор · "}
+.deskProblem:not(:empty){color:var(--danger);margin-top:4px}
+.deskGoals,.deskSwitch{display:flex;gap:2px;min-width:0;overflow:auto;scrollbar-width:thin}
+.deskGoals button{flex:none}
+.deskGoals button[aria-pressed=true]{color:var(--ink);background:var(--selected)}
+.deskSwitch{background:var(--sheet);border-bottom:1px solid var(--hair);padding:5px 8px;flex:none}
+.deskSwitch .deskSides{flex:1 0 auto;min-width:0;justify-content:center}
+.deskSwitch button{max-width:145px;flex:none}
+.deskSwitch .notice small{color:var(--danger)}
+.deskSwitch .notice small::after{content:" !"}
+/* Off-screen frames need layout to check a result in their own viewport. */
+.deskPane.measuring[hidden]{display:flex!important;visibility:hidden;position:absolute;inset:0;pointer-events:none}
 .deskTray{max-height:27dvh;flex:none;overflow:auto;background:var(--sheet);border-top:1px solid var(--hair);font-size:13px}
 .deskTray:empty{display:none}
 .deskNotes>div,.deskIntent>div{flex:1;min-width:0;padding:7px 12px;overflow-wrap:anywhere}
@@ -44,16 +76,28 @@
 .deskEvidence{padding:4px 15px 12px;overflow-wrap:anywhere}
 .deskTray>*+.deskIntent{border-top:1px solid var(--hair)}
 @media(min-width:720px){
-  .deskSides{display:contents}
-  .deskSides button{position:absolute;max-width:calc(50% - 92px);transform:translateX(-50%)!important;left:25%}
-  .deskSides button+button{left:75%}
-  .deskBar>.deskSides+button{position:absolute;left:calc(50% - 16px)}
+  .deskSwitch .deskSides:not(.variants) button{max-width:calc(100vw / 3 - 12px)}
+  .deskBar>.deskSides{display:contents}
+  .deskBar>.deskSides button{position:absolute;max-width:calc(50% - 92px);transform:translateX(-50%)!important;left:25%}
+  .deskBar>.deskSides button+button{left:75%}
 }
 @media(max-width:719px){
   .deskBar{gap:2px;padding:5px 6px}
   .deskSides{gap:2px}
   .deskSides button{padding-inline:7px;gap:5px}
-  .deskBar:has(button[hidden]) .deskSides{margin-right:0}
+  .deskBack{font-size:0;gap:0;flex:none}
+  .deskBar:has(.deskGoals:not(:empty)) .deskTitle{display:none}
+  .deskGoals{margin:auto}
+  .deskSwitch .deskSides button{max-width:calc(50vw - 12px)}
+  .deskSwitch .deskSides:has(button:nth-child(3)) button{max-width:calc(33vw - 9px)}
+  .deskSwitch .deskSides:not(.variants) button{font-size:12px;padding:4px 5px}
+  .deskSwitch .deskSides:not(.variants) span{white-space:normal;overflow-wrap:anywhere;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  .deskSwitch .variants:has(button:nth-child(3)) button{min-width:34px}
+  .deskSwitch .variants:has(button:nth-child(3)) span{display:none}
+  .deskCopy{gap:6px;padding:6px 9px}
+  .deskCopy button{padding-inline:8px;font-size:12px}
+  .deskStage.series{padding:8px 12px 14px}
+  .series .deskHeading{margin-bottom:8px}
   .deskBody{flex-direction:column}
   .deskSteps{order:1;display:flex;width:100%;padding:6px 8px;gap:5px;border-right:0;border-top:1px solid var(--hair);scrollbar-width:thin}
   .deskSteps button{flex:none;white-space:nowrap;margin:0;width:auto;padding:6px 8px;gap:6px}
@@ -62,4 +106,12 @@
   .deskDiff .picker{flex:1}
   .deskDiff .picker select{width:100%;max-width:100%}
   .deskDiff button.iconOnly{width:28px;padding:0}
+}
+
+@media(max-width:719px){
+  .deskBar:has(.deskGoals) button.iconOnly{width:26px}
+  .deskBar:has(.deskGoals) .deskTitle{display:none}
+  .series:has(.deskPane:not([hidden]) ~ .deskPane:not([hidden])) .deskHeading{max-width:100%}
+  .deskLine{flex-wrap:wrap}
+  .deskLine b{min-width:40px}
 }

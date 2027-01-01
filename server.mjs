@@ -26,6 +26,15 @@ export async function serve({dir,id,config}){
     }
     try{
       if(file==='workspace-id')return send('text/plain',id)
+      // A receipt can confirm a known task, never list drafts or expose their text.
+      const receipt=/^accepted\/([\da-f-]{36})$/.exec(file)
+      if(receipt){
+        const path=join(dir,'.studio',receipt[1]+'.json')
+        if(realpathSync(path)!==path)return bad()
+        const {action,root,view,target,hash,count}=JSON.parse(readFileSync(path,'utf8'))
+        if(root!==data||view?.studio!==id||!['edit','more','merge','screen','explore'].includes(action))return bad()
+        return send('application/json',JSON.stringify({project:view.project,action,target,hash,count:count??1}))
+      }
       if(file==='index.html')return send('text/html',readFileSync(join(client,file),'utf8').replace('data-studio=""','data-studio="'+id+'"'))
       if(/^[\w-]+\.(js|css)$/.test(file))
         return send(file.endsWith('.js')?'text/javascript':'text/css',readFileSync(join(client,file)))

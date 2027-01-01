@@ -16,12 +16,13 @@ const run=async(profile,fn)=>{
   p.setDefaultTimeout(15500)
   try{
     await p.goto(url+'#atlas:'+card)
-    await p.locator('article.live iframe').contentFrame().locator('main h1').waitFor()
+    await p.locator('article.chosen iframe').contentFrame().locator('main h1').waitFor()
     await fn(p)
   }catch(e){await p.screenshot({path:dir+'/error.png'});throw e}
   finally{await ctx.close()}
 }
 const menu=async(p,name)=>{
+  if(name==='Править')return p.click('#props')
   await p.click('#more')
   await p.locator('#menu').getByRole('button',{name,exact:true}).click()
 }
@@ -42,7 +43,7 @@ for(let trial=1;trial<=3;trial++){
     for(let i=1;i<=3;i++){
       await menu(p,'Править')
       await p.selectOption('#layer','title')
-      await p.frameLocator('#stage iframe').locator('main h1').waitFor()
+      await p.frameLocator('article.chosen iframe:last-child').locator('main h1').waitFor()
       await p.fill('#versionName','Правка '+i)
       await p.fill('#fields textarea','Прогулка '+i)
       await p.click('#saveVersion')
@@ -50,7 +51,7 @@ for(let trial=1;trial<=3;trial++){
       assert(await p.isVisible('#results'),await p.innerText('#editChecks'))
       assert.match(await p.innerText('#report'),/Сохранено в этом браузере/)
       await p.keyboard.press('Escape')
-      await p.frameLocator('article.live iframe').getByText('Прогулка '+i,{exact:true}).waitFor()
+      await p.frameLocator('article.chosen iframe').getByText('Прогулка '+i,{exact:true}).waitFor()
       console.log(trial,i,'saved')
     }
     await menu(p,'Править')
@@ -86,9 +87,9 @@ for(let trial=1;trial<=3;trial++){
     assert.deepEqual(v.versions,JSON.parse(exported).versions)
     assert.deepEqual(v.edits,JSON.parse(exported).edits)
     for(const [i,x] of v.versions.entries()){
-      if(await p.isVisible('#variants'))await p.getByRole('tab',{name:x.name,exact:true}).click()
-      else await p.selectOption('#pickers select',x.file)
-      await p.frameLocator('article.live iframe').getByText('Прогулка '+(i+1),{exact:true}).waitFor()
+      await p.goto(url+'#atlas:'+x.file)
+      await p.waitForFunction(f=>JSON.parse(document.querySelector('#view').dataset.context).active===f,x.file)
+      await p.frameLocator('article.chosen iframe').getByText('Прогулка '+(i+1),{exact:true}).waitFor()
     }
     await menu(p,'Править')
     assert.equal(await p.inputValue('#fields textarea'),'Черновик без сохранения')
@@ -102,7 +103,7 @@ for(let trial=1;trial<=3;trial++){
   await run(copy,async p=>{
     await menu(p,'Система проекта')
     await p.setInputFiles('#import',input)
-    await p.waitForSelector('article.live[data-file*="edit-"] iframe[srcdoc]')
+    await p.waitForSelector('article.chosen[data-file*="edit-"] iframe[srcdoc]')
     await check(p,'imported')
   })
   await run(copy,p=>check(p,'importedAfterRestart'))

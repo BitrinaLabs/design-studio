@@ -4,7 +4,7 @@ import {script} from './render.js'
 // Independent expectations, also used by the publication gate.
 export const cases={
   film:[['18:40','590','2'],['16:20','450','1'],['21:10','690','1']],
-  print:['1041','1042'],sloy:[]
+  print:['1041','1042','1043'],sloy:[]
 }
 export async function inspect({project,parts,tests,width,route,values,observe=false}){
   await document.fonts.ready
@@ -49,9 +49,9 @@ export async function inspect({project,parts,tests,width,route,values,observe=fa
       }).sort()
       const actions=points.filter(n=>n.matches('button,input,select,summary,a,textarea,[role=button]')).map(n=>[
         n.localName,n.matches(':disabled'),n.matches(':checked'),n.getAttribute('aria-pressed'),
-        flat(n.getAttribute('aria-label')||n.innerText||n.placeholder)
+        flat(n.innerText||n.placeholder)
       ])
-      observations.push({shape,actions,text:body()})
+      observations.push({shape,actions,text:document.body.innerText.split('\n').map(flat)})
     }
     expect(document.documentElement.scrollWidth<=innerWidth,'Горизонтальное переполнение · '+state)
     for(const [id,p] of Object.entries(parts||{})){
@@ -61,6 +61,10 @@ export async function inspect({project,parts,tests,width,route,values,observe=fa
       const m=shot[id]={x:r.x,y:r.y,w:r.width,h:r.height,size:parseFloat(s.fontSize),ink:s.color,fill:s.backgroundColor,
         family:s.fontFamily,weight:s.fontWeight,text:el.innerText}
       m.appearance=all(p.selector).map(fingerprint).join()
+      if(p.parent)expect(el.parentElement?.closest(parts[p.parent].selector),p.name+' · проверьте родительский слой')
+      if(p.move==='free')expect(['absolute','fixed'].includes(s.position),p.name+' · требуется свободное размещение')
+      if(p.move==='row')expect(/flex|grid/.test(getComputedStyle(el.parentElement).display),p.name+' · требуется ряд')
+      if(values?.[id]?.order!=null)expect(+s.order===values[id].order,p.name+' · порядок не применён')
       if(el.matches('button:enabled')&&r.bottom<=innerHeight)expect(reachable(el),p.name+' · действие перекрыто')
       if(values?.[id]&&!['film','print'].includes(project)){
         for(const [k,value] of Object.entries(values[id])){
@@ -116,7 +120,7 @@ export async function inspect({project,parts,tests,width,route,values,observe=fa
   }else if(project==='print'){
     coverage='Запуск, отмена и запрет'
     for(const id of ['1041','1042','1043','1044'])expect(body().includes(id),'Не найден заказ '+id)
-    const [ready,blocked]=tests
+    const [first,blocked,second]=tests
     function action(id){
       const row=find('tr,article',id)
       if(row)return row.querySelector('button')
@@ -124,14 +128,16 @@ export async function inspect({project,parts,tests,width,route,values,observe=fa
       expect(find('aside',id),'Не показан заказ '+id)
       return find('aside',id)?.querySelector('button')
     }
-    const start=action(ready)
-    expect(start&&!start.disabled&&/В печать/.test(start.innerText),ready+' · недоступен запуск')
-    start?.click()
-    snapshot('В печати')
-    const undo=action(ready)
-    expect(undo&&/Отменить/.test(undo.innerText),ready+' · недоступна отмена')
-    undo?.click()
-    expect(/В печать/.test(action(ready)?.innerText),ready+' · отмена не сработала')
+    for(const id of [first,second]){
+      const start=action(id)
+      expect(reachable(start)&&!start.disabled&&/В печать/.test(start.innerText),id+' · недоступен запуск')
+      start?.click()
+      snapshot('В печати '+id)
+      const undo=action(id)
+      expect(reachable(undo)&&!undo.disabled&&/Отменить/.test(undo.innerText),id+' · недоступна отмена')
+      undo?.click()
+      expect(/В печать/.test(action(id)?.innerText),id+' · отмена не сработала')
+    }
     const locked=action(blocked)
     expect(!locked||locked.disabled,blocked+' · запуск разрешён на проверке')
     snapshot('На проверке')
@@ -173,7 +179,15 @@ export async function inspect({project,parts,tests,width,route,values,observe=fa
       else await new Promise(ok=>requestAnimationFrame(ok))
       if(step.disabled){
         const blocked=document.querySelector(step.disabled)
-        expect(visible(blocked)&&blocked.matches(':disabled'),step.name+' · нет блокировки')
+        expect(visible(blocked)&&(blocked.control||blocked).matches(':disabled'),step.name+' · нет блокировки')
+      }
+      if(step.shows){
+        const normalize=s=>s.trim().replace(/\s+/g,' ')
+        const shown=()=>step.shows.every(({within,text})=>{
+          const nodes=all(within).filter(visible)
+          return nodes.length===1&&normalize(nodes[0].innerText)===normalize(text)
+        })
+        expect(await until(shown),step.name+' · показанные данные не совпадают с описанием результата')
       }
       snapshot(i+1+' · '+step.name)
     }

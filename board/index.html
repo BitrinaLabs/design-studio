@@ -7,81 +7,103 @@
   <link rel="icon" href="data:,">
   <!-- Version the complete shell, including transitive modules. A cached CSS
        file from a previous layout can otherwise outlive the local HTML. -->
-  <link rel="stylesheet" href="studio.css?ui=20261228.6">
-  <link rel="stylesheet" href="workspace.css?ui=20261228.6">
-  <link rel="stylesheet" href="live.css?ui=20261228.6">
-  <link rel="stylesheet" href="explore.css?ui=20261228.6">
-  <link rel="stylesheet" href="desk.css?ui=20261228.6">
+  <link rel="stylesheet" href="studio.css?ui=20270101.2">
+  <link rel="stylesheet" href="workspace.css?ui=20270101.2">
+  <link rel="stylesheet" href="live.css?ui=20270101.2">
+  <link rel="stylesheet" href="explore.css?ui=20270101.2">
+  <link rel="stylesheet" href="desk.css?ui=20270101.2">
   <script type="importmap">
     {"imports":{
-      "./audit.js":"./audit.js?ui=20261228.6",
-      "./brief.js":"./brief.js?ui=20261228.6",
-      "./canvas.js":"./canvas.js?ui=20261228.6",
-      "./design.js":"./design.js?ui=20261228.6",
-      "./desk.js":"./desk.js?ui=20261228.6",
-      "./directions.js":"./directions.js?ui=20261228.6",
-      "./editor.js":"./editor.js?ui=20261228.6",
-      "./explore.js":"./explore.js?ui=20261228.6",
-      "./frames.js":"./frames.js?ui=20261228.6",
-      "./library.js":"./library.js?ui=20261228.6",
-      "./live.js":"./live.js?ui=20261228.6",
-      "./manifest.js":"./manifest.js?ui=20261228.6",
-      "./model.js":"./model.js?ui=20261228.6",
-      "./render.js":"./render.js?ui=20261228.6",
-      "./sandbox.js":"./sandbox.js?ui=20261228.6",
-      "./storage.js":"./storage.js?ui=20261228.6",
-      "./tasks.js":"./tasks.js?ui=20261228.6",
-      "./ui.js":"./ui.js?ui=20261228.6"
+      "./audit.js":"./audit.js?ui=20270101.2",
+      "./brief.js":"./brief.js?ui=20270101.2",
+      "./canvas.js":"./canvas.js?ui=20270101.2",
+      "./design.js":"./design.js?ui=20270101.2",
+      "./desk.js":"./desk.js?ui=20270101.2",
+      "./directions.js":"./directions.js?ui=20270101.2",
+      "./editor.js":"./editor.js?ui=20270101.2",
+      "./explore.js":"./explore.js?ui=20270101.2",
+      "./frames.js":"./frames.js?ui=20270101.2",
+      "./handoff.js":"./handoff.js?ui=20270101.2",
+      "./library.js":"./library.js?ui=20270101.2",
+      "./live.js":"./live.js?ui=20270101.2",
+      "./manifest.js":"./manifest.js?ui=20270101.2",
+      "./model.js":"./model.js?ui=20270101.2",
+      "./render.js":"./render.js?ui=20270101.2",
+      "./sandbox.js":"./sandbox.js?ui=20270101.2",
+      "./storage.js":"./storage.js?ui=20270101.2",
+      "./tasks.js":"./tasks.js?ui=20270101.2",
+      "./waypoints.js":"./waypoints.js?ui=20270101.2",
+      "./ui.js":"./ui.js?ui=20270101.2"
     }}
   </script>
-  <script type="module" src="studio.js?ui=20261228.6"></script>
+  <script type="module" src="studio.js?ui=20270101.2"></script>
 </head>
-<body class="preview">
+<body>
   <section id="welcome" hidden>
-    <h1>Design Studio</h1>
-    <p>Папка проекта подключена. Опишите первый экран в чате Codex или начните с короткого брифа.</p>
-    <button id="startBrief" data-icon="brief" class="primary">Открыть бриф</button>
-    <button id="welcomeDrafts" hidden>Черновики</button>
-  </section>
-  <nav id="strip" aria-label="Просмотр">
-    <button id="canvas" data-icon="grid" title="Холст" aria-keyshortcuts="Shift+1"><span>Холст</span></button>
-    <button id="ideas" data-icon="ideas" title="Идеи"><span>Идеи</span></button>
-    <i class="divider"></i>
-    <div id="choice">
-      <div id="variants" role="tablist" aria-label="Варианты"></div>
-      <div id="pickers" hidden></div>
-      <div id="markHint" role="status">Точка или область <kbd>Esc</kbd></div>
+    <div id="welcomeBar" class="row">
+      <b class="grow">Design Studio</b>
+      <button id="welcomeDrafts" data-icon="stack" hidden>Черновики</button>
     </div>
-    <button id="favorite" data-icon="star" title="В избранное"></button>
-    <button id="pinNote" data-icon="mark" title="Пометить область"></button>
-    <button id="split" data-icon="split" aria-label="Сравнить"><span>Сравнить</span></button>
-    <button id="more" popovertarget="menu" data-icon="more" title="Проекты и действия"></button>
-  </nav>
+    <div id="welcomeMain">
+      <svg id="welcomePreview" viewBox="0 0 202 118" fill="none" aria-hidden="true">
+        <g transform="rotate(-8 76 61)">
+          <rect x="14" y="21" width="125" height="85" rx="8" fill="var(--sheet)" stroke="var(--dot)"/>
+          <path d="M25 33h12m60 0h8m7 0h10" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/>
+          <rect x="24" y="44" width="105" height="50" rx="3" fill="var(--sky)"/>
+          <circle cx="98" cy="61" r="9" fill="#ec9665"/>
+          <path d="M24 80q27-29 56-5t49 3v13q0 3-3 3H27q-3 0-3-3Z" fill="var(--hill)"/>
+          <path d="M24 90q14-3 31-15t37 1l13 18H27q-3 0-3-3Z" fill="var(--ridge)"/>
+        </g>
+        <g transform="rotate(7 143 57)">
+          <rect x="106" y="9" width="69" height="98" rx="8" fill="var(--sheet)" stroke="var(--dot)"/>
+          <rect x="114" y="17" width="53" height="43" rx="3" fill="var(--sky)"/>
+          <circle cx="149" cy="32" r="7" fill="#ec9665"/>
+          <path d="M114 43q12-9 27-1t26 1v14q0 3-3 3h-47q-3 0-3-3Z" fill="var(--hill)"/>
+          <path d="M114 54q15-1 26-9t27-2v14q0 3-3 3h-47q-3 0-3-3Z" fill="var(--ridge)"/>
+          <path d="M116 69h28" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+          <path d="M116 77h48m-48 5h40" stroke="var(--dot)" stroke-width="2" stroke-linecap="round"/>
+          <rect x="115" y="90" width="23" height="8" rx="4" fill="currentColor"/>
+        </g>
+      </svg>
+      <div id="welcomeCopy">
+        <h1>Что будем проектировать?</h1>
+        <p>Опишите задачу в чате Codex. Здесь появятся макеты, которые можно попробовать и сравнить.</p>
+        <button id="startBrief" data-icon="brief" class="primary">Подготовить бриф</button>
+      </div>
+    </div>
+  </section>
+  <header>
+    <button id="more" popovertarget="menu" data-icon="down" title="Проекты и действия"><span class="grow"></span></button>
+    <small id="status" role="status"></small>
+    <div class="grow"></div>
+    <button id="undo" data-icon="undo" title="Отменить размещение" disabled></button>
+    <button id="redo" data-icon="redo" title="Повторить размещение" disabled></button>
+    <button id="approved" data-icon="check" title="Список для разработки"><span></span></button>
+    <button id="comments" data-icon="comment" title="Комментарии"></button>
+    <button id="download" data-icon="download" title="Экспорт проекта"></button>
+    <button id="expand" data-icon="fit" title="Развернуть студию"></button>
+  </header>
   <div id="menu" popover>
-    <select id="jump" aria-label="Открыть проект"></select>
+    <select id="projects" aria-label="Проект"></select>
+    <hr>
+    <button id="search" data-icon="search">Поиск экранов · ⌘ K</button>
+    <button id="history" data-icon="branch">История</button>
+    <button id="stars" data-icon="heart">Избранное</button>
+    <button id="picks" data-icon="stack">Подборка проекта</button>
+    <button id="library" data-icon="stack">Система проекта</button>
+    <button id="drafts" data-icon="frame">Черновики</button>
     <div id="quick"></div>
+    <hr>
+    <button id="guideButton" data-icon="help">Справка по студии</button>
   </div>
   <input type="file" id="import" accept=".json" hidden>
   <div id="annotation-mode" hidden role="status">Браузер перехватывает клики. Чтобы вернуться к работе, выключите «Аннотации» в панели браузера.</div>
-  <header>
-    <button id="watch" data-icon="back" title="К макету"><span>К макету</span></button>
-    <i class="divider"></i>
-    <label class="picker" data-icon="down"><select id="projects" aria-label="Проект"></select></label>
-    <button id="navToggle" title="Экраны проекта" data-icon="panel" aria-controls="nav"></button>
-    <button id="findIdeas" data-icon="ideas" title="Идеи"><span>Идеи</span></button>
-    <small id="status"></small>
-    <div class="grow"></div>
-    <button id="approved" hidden data-icon="check" title="В реализацию"><span></span></button>
-    <button id="undo" data-icon="undo" title="Отменить размещение" disabled></button>
-    <button id="redo" data-icon="redo" title="Повторить размещение" disabled></button>
-    <button id="search" data-icon="search" title="Поиск экранов · ⌘ K"></button>
-    <div id="projectActions" class="row">
-      <button id="library" title="Дизайн-система" data-icon="stack"><span>Система</span></button>
-      <button id="drafts" title="Черновики" data-icon="frame"><span>Черновики</span></button>
-    </div>
-    <button id="add" data-icon="plus" title="Добавить"></button>
-  </header>
   <div id="alert" role="alert" hidden></div>
+  <section id="briefNotice" hidden>
+    <div role="status" aria-atomic="true"><strong id="briefOutcome"></strong><span id="briefStep"></span></div>
+    <button id="resumeBrief">Открыть черновик</button>
+    <button id="dismissBrief" data-icon="close" title="Закрыть уведомление"><span>К началу</span></button>
+  </section>
   <div id="conflict" hidden role="alert">Раскладка изменена в другой вкладке.
     <button id="reread">Перечитать</button><button id="export">Сохранить эту отдельно</button>
   </div>
@@ -93,62 +115,54 @@
         <button id="closeNav" data-icon="close" title="Закрыть навигатор"></button>
       </div>
       <input id="query" type="search" aria-label="Найти экран" placeholder="Серия, экран или файл">
-      <div id="tools" class="row">
-        <button id="picks" data-icon="stack">Подборка</button>
-        <button id="stars" data-icon="star" title="Избранное">Избранное</button>
-      </div>
       <div id="list"></div>
     </aside>
     <main>
-      <div class="row" id="mode" hidden>
-        <button id="back" data-icon="back">К доске</button>
-        <button id="exit" hidden>К доске</button>
-        <b id="modeName" class="grow"></b>
-        <div id="compare" hidden>
-          <div class="row" id="pair">
-            <label id="candidatePicker" class="picker" data-icon="down" title="Выбрать другой вариант B"><select id="candidate" aria-label="Кандидат"></select></label>
-          </div>
-          <div class="row" id="candidates">
-            <button id="prev" title="Предыдущий кандидат" data-icon="left"></button>
-            <button id="next" title="Следующий кандидат" data-icon="right"></button>
-            <button id="swap" data-icon="swap" title="Поменять местами"></button>
-            <button id="side"></button>
-          </div>
-        </div>
-        <button id="insight" hidden data-icon="help" title="Замысел вариантов"></button>
-        <button id="hand" hidden title="Перемещать экран">Сдвиг</button>
-        <button id="size"></button>
+      <div id="tools">
+        <nav class="row island" aria-label="Инструменты">
+          <button id="navToggle" title="Экраны проекта" data-icon="panel" aria-controls="nav"><span></span></button>
+          <i class="divider"></i>
+          <button id="pointer" title="Выделение" data-icon="pointer"></button>
+          <button id="hand" title="Рука · Пробел" data-icon="hand"></button>
+          <button id="add" data-icon="plus" title="Добавить"></button>
+          <button id="pinNote" data-icon="mark" title="Пометить область"></button>
+        </nav>
+        <div class="row" id="trail"></div>
+        <nav class="row island" aria-label="Вид">
+          <button id="run" data-icon="play" title="Play"></button>
+          <button id="props" data-icon="settings" title="Свойства"></button>
+          <i class="divider"></i>
+          <button id="percent" popovertarget="zoom" data-icon="down" title="Масштаб"><span></span></button>
+        </nav>
       </div>
+      <div id="zoom" popover>
+        <button id="plus" data-icon="plus">Приблизить</button>
+        <button id="minus" data-icon="minus">Отдалить</button>
+        <button id="actual" data-icon="target">100% · ⇧0</button>
+        <button id="selected" data-icon="frame">К выделению · ⇧2</button>
+        <button id="all" data-icon="fit">Показать всё · ⇧1</button>
+        <button id="tidy" data-icon="arrange">Разложить</button>
+      </div>
+      <div id="launch" popover></div>
+      <div id="context" class="row island" role="toolbar" aria-label="Действия"></div>
       <section id="view" aria-label="Доска" tabindex="0" oai-annotation-container>
-        <div id="explorer" hidden></div>
         <div id="groups"></div>
         <div id="cards"></div>
         <div id="guideX" hidden></div><div id="guideY" hidden></div>
         <p id="empty" hidden>Здесь появятся экраны проекта</p>
         <div id="rubber" hidden></div>
       </section>
-      <div id="bottom">
-        <div class="row" id="context" role="toolbar" aria-label="Действия"></div>
-        <div class="row" id="zoom">
-          <button id="tidy" data-icon="arrange" title="Разложить по сериям"><span>Разложить</span></button>
-          <i class="divider"></i>
-          <button data-icon="minus" id="minus" title="Отдалить"></button>
-          <button id="actual" title="Масштаб 100% · ⇧0"><output id="percent"></output></button>
-          <button data-icon="plus" id="plus" title="Приблизить"></button>
-          <i class="divider"></i>
-          <button id="selected" data-icon="target" title="К выделению · ⇧2"></button>
-          <button id="all" data-icon="fit" title="Вся доска · ⇧1"></button>
-        </div>
-      </div>
+      <dialog id="desk" aria-label="Рабочее пространство"></dialog>
     </main>
   </div>
-  <dialog id="desk" aria-label="Рабочее пространство"></dialog>
   <template id="card">
     <article>
       <div class="caption">
         <button class="name"></button>
-        <button class="star" data-icon="star"></button>
-        <button class="play" data-icon="play"></button>
+        <button class="star" data-icon="heart"></button>
+        <button class="pick" data-icon="split"></button>
+        <button class="options" data-icon="more"></button>
+        <button class="play" data-icon="play">Play</button>
       </div>
       <div class="surface"><iframe sandbox="allow-scripts" inert tabindex="-1"></iframe></div>
       <button class="cover"></button>
@@ -161,73 +175,79 @@
     <pre id="source" tabindex="0"></pre>
   </dialog>
   <dialog id="guide" aria-labelledby="guideTitle">
-    <div class="row"><h2 class="grow" id="guideTitle">Как работать с макетами</h2><button data-close data-icon="close" title="Закрыть"></button></div>
-    <details><summary>Как попросить нужный вид в чате</summary>
-      <p>Напишите в Codex «Сравни второй и пятый с открытыми замечаниями», «Покажи шаги этого сценария» или «Собери всё избранное». Для версии с исходником можно попросить «Что изменилось?».</p>
-      <p>«Назад» возвращает к прежнему виду. Сценарий и проверка изменений открывают отдельные копии, а обычное сравнение сохраняет ввод внутри макетов.</p>
+    <div class="row"><h2 class="grow" id="guideTitle">Работа с макетами</h2><button data-close data-icon="close" title="Закрыть"></button></div>
+    <p>Выберите артборд за заголовок. Внутри работы клик выделяет слой, двойной клик позволяет исправить текст. Для пробы нажмите Play над работой, выберите «На холсте» или «Во весь экран». Edit вернёт к дизайну.</p>
+    <details><summary>Как начать с брифа</summary>
+      <p>Если вопрос появился из чата, выберите ответ или впишите свой и нажмите «Продолжить». Можно изменить число макетов. «Пропустить» оставит исходный запрос. Крестик и Esc отменят запуск.</p>
+      <p>Оставьте вкладку открытой. Когда Codex подтвердит получение, появится «Codex получил бриф». Второе сообщение не нужно.</p>
+      <p>Если подтверждения нет или вкладка перезагрузилась, проверьте чат и готовые макеты. Если работа остановилась, откройте черновик, нажмите «Показать сводку» и напишите в чате «Создай по брифу». После пропуска попросите продолжить по исходному запросу.</p>
     </details>
-    <p>Кнопки в макете уже работают. Чтобы что-то изменить, напишите в чате проекта. При желании нажмите на значок комментария и укажите точку или область.</p>
-    <details><summary>Как выбрать идею</summary>
-      <p>Откройте «Идеи» и нажмите на макет. «Развить» покажет другие решения на той же основе. Сердце добавляет вариант в «Мои». Выберите два, чтобы сравнить их или собрать новый экран из частей.</p>
-      <p>«На доску» сохраняет отдельную версию. Студия сочетает подготовленные части на этом устройстве. За новым направлением обратитесь к Codex в чате.</p>
+    <details><summary>Как сравнить работы</summary>
+      <p>Выберите два заголовка с Shift или отметьте работы в навигаторе. Нажмите «Сравнить 2». На узком экране переключайтесь по номерам или выберите «Рядом».</p>
+      <p>В «Ленте» откройте «Сводку», измените только один сеанс и проверьте цены. «Сценарий» показывает контрольные примеры. «К паре» возвращает живые макеты.</p>
     </details>
-    <details><summary>Холст и избранное</summary>
-      <p>Двойной щелчок открывает макет. Тяните за экран, чтобы сдвинуть его, или за заголовок серии, чтобы перенести всю серию. Удерживайте ⌥ для свободного движения. «Разложить» соберёт серии в сетку. Звезда сохраняет макет в избранном.</p>
-      <p>Выделите несколько экранов с Shift, рамкой или флажками в навигаторе. Колесо и пробел с перетаскиванием двигают холст. Щипок или ⌘ с колесом меняют масштаб у курсора.</p>
-    </details>
-    <details><summary>Сравнение и сборка</summary>
-      <p>В широком окне нажмите «Сравнить» и выберите вариант над каждой половиной. При переключении открытые макеты сохраняют состояние. После перезагрузки восстанавливаются поддерживаемые шаги без текста полей.</p>
-      <p>В сравнении с холста экран A закреплён. Стрелки переключают B. «Объединить» берёт исходный набор и роли. Если хотите использовать другой источник, откройте «…» и нажмите «Заменить источник».</p>
+    <details><summary>Как перемещаться</summary>
+      <p>За заголовок можно перетащить работу или серию. Удерживайте ⌥ для свободного движения. Рука и пробел двигают холст, ⌘ с колесом меняет масштаб. «Показать всё» впишет работы в окно.</p>
+      <p>Меню проекта открывает историю и избранное. Сердце отмечает интерес. «Развить» и «Ещё сочетания» используют подготовленные части. Новые решения попросите в чате.</p>
     </details>
     <details><summary>Правки и версии</summary>
-      <p>В меню «…» выберите «Править». Нажмите на элемент, измените его свойства и сравните с оригиналом. «Создать версию» проверит и сохранит отдельный вариант. «Система проекта» хранит решения, стили и компоненты.</p>
-      <p>Чтобы передать версию, выберите «В реализацию» в действиях экрана. Перед очисткой данных браузера экспортируйте проект. Открывайте только проверенные локальные HTML.</p>
+      <p>Свойства доступны у описанных слоёв. «Создать версию» проверяет изменения и сохраняет их рядом с основой. В меню «…» можно создать копию. Если слои не заданы, отметьте область и опишите правку в чате.</p>
+      <p>Перед очисткой данных браузера экспортируйте проект. Проба сохраняется в открытой вкладке. После закрытия восстановятся только поддерживаемые шаги без текста полей.</p>
+    </details>
+    <details><summary>Как выбрать экраны для разработки</summary>
+      <p>Нажмите «В список» у работы или у связанного пути. Откройте счётчик в шапке. Проверьте версии, порядок и переходы. Для изменения кода нужна отдельная просьба с указанием проекта.</p>
     </details>
     <details><summary>Клавиатура</summary>
       <p>⌘ K — найти экран. ⇧1 — весь холст, ⇧2 — выделение, ⇧0 — 100%. ⌥ и стрелки сдвигают выделение на один пиксель экрана, с Shift — на десять. ⌘ Z отменяет перемещение, ⇧ ⌘ Z повторяет его.</p>
-      <p>F — крупный план, Enter — проверить экран, C — пометка, Esc — шаг назад. Если фокус внутри макета, используйте панель студии. Если браузер перехватывает нажатия, выключите «Аннотации» в его панели.</p>
+      <p>Пробел на заголовке выбирает артборд, Enter открывает слои. F — крупный план, C — пометка, Esc — шаг назад. Если фокус внутри макета, используйте панель студии. Если браузер перехватывает нажатия, выключите «Аннотации» в его панели.</p>
     </details>
   </dialog>
-  <dialog id="handoff">
-    <h2>В реализацию</h2>
-    <p>Расставьте утверждённые версии в порядке прохождения. Появление новой версии не заменяет ваш выбор.</p>
-    <div id="steps"></div>
-    <p id="warnings" role="status"></p>
+  <dialog id="handoff" aria-labelledby="handoffTitle">
+    <h2 id="handoffTitle">Порядок передачи</h2>
+    <div id="handoffBody">
+      <p>Для начала разработки нужна отдельная просьба в чате.</p>
+      <div id="steps"></div>
+      <p id="warnings" role="status"></p>
+    </div>
     <div class="row"><button data-close>Закрыть</button><button id="build" class="primary">Подготовить задание</button></div>
   </dialog>
   <div id="toast" role="status" hidden></div>
   <dialog id="commands"><h2>Действия</h2><div id="options"></div><button data-close>Закрыть</button></dialog>
   <dialog id="draft" aria-labelledby="task" oai-annotation-container>
-    <div class="row"><h2 class="grow" id="task"></h2><button data-close data-icon="close" title="Закрыть"></button></div>
-    <div id="draftInfo"></div>
-    <div id="stale" role="alert"></div>
-    <div id="destination" hidden>
-      <label for="product">Целевой проект или путь к нему</label>
-      <input id="product" placeholder="Укажите проект для реализации">
+    <div class="row"><h2 class="grow" id="task" tabindex="-1"></h2><button data-close data-icon="close" title="Закрыть"></button></div>
+    <div id="draftBody">
+      <div id="draftInfo"></div>
+      <div id="stale" role="alert"></div>
+      <div id="destination" hidden>
+        <label for="product">Целевой проект или путь к нему</label>
+        <input id="product" placeholder="Укажите проект для реализации">
+      </div>
+      <div id="requestFields">
+        <label id="question" for="prompt">Что изменить?</label>
+        <textarea id="prompt" rows="2"></textarea>
+        <label id="briefCount" hidden>Число макетов <input type="number" min="1" step="1" placeholder="—" inputmode="numeric"></label>
+        <div id="briefFields" hidden></div>
+      </div>
+      <div id="briefReview" hidden tabindex="-1"></div>
+      <div id="sources"></div>
+      <div id="constraints"></div>
+      <details open><summary>Полный текст для Codex</summary><pre id="message" tabindex="0" oai-annotatable="Задание для Codex"></pre></details>
+      <div id="problem" role="alert"></div>
     </div>
-    <div id="requestFields">
-      <label id="question" for="prompt">Что изменить?</label>
-      <textarea id="prompt" rows="2"></textarea>
-      <div id="briefFields" hidden></div>
-    </div>
-    <div id="briefReview" hidden tabindex="-1"></div>
-    <div id="sources"></div>
-    <div id="constraints"></div>
-    <details open><summary>Полный текст для Codex</summary><pre id="message" tabindex="0" oai-annotatable="Задание для Codex"></pre></details>
-    <div id="problem" role="alert"></div>
     <p id="delivery" role="status"></p>
     <div class="row foot">
       <button id="editBrief" hidden data-icon="back">Изменить</button>
-      <label id="briefCount" hidden>Макетов <input type="number" min="1" step="1" placeholder="6" inputmode="numeric"></label>
       <button id="preview" class="accent">Примерить</button><button id="copy" class="primary">Скопировать</button><button id="annotate" hidden>Открыть аннотацию</button>
-      <button id="skipBrief" hidden>Пропустить</button>
-      <button id="finishBrief" class="primary" hidden>Бриф готов</button>
+      <button id="skipBrief" aria-describedby="delivery" hidden>Пропустить</button>
+      <button id="finishBrief" aria-describedby="delivery" class="primary" hidden>Показать сводку</button>
     </div>
   </dialog>
   <dialog id="note">
     <div class="row"><h2 class="grow">Пометка</h2><button data-close data-icon="close" title="Закрыть"></button></div>
     <p id="noteFile"></p>
+    <small>Личная пометка. Сохранение ничего не отправляет.</small>
     <textarea id="comment" aria-label="Что важно в этой области?" placeholder="Что здесь важно?" rows="3"></textarea>
+    <button id="noteDraft" data-icon="brief">В черновик для Codex</button>
     <details><summary>Состояние экрана</summary><input id="noteState" aria-label="Что сейчас на экране?" placeholder="Не указано"></details>
     <div class="row">
       <select id="noteKind" aria-label="Действие пометки"><option>Сохранить</option><option>Изменить</option><option>Взять отсюда</option><option>Справка</option></select>
@@ -245,32 +265,30 @@
     <div class="row"><h2 class="grow">Дизайн-система</h2><button data-close data-icon="close" title="Закрыть"></button></div>
     <div id="catalog"></div>
   </dialog>
-  <dialog id="inspector">
+  <aside id="inspector" hidden aria-label="Свойства">
     <div class="row editHead">
-      <button data-close data-icon="back" title="Выйти из редактора"></button>
       <b class="grow" id="editName"></b>
       <button id="editUndo" data-icon="undo" title="Отменить правку"></button>
       <button id="editRedo" data-icon="redo" title="Повторить правку"></button>
-      <button id="original">Оригинал</button><button id="saveVersion" class="accent">Создать версию</button>
+      <button id="closeEdit" data-icon="close" title="Закрыть свойства"></button>
     </div>
     <div id="editSpace">
-      <div id="artboard">
-        <div class="row editTools">
-          <button id="editWidth"></button><select id="editState" aria-label="Состояние макета"></select>
-          <button id="testMode">Проверить</button><button id="fullEdit" data-icon="fit" title="Скрыть свойства"></button>
-        </div>
-        <div id="stage"></div>
+      <div class="row editTools">
+        <button id="editWidth"></button><select id="editState" aria-label="Состояние макета"></select>
+        <button id="original">Оригинал</button>
       </div>
-      <aside id="properties">
+      <div id="layers" aria-label="Слои"></div>
+      <div id="properties">
         <div class="row"><select id="layer" aria-label="Часть макета" class="grow"></select><button id="clearLayer">Сбросить</button></div>
         <div id="fields"></div>
         <small id="pending"></small>
         <div id="editChecks" role="status"></div>
         <div id="reuse"></div>
         <label for="versionName">Название версии</label><input id="versionName">
-      </aside>
+      </div>
     </div>
-  </dialog>
+    <div class="row editFoot"><small class="grow" id="saved" role="status"></small><button id="saveVersion" class="accent">Создать версию</button></div>
+  </aside>
   <dialog id="results"><div class="row"><h2 class="grow">Что изменилось</h2><button data-close data-icon="close" title="Закрыть"></button></div><div id="report"></div></dialog>
   <div id="temporary" role="alert" hidden>Только в памяти до закрытия. <button id="rescue">Скачать копию</button></div>
 </body>

@@ -1,24 +1,32 @@
 export const clamp = (x,min,max) => Math.max(min,Math.min(x,max))
 export const filesOf = project => project.rounds.flatMap(r=>r.variants.map(v=>v.file))
 
+// A revision replaces its original on a path. Only an explicit previousScreen
+// starts a new step, and outgoing links still refer to the exact version.
+export function screenBase(index,file){
+  let item=index.items.get(file)
+  while(item?.parent&&!item.previousScreen)item=index.items.get(item.parent)
+  return item
+}
+
 export function indexProject(project) {
   const items = new Map()
   const groups = project.rounds.map(round=>{
     const files = round.variants.map(v=>v.file)
-    for (const v of round.variants) {
+    for (const [i,v] of round.variants.entries()) {
       const w = v.width ?? project.width
       const narrow = v.narrow ?? (project.narrow < w ? project.narrow : undefined)
-      items.set(v.file,{...v,group:round.name,w,h:v.height ?? project.height,narrow})
+      items.set(v.file,{number:i+1,...v,group:round.name,w,h:v.height ?? project.height,narrow})
     }
     return {name:round.name,note:round.note,files,key:round.id || files[0]}
   })
+  const index={items,groups}
   for(const entry of items.values()){
-    let node=entry
-    while(node.parent)node=items.get(node.parent)||{}
+    const node=screenBase(index,entry.file)||entry
     entry.scenario=node.previousScreen?'screen':project.example||'custom'
     entry.route=entry.route??node.route??(node.previousScreen?undefined:project.route)
   }
-  return {items,groups}
+  return index
 }
 
 export function bounds(rects) {
@@ -99,15 +107,4 @@ export function snap(moving,others,delta,z) {
   }
   return result
 }
-export function comparison(files,items,available) {
-  const result={}
-  const height=Math.max(...files.map(f=>items.get(f).item.h))
-  const total=files.reduce((sum,f)=>sum+items.get(f).width,0)
-  let x=0
-  for(const f of files){
-    const {width,item}=items.get(f)
-    result[f]={x,y:(height-item.h)/2,w:width,h:item.h}
-    x+=width+24
-  }
-  return {rects:result,single:total+24*(files.length+1)>available}
-}
+export const comparisonColumns=width=>width<720?1:width<1080?2:3

@@ -7,7 +7,7 @@ import {instances} from './library.js'
 import {readJSON,saveJSON,durable} from './storage.js'
 import {validateHTML} from './manifest.js'
 
-const dialog=$('inspector'),stage=$('stage'),layer=$('layer'),stateMenu=$('editState'),out=$('editChecks')
+const dialog=$('inspector'),layer=$('layer'),stateMenu=$('editState'),out=$('editChecks')
 function rgb(value){
   if(!value||!CSS.supports('color',value))return
   const ctx=document.createElement('canvas').getContext('2d')
@@ -47,7 +47,15 @@ export function results(v,inspect){
   if(v.request)node(root,'p','Ожидает работы Codex · '+v.request)
   $('results').showModal()
 }
-export function openEditor({project,index,data,prefs,cards,file,proposal={},save}){
+export function draftHTML(c,project,cards){
+  const key='studio:edit:'+project.id+':'+c.file
+  const draft=readJSON(key,null)
+  const root=cards.get(c.item.root||c.file)
+  if(!root?.code||!draft||draft.hash!==c.hash||draft.signature!==JSON.stringify([null,null,null])||
+    JSON.stringify(draft.values)===JSON.stringify(c.item.values||{}))return
+  return render(root.code,c.item,draft.values)
+}
+export function openEditor({project,index,data,prefs,cards,file,proposal={},point,save,saveDecision,resize,reveal,describe,dismiss,ensure}){
   const c=cards.get(file),v=c.item,kit=kitOf(v),spec=schema(v)
   const root=cards.get(v.root||file)
   const fromMerge=!!proposal.patch
@@ -65,29 +73,31 @@ export function openEditor({project,index,data,prefs,cards,file,proposal={},save
   let part=proposal.part||previous?.part||spec.focus
   let state=Math.max(0,spec.states.indexOf(previous?.state||proposal.state||c.state))
   let locks=[...(previous?.locks||proposal.locks||v.locks||[])]
-  let undo=[],redo=[],original=false,interactive=false,nonce,frame,editing,checking=false
+  let undo=[],redo=[],original=false,nonce,frame,editing,checking=false,closed=false
+  let testing=false,rect,metrics,inline,wantText=point?.double,drag,pointAt=point
+  const stage=c.surface,priorWidth=c.width
   const conflict=()=>JSON.stringify(readJSON(editorKey,null))!==JSON.stringify(draft)
+  const dirty=()=>JSON.stringify(initial)!==JSON.stringify(values)
+  const locked=()=>locks.includes(part)
   const refresh=()=>{
-    if(!proposal.part&&!conflict()){
+    if(closed)return
+    if(!proposal.part&&!conflict()&&!checking){
       draft={hash:c.hash,signature,values,width,part,state:spec.states[state],locks,name:$('versionName').value}
       saveJSON(editorKey,draft)
     }
+    $('saved').textContent=conflict()?'Конфликт':proposal.part?'Просмотр':durable(editorKey)?'Сохранено локально':'Только в памяти'
     $('editUndo').disabled=!undo.length
     $('editRedo').disabled=!redo.length
-    $('clearLayer').disabled=locks.includes(part)||JSON.stringify(values[part])===JSON.stringify(initial[part])
-    $('saveVersion').disabled=original||JSON.stringify(initial)===JSON.stringify(values)||checking||conflict()
+    $('clearLayer').disabled=locked()||JSON.stringify(values[part])===JSON.stringify(initial[part])
+    $('saveVersion').disabled=original||!proposal.copy&&!dirty()||checking||conflict()
     if(conflict())out.textContent='Черновик изменён в другой вкладке. Откройте его заново.'
     pressed($('original'),original)
-    pressed($('testMode'),interactive)
-    $('testMode').textContent=interactive?'К правкам':'Проверить'
     $('editWidth').textContent=width+' px'+(v.narrow?' ⇄':'')
     $('editWidth').disabled=!v.narrow
     stateMenu.value=state
     layer.value=part
-  }
-  const resize=()=>{
-    const z=Math.min((stage.clientWidth-24)/width,(stage.clientHeight-24)/v.h,1)
-    if(frame)frame.style.transform='translate(-50%,-50%) scale('+Math.max(.05,z)+')'
+    for(const b of $('layers').children)pressed(b,b.dataset.layer===part)
+    describe()
   }
   const code=()=>render(root.code,v,values)
   function paint(keep=false){
@@ -99,12 +109,16 @@ export function openEditor({project,index,data,prefs,cards,file,proposal={},save
       frame=node(stage,'iframe')
       frame.setAttribute('sandbox','allow-scripts')
       frame.title='Макет · '+v.name
+      frame.inert=true
+      c.frame.hidden=true
     }
     frame.width=width
+    c.width=width
     frame.height=v.h
-    frame.srcdoc=sandbox(instrument(original?c.code:code(),v,nonce,{part,state,interactive:interactive||original}))
+    frame.inert=!testing
+    frame.srcdoc=sandbox(instrument(original?c.code:code(),v,nonce,{part,state,point:pointAt,interactive:original||testing}))
+    pointAt=null
     $('properties').inert=original
-    stage.classList.toggle('original',original)
     if(!keep)editing=null
     resize()
     if(!keep)fields({})
@@ -121,7 +135,7 @@ export function openEditor({project,index,data,prefs,cards,file,proposal={},save
     paint(continuous)
     if(continuous)library()
   }
-  const library=()=>instances({root:$('reuse'),project,index,data,prefs,file,part,patch:values[part]||{},apply:change})
+  const library=()=>instances({root:$('reuse'),project,index,data,prefs,file,part,patch:values[part]||{},apply:change,saveDecision})
   function fields(metrics){
     const body=$('fields')
     body.replaceChildren()
@@ -184,32 +198,94 @@ export function openEditor({project,index,data,prefs,cards,file,proposal={},save
     }
     library()
   }
-  function receive(e){
-    if(e.source!==frame?.contentWindow||e.data?.nonce!==nonce||original)return
-    if(interactive){
-      if(Number.isInteger(e.data.state)&&spec.states[e.data.state]){
-        state=e.data.state
-        refresh()
+  function position(){
+    if(!inline||!rect)return
+    const z=c.el.getBoundingClientRect().width/width
+    inline.style.cssText='left:'+rect.x*z+'px;top:'+rect.y*z+'px;width:'+rect.w*z+'px;height:'+rect.h*z+'px;font-size:'+Math.max(14,(parseFloat(metrics.fontSize)||16)*z*.85)+'px'
+  }
+  function text(){
+    if(original||locked()||!spec.parts[part].fields.includes('text')||metrics?.complex)return
+    if(!rect){wantText=true;return}
+    if(inline)return
+    const input=inline=node(c.el,'textarea','','inlineText')
+    input.setAttribute('aria-label','Изменить текст · '+spec.parts[part].name)
+    input.value=values[part]?.text??metrics.text
+    position()
+    input.focus({preventScroll:true})
+    input.select()
+    input.onkeydown=e=>{
+      if(e.key==='Escape'||e.key==='Enter'&&!e.shiftKey&&!e.isComposing){
+        e.stopPropagation()
+        e.preventDefault()
+        input.blur()
+        c.name.focus({preventScroll:true})
       }
+    }
+    input.oninput=()=>{
+      change({text:input.value},true)
+      const control=$('fields').querySelector('textarea')
+      if(control)control.value=input.value
+    }
+    input.onblur=()=>{inline=null;input.remove();editing=null}
+  }
+  function receive(e){
+    if(closed||e.source!==frame?.contentWindow||e.data?.nonce!==nonce||original)return
+    if(testing){
+      if(e.data.escape===true&&document.activeElement===frame)dismiss()
       return
     }
+    if(e.data.miss){dismiss();return}
     const id=e.data.part
     if(!Object.hasOwn(spec.parts,id))return
+    rect=e.data.rect
+    metrics=e.data.metrics||{}
     if(part!==id){
       part=id
       editing=null
-      $('properties').scrollTop=0
+      $('editSpace').scrollTop=0
       refresh()
     }
     if(!conflict())out.textContent=''
-    if(!editing&& !$('fields').contains(document.activeElement))fields(e.data.metrics||{})
-    if(!e.data.visible){out.textContent='Не видно в этом состоянии. Выберите другой шаг.';$('fields').querySelector('fieldset').disabled=true}
+    if(!editing&&!$('fields').contains(document.activeElement))fields(metrics)
+    if(!e.data.visible){
+      out.textContent='Не видно в этом состоянии. Выберите другой шаг.'
+      $('fields').querySelector('fieldset').disabled=true
+    }else if(rect){
+      reveal(rect)
+      if(wantText)text()
+    }
+    wantText=false
+  }
+  function drop(cancel){
+    c.el.querySelector('.movingLayer')?.remove()
+    if(!drag||cancel){drag=null;return}
+    const {dx,dy}=drag
+    drag=null
+    const p=spec.parts[part]
+    if(p.move==='free'){
+      const left=values[part]?.left??parseFloat(metrics.left)
+      const top=values[part]?.top??parseFloat(metrics.top)
+      if(Number.isFinite(left)&&Number.isFinite(top))change({left:Math.round(left+dx),top:Math.round(top+dy)})
+    }else{
+      const siblings=Object.keys(spec.parts).filter(k=>spec.parts[k].parent===p.parent&&spec.parts[k].move==='row')
+        .sort((a,b)=>(values[a]?.order||0)-(values[b]?.order||0))
+      if(siblings.some(k=>locks.includes(k))){out.textContent='В ряду есть закреплённые слои.';return}
+      const i=siblings.indexOf(part)
+      const next=Math.max(0,Math.min(siblings.length-1,i+Math.round(dx/rect.w)))
+      if(i===next)return
+      siblings.splice(i,1)
+      siblings.splice(next,0,part)
+      undo.push(values)
+      redo=[]
+      values=combine(values,Object.fromEntries(siblings.map((id,order)=>[id,{order}])))
+      paint()
+    }
   }
   function restore(from,to){
     if(!from.length)return
     to.push(values)
     values=from.pop()
-    original=interactive=false
+    original=false
     paint()
   }
   $('editUndo').onclick=()=>restore(undo,redo)
@@ -217,6 +293,7 @@ export function openEditor({project,index,data,prefs,cards,file,proposal={},save
   dialog.onkeydown=e=>{
     if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'&&!e.target.closest('input,textarea')){
       e.preventDefault()
+      e.stopPropagation()
       $(e.shiftKey?'editRedo':'editUndo').click()
     }
   }
@@ -228,15 +305,13 @@ export function openEditor({project,index,data,prefs,cards,file,proposal={},save
     else delete values[part]
     paint()
   }
-  $('editName').textContent=v.name
+  $('editName').textContent='№'+v.number+' · '+v.name
   const pending=[proposal.prompt,proposal.freedom,...(proposal.notes||[]).map(n=>n.text)].filter(Boolean).join(' ')
   $('pending').textContent=fromMerge?'Изменятся только свойства из предпросмотра. '+
     Object.entries(proposal.patch).map(([id,patch])=>spec.parts[id].name+' · '+
       Object.entries(patch).map(([key,val])=>properties[key][0]+' «'+val+'»').join(', ')).join(' / ')+
     (pending?'. Ожидает работы Codex · '+pending:''):''
-  $('original').onclick=()=>{original=!original;interactive=false;paint()}
-  $('testMode').onclick=()=>{interactive=!interactive;original=false;paint()}
-  $('fullEdit').onclick=()=>{dialog.classList.toggle('expanded');resize()}
+  $('original').onclick=()=>{original=!original;paint()}
   $('editWidth').onclick=()=>{width=width===v.w?v.narrow:v.w;paint()}
   stateMenu.replaceChildren(...spec.states.map((t,i)=>new Option(t,i)))
   stateMenu.onchange=()=>{state=+stateMenu.value;paint()}
@@ -247,10 +322,9 @@ export function openEditor({project,index,data,prefs,cards,file,proposal={},save
       if(part==='summary')state=state===3?4:2
       if(part==='times'&&state>0&&state%2===0)state--
     }
-    interactive=false
     paint()
   }
-  const baseName=fromMerge?'Маяк и билеты':v.name
+  const baseName=proposal.copy?v.name+' · копия':fromMerge?'Маяк и билеты':v.name
   const names=new Set([...index.items.values()].map(item=>item.name))
   let name=baseName
   for(let n=2;names.has(name);n++)name=baseName+' · '+n
@@ -258,8 +332,9 @@ export function openEditor({project,index,data,prefs,cards,file,proposal={},save
   $('versionName').oninput=refresh
   $('saveVersion').onclick=async()=>{
     checking=true
+    $('workspace').inert=true
+    $('more').disabled=true
     refresh()
-    dialog.classList.remove('expanded')
     $('editSpace').inert=true
     dialog.querySelector('.editHead').inert=true
     out.textContent='Проверяю исходники, границы и действия…'
@@ -275,6 +350,7 @@ export function openEditor({project,index,data,prefs,cards,file,proposal={},save
         if(v.rootHash&&v.rootHash!==root.hash)throw Error('Изменился исходник этой ветки.')
       }
       await verifyAll()
+      if(!await ensure()||closed)return
       const html=code()
       validateHTML(html,file)
       const checks=[]
@@ -302,13 +378,12 @@ export function openEditor({project,index,data,prefs,cards,file,proposal={},save
       const edited=Object.keys(spec.parts).filter(k=>JSON.stringify(initial[k])!==JSON.stringify(values[k]))
       const idea=edited.map(k=>spec.parts[k].name+' · '+Object.entries(values[k]||{}).map(([prop,val])=>properties[prop][0]+' '+val).join(', ')).join(' / ')
       await verifyAll()
-      if(!dialog.open)return
-      const version={...recipe,recipe,name,idea,parent:file,local:true,html,checks,locks,sources,route:v.route,trace:v.trace,
+      if(closed)return
+      const version={...recipe,recipe,name,interactive:v.interactive,idea:idea||'Копия · '+v.name,parent:file,local:true,html,checks,locks,sources,route:v.route,trace:v.trace,
         request:pending,width:v.w,narrow:v.narrow,height:v.h,
         tradeoff:values.times?.layout==='Билеты'?'Цены на одной линии. Для сохранения даты кегль времени уменьшен.':''}
       const stored=await prefs.add(version)
       if(stored&&!proposal.part&&!conflict())saveJSON(editorKey,null)
-      dialog.close()
       $('draft').close()
       $('system').close()
       save(version)
@@ -317,22 +392,68 @@ export function openEditor({project,index,data,prefs,cards,file,proposal={},save
     }catch(error){out.textContent=error.message}
     finally{
       checking=false
+      $('workspace').inert=false
+      $('more').disabled=false
       dialog.querySelector('.editHead').inert=false
       $('editSpace').inert=false
-      if(dialog.open)refresh()
+      if(!closed)refresh()
     }
   }
-  dialog.oncancel=e=>{if(checking)e.preventDefault()}
-  const observer=new ResizeObserver(resize)
-  observer.observe(stage)
-  window.addEventListener('message',receive)
-  dialog.onclose=()=>{
-    observer.disconnect()
-    window.removeEventListener('message',receive)
-    stage.replaceChildren()
+  dialog.hidden=false
+  $('editSpace').scrollTop=0
+  $('closeEdit').onclick=()=>{
+    if(!fromMerge)return dismiss()
+    dismiss()
+    $('draft').showModal()
   }
-  dialog.classList.remove('expanded')
-  dialog.showModal()
-  $('properties').scrollTop=0
+  $('saveVersion').textContent=proposal.copy?'Создать копию':'Создать версию'
+  const tree=$('layers')
+  tree.replaceChildren()
+  function children(parent,level){
+    for(const [id,p] of Object.entries(spec.parts)){
+      if(p.parent!==parent)continue
+      const b=button(tree,p.name,()=>{layer.value=id;layer.onchange()},'',p.fields.includes('text')?'edit':'stack')
+      b.style.paddingLeft=8+level*14+'px'
+      b.dataset.layer=id
+      children(id,level+1)
+    }
+  }
+  children(undefined,0)
+  window.addEventListener('message',receive)
   paint()
+  return {file,position,text,drop,conflict:refresh,
+    get part(){return part},
+    get testing(){return testing},
+    get changed(){return dirty()},
+    tryDraft(on){
+      testing=on
+      dialog.hidden=on
+      paint()
+    },
+    contains(x,y){
+      const bounds=c.el.getBoundingClientRect(),z=bounds.width/width
+      const left=bounds.x+rect.x*z,top=bounds.y+rect.y*z
+      return x>=left&&x<=left+rect.w*z&&y>=top&&y<=top+rect.h*z
+    },
+    get movable(){return !original&&!locked()&&!!rect&&!!spec.parts[part].move},
+    drag(dx,dy){
+      drag={dx,dy}
+      const z=c.el.getBoundingClientRect().width/width
+      const marker=c.el.querySelector('.movingLayer')||node(c.el,'div','','movingLayer')
+      marker.style.cssText='left:'+(rect.x+dx)*z+'px;top:'+(rect.y+dy)*z+'px;width:'+rect.w*z+'px;height:'+rect.h*z+'px'
+    },
+    select(point){
+      wantText=point.double
+      frame.contentWindow.postMessage({nonce,point},'*')
+    },
+    close(){
+      closed=true
+      window.removeEventListener('message',receive)
+      inline?.remove()
+      dialog.hidden=true
+      frame?.remove()
+      c.width=priorWidth
+      c.frame.hidden=false
+      c.el.querySelector('.movingLayer')?.remove()
+    }}
 }

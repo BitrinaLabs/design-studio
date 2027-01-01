@@ -41,6 +41,7 @@ export const kits={
 export const kitOf=v=>v?.kit
 export const schema=v=>kits[kitOf(v)]||v?.editable
 export const properties={
+  left:['X',-4096,4096],top:['Y',-4096,4096],order:['Порядок',0,4096],
   text:['Текст'],fontSize:['Кегль',10,88],fontWeight:['Насыщенность',['400','500','600','700']],
   color:['Текст','color'],backgroundColor:['Заливка','color'],height:['Высота',18,520],
   padding:['Отступ',0,64],gap:['Интервал',0,48],borderRadius:['Радиус',0,9999],
@@ -77,27 +78,55 @@ export function lineage(index,file){
 export function memory(project,data,index,file){
   const chain=lineage(index,file)
   const rules=data.rules.filter(r=>!r.scope||chain.includes(r.scope))
-  const tokens={...system(project).tokens}
+  const catalog=system(project),tokens={...catalog.tokens}
   for(const scope of ['',...chain])for(const r of rules)if(r.scope===scope&&r.type==='token')tokens[r.name]=r.value
-  return {tokens,rules}
+  // Only the built-in examples use screen paths as component identifiers.
+  const components=project.design?catalog.components:catalog.components.filter(([,path])=>chain.includes(path))
+  return {tokens,rules,components}
 }
-export function contextLines(project,data,index,file){
-  const {tokens,rules}=memory(project,data,index,file)
-  const v=index.items.get(file)
-  const components=system(project).components.filter(([,path])=>lineage(index,file).includes(path)).map(([name,path,id,use])=>name+' · '+path+' · часть '+id+' · '+use)
-  const decisions=chainInfo(index,file)
-  return [...system(project).required,...decisions,...rules.filter(r=>r.type!=='token').map(r=>
+// Follow the selected branch only. A detail is an input to one version, never
+// a reason to inherit the other branch's rules, notes or approvals.
+export function versionContext({project,data,index,cards},file,row=cards?.get(file)){
+  // An idea rebuilt from its key has no saved trace. Match the bytes before
+  // using project metadata and keep the live frame's state and identity.
+  const saved=index.items.get(file)
+  const same=saved&&row?.item?.file===file&&row.hash&&row.hash===(saved.hash||cards?.get(file)?.hash)
+  const item=same?saved:row?.item||saved
+  const record=path=>{
+    const c=path===file?row:cards?.get(path)
+    const v=path===file?item:c?.item||index.items.get(path)
+    const {name,parent,previousScreen,recipe,locks,idea,tradeoff,request,decision,sources}=v||{}
+    return {file:path,name,hash:c?.hash,parent,previousScreen,recipe,locks,idea,tradeoff,request,decision,
+      sources:sources?.map(({file,hash,role,note})=>({file,hash,role,note}))}
+  }
+  const branch=lineage(index,file).map(record)
+  // Local details and references need recipes, not inherited decisions.
+  const seen=new Set(branch.map(v=>v.file)),localDetails=[]
+  function collect(path){
+    const source=index.items.get(path)
+    if(!source?.local||seen.has(path))return
+    seen.add(path)
+    collect(source.parent||source.previousScreen)
+    for(const s of source.sources||[])if(s.role!=='base')collect(s.file)
+    const {name,recipe,parent,previousScreen,idea,locks,sources}=record(path)
+    localDetails.push({file:path,hash:source.hash,name,recipe,parent,previousScreen,idea,locks,sources})
+  }
+  for(const v of branch)for(const s of v.sources||[])if(s.role!=='base')collect(s.file)
+  const {tokens,rules,components}=memory(project,data,index,file)
+  const steps=item?.route?.map(({name,goal,text,disabled,shows})=>({name,goal,text,disabled,shows:shows?.map(s=>s.text)}))
+  const decisions=branch.map(v=>[v.file,v.parent&&'основа '+v.parent,v.previousScreen&&'предыдущий шаг '+v.previousScreen,
+    v.idea,v.tradeoff,v.request&&'ожидает '+v.request,v.decision&&JSON.stringify(v.decision)].filter(Boolean).join(' · '))
+  const context=[...system(project).required,...decisions,...rules.filter(r=>r.type!=='token').map(r=>
     (r.scope?'Ветка '+r.scope:'Весь проект')+' · '+r.name+' · '+(r.type==='component'?JSON.stringify(r.patch):r.value)+' · пример '+r.example),
     Object.keys(tokens).length?'Токены · '+JSON.stringify(tokens):'',
-    ...components.map(s=>'Компонент · '+s),v?.tradeoff,v?.idea&&'Гипотеза · '+v.idea].filter(Boolean)
+    ...components.map(([name,path,id,use])=>'Компонент · '+name+' · '+path+' · часть '+id+' · '+use),
+    ...(steps||[]).map(s=>['Шаг',s.name,s.text,s.disabled&&'заблокировано '+s.disabled,...(s.shows||[])].filter(Boolean).join(' · '))].filter(Boolean)
+  return {...branch.at(-1),trace:item?.trace,waypoint:row?.waypoint,steps,branch,context,
+    localDetails:localDetails.length?localDetails:undefined}
 }
-function chainInfo(index,file){
-  return lineage(index,file).map(path=>{
-    const v=index.items.get(path)
-    if(!v)return ''
-    return [path,v.previousScreen&&'предыдущий шаг '+v.previousScreen,v.idea,v.tradeoff,v.request&&'ожидает '+v.request,
-      v.decision&&JSON.stringify(v.decision)].filter(Boolean).join(' · ')
-  })
+export const sourceVersions=({branch=[],localDetails=[]})=>[...localDetails,...branch]
+export function contextLines(project,data,index,file){
+  return versionContext({project,data,index},file).context
 }
 export function reproduce(state){
   if(!state)return 'Не указано'

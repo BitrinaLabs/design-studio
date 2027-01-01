@@ -3,9 +3,9 @@ import {sep,join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {engine,examples,openWorkspace} from './workspace.mjs'
 import {validate,validateHTML} from './board/manifest.js'
-import {digest,schema} from './board/design.js'
+import {digest,schema,sourceVersions} from './board/design.js'
 import {verifyScreens} from './browser-check.mjs'
-import {readKit,makeDirection} from './board/directions.js'
+import {readKit,makeDirection,variants} from './board/directions.js'
 
 const demo=process.cwd()===realpathSync(engine)
 const dir=demo?examples:openWorkspace().dir
@@ -53,10 +53,22 @@ try{
   const book=candidate?JSON.parse(get(candidate)):published
   const files=snapshot(book),old=validate(published)
   if(candidate)additions(published,book)
-  for(const project of book.projects.filter(p=>p.ideasHash)){
-    const path=realpathSync(new URL('ideas/'+project.id+'.html',root))
-    if(!path.startsWith(realpathSync(root)+sep))throw Error('Идеи вне проекта')
-    const kit=await readKit(project,get(path))
+  for(const project of book.projects){
+    let kit
+    if(project.ideasHash){
+      const path=realpathSync(new URL('ideas/'+project.id+'.html',root))
+      if(!path.startsWith(realpathSync(root)+sep))throw Error('Идеи вне проекта')
+      kit=await readKit(project,get(path))
+    }
+    const first=project.rounds[0],series=first?.exploration
+    if(series&&(kit||series.count!==undefined)&&!published.projects.some(p=>p.id===project.id)){
+      const keys=kit&&variants(kit),{count=keys?.length,files:list}=series
+      if(count!==first.variants.length||count!==list.length||keys&&count!==keys.length)
+        throw Error('Первая серия · ожидается '+count+', в серии '+first.variants.length+', в галерее '+list.length+(keys?', в первом слое '+keys.length:''))
+      if(first.variants.some((v,i)=>v.file!==list[i]||v.recipe?.key!==keys?.[i]))
+        throw Error('Первая серия · сверьте состав и порядок с галереей и исходником идей')
+    }
+    if(!kit)continue
     for(const v of project.rounds.flatMap(r=>r.variants).filter(v=>v.recipe?.renderer===4)){
       const source=await makeDirection(kit,v.recipe.key)
       if(source.file!==v.file||files.get(v.file)!==source.html)throw Error('Идея не совпадает с опубликованным вариантом · '+v.file)
@@ -84,7 +96,14 @@ try{
     if(!target||!['edit','merge','screen','more','explore'].includes(task.action))throw Error('Нет задачи на изменение проекта')
     const series=['more','explore'].includes(task.action)
     const entries=target.rounds.flatMap(r=>r.variants).filter(v=>added.has(v.file))
-    const results=entries.filter(v=>!task.view.visible.some(s=>s.branch?.some(a=>a.recipe&&a.file===v.file&&a.hash===hashes[v.file])))
+    const versions=task.view.visible.flatMap(sourceVersions)
+    const results=entries.filter(v=>{
+      const restored=versions.find(a=>a.recipe&&a.file===v.file&&a.hash===hashes[v.file])
+      for(const s of restored?.sources||[])if(s.role==='detail'&&
+        !v.sources?.some(x=>x.role==='detail'&&x.file===s.file&&x.hash===s.hash&&x.note===s.note))
+        throw Error('Изменился источник детали · '+s.file)
+      return !restored
+    })
     if(entries.length!==added.size||results.length!==(series?(task.count??3):1))throw Error('Проверьте состав задачи')
     if(series){
       strict=task.focus!=='style'
@@ -99,6 +118,10 @@ try{
       if((task.action==='screen'?v.previousScreen:v.parent)!==task.target)throw Error('Адресат не совпадает с принятой задачей')
       if(task.sources.some(s=>hashes[s.file]!==s.hash||task.action!=='screen'&&
         !v.sources?.some(x=>x.file===s.file&&x.hash===s.hash&&x.role===s.role)))throw Error('Изменились источники задачи')
+      if(task.requireDetailNote){
+        const missing=v.sources.find(s=>s.role==='detail'&&!/\p{L}/u.test(s.note||''))
+        if(missing)throw Error('В sources[].note укажите, какую деталь перенесли из '+missing.file)
+      }
       if(!['screen','explore'].includes(task.action)&&task.view.visible[0]?.locks?.some(k=>!v.locks?.includes(k)))
         throw Error('Не перенесены закрепления основы')
       const {approach,reason,facts}=v.decision||{}

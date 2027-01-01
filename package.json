@@ -1,6 +1,6 @@
 {
   "name": "design-studio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "private": true,
   "bin": {"design-studio": "studio.mjs"},
@@ -18,9 +18,9 @@
   "scripts": {
     "start": "node studio.mjs start --demo",
     "test": "node test.mjs",
-    "test:browser": "node check.mjs --browser",
-    "test:guards": "node negative.mjs && node originality.mjs && node challenge.mjs",
-    "test:ui": "node test-ui.mjs",
+    "test:browser": "node check.mjs --browser && node runtime-check.mjs",
+    "test:guards": "node negative.mjs && node originality.mjs && node challenge.mjs && node generation-check.mjs",
+    "test:ui": "node test-ui.mjs && node brief-check.mjs && node journey-check.mjs && node memory-check.mjs && node handoff-check.mjs && node surface-check.mjs",
     "test:install": "node install-test.mjs",
     "test:public": "node public-test.mjs"
   },

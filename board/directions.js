@@ -1,15 +1,21 @@
 import {digest} from './design.js'
-import {validateHTML} from './manifest.js'
+import {validateHTML,validateRoute,validateLayers} from './manifest.js'
 
 // Both the app and the CLI compile the same inert data. Template scripts only
 // execute in a sandboxed prototype. Nothing in a project is imported as JS.
+export function directionData(source){
+  const raw=source.match(/<script id="directions" type="application\/json">([\s\S]*?)<\/script>/)?.[1]
+  if(!raw)throw Error('Не найдены слои идей')
+  const kit=JSON.parse(raw)
+  if(kit.preview&&(!Array.isArray(kit.preview)||kit.preview.length!==2||!kit.preview.every(n=>Number.isSafeInteger(n)&&n>0)))throw Error('Проверьте размер превью')
+  kit.phone=kit.preview?.[0]<=480?kit.preview:null
+  return kit
+}
 export async function readKit(project,source){
   validateHTML(source,project.id)
-  const raw=source.match(/<script id="directions" type="application\/json">([\s\S]*?)<\/script>/)?.[1]
-  if(!raw||!source.includes('data-choice=""'))throw Error('Не найдены слои идей')
-  const kit=JSON.parse(raw)
+  if(!source.includes('data-choice=""'))throw Error('Не найдены слои идей')
+  const kit=directionData(source)
   if(kit.project!==project.id||!Array.isArray(kit.layers)||!kit.layers.length)throw Error('Проверьте проект и слои')
-  if(kit.preview&&(!Array.isArray(kit.preview)||kit.preview.length!==2||!kit.preview.every(n=>Number.isSafeInteger(n)&&n>0)))throw Error('Проверьте размер превью')
   for(const {title,items,names} of kit.layers){
     const unique=new Set()
     if(!title||!Array.isArray(items)||items.length<2)throw Error('Каждому слою нужны название и варианты')
@@ -19,10 +25,22 @@ export async function readKit(project,source){
       unique.add(id)
     }
   }
+  // The original film kit has an emphasised second word. Keep the published
+  // template and its hash intact, including for exported recipes.
+  if(project.example==='film'&&kit.editable?.parts.title?.selector==='h1'&&source.includes('Северный <em>ветер</em>')){
+    const parts=kit.editable.parts
+    parts.title={...parts.title,fields:['text',...parts.title.fields],emphasis:true}
+    parts.content={name:'Выбор сеанса',selector:'main',fields:['gap','padding']}
+    parts.times={name:'Сеансы',selector:'#times',parent:'content',fields:['color']}
+    parts.date.parent=parts.primary.parent='content'
+  }
+  if(kit.editable)validateLayers(kit.editable,project.id)
   kit.source=source
   kit.hash=await digest(source)
   if(project.ideasHash&&project.ideasHash!==kit.hash)throw Error('Изменился исходник идей проекта')
   kit.route??=project.route
+  validateRoute(kit.route)
+  for(const route of Object.values(kit.routes||{}))validateRoute(route)
   for(const entry of kit.layers[0].items)resolve(kit,first(entry))
   return kit
 }
@@ -113,7 +131,13 @@ export function planning(action,focus='open',count=6){
     'Сравни композицию первого экрана, порядок чтения, группировку содержимого и положение главного действия. Учитывай границы из брифа.'
   return ['Один экран, общая задача, функции и данные. Учитывай правила продукта. Не добавляй функции ради разнообразия.',target,
     'Наметь '+Math.max(10,count*2)+' эскизов. Для каждого определи главный акцент, сетку, роли шрифтов, палитру и приём, связанный с содержанием.',
-    'Сверь эскизы с брифом и историей до вёрстки. Отбери '+count+' различимых решений. Явное число из запроса важнее.',
-    'Назови каждый вариант по видимому отличию. Объясни, что проще заметить или сделать и какой есть компромисс.',
-    'Скрой подписи, сравни макеты на двух ширинах. Замени повторы. Пройди одно и то же действие и возврат во всех вариантах.']
+    'Сверь эскизы с брифом и историей до вёрстки. '+(count===null?
+      'Число решений возьми из запроса. Если его нет, используй правило первого набора из WORKFLOW.md.':
+      'Отбери '+count+' различимых решений. '+(action==='new'?'Число из поля брифа имеет приоритет.':'Явное число из запроса важнее.')),
+    ...(action==='new'?['Для одного макета используй обычную серию. Для набора передай согласованное число в create-project через --count=N'+(focus==='style'?' вместе с --focus=style':'')+'.']:[]),
+    ...(count===1?[]:['Для каждого варианта найди самый похожий. Сравни пару без подписей в --review на обеих ширинах, на одних данных в момент выбора и сразу после действия.',
+      (focus==='style'?'Назови видимое отличие оформления в этих состояниях.':'Покажи, в каком случае из брифа каждый вариант упрощает выбор и чем за это приходится платить.')+
+      ' Не приписывай человеку предпочтений. Замени повторы и снова проверь пару.']),
+    'Опиши editable со слоями, именами, вложенностью parent, полями text и gap там, где они работают, и допустимым перемещением move. Проверь видимость и границы на обеих ширинах.',
+    'Назови варианты по видимым отличиям. Проверь результат действия, отказ и возврат в каждом макете.']
 }

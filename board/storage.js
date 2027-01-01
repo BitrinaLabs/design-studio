@@ -92,13 +92,14 @@ export async function preferences(project,index) {
   const legacy=parse(read('favoriteFiles'),[])
   const c=saved.camera
   const data={
-    exploration:saved.exploration||{},
+    exploration:saved.exploration||{},tried:saved.tried,
     live:saved.live?.filter(known),previous:saved.previous,sessions:saved.sessions||{},
     positions:saved.positions||{},camera:c && [c.x,c.y,c.z].every(Number.isFinite) && c.z>0?c:null,
     stars:(Array.isArray(saved.stars)?saved.stars:Array.isArray(legacy)?legacy:[]).filter(known),
     last:known(saved.last)?saved.last:picks.find(known),
     approvals:Array.isArray(saved.approvals)?saved.approvals:[],pinned:saved.pinned,
-    approvedHashes:saved.approvedHashes||{},versions,rules:saved.rules||[],widths:saved.widths||{},
+    approvedHashes:saved.approvedHashes||{},approvedStates:saved.approvedStates||{},
+    versions,rules:saved.rules||[],widths:saved.widths||{},
     selection:saved.selection?.filter(known),states:saved.states||{},
     notes:Object.fromEntries(Object.entries(saved.notes||{}).map(([file,n])=>[file,
       Array.isArray(n)?n:[{...n,file,id:1,kind:'Справка',state:''}]]))

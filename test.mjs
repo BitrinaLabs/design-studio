@@ -2,7 +2,8 @@ import './check.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {validate,validateHTML} from './board/manifest.js'
-import {bounds,layout,fit,zoomAt,projectPoint,indexProject,intersects,comparison,snap} from './board/model.js'
+import {bounds,layout,fit,zoomAt,projectPoint,indexProject,intersects,comparisonColumns,snap} from './board/model.js'
+import {placeBatch} from './board/canvas.js'
 import {compose,channel,checkQuestions,initialQuestions,briefText} from './board/brief.js'
 
 const data=JSON.parse(readFileSync(new URL('examples/board/board.json',import.meta.url)))
@@ -42,9 +43,18 @@ for(const p of data.projects) {
   assert.equal(Object.keys(arrangement).length,idx.items.size)
   assert.deepEqual(layout(idx,arrangement),arrangement)
 }
-const frames=new Map([...index.items].map(([f,item])=>[f,{item,width:item.w}]))
-assert.equal(comparison([a.file,b.file],frames,893).single,false)
-assert.equal(comparison([a.file,b.file],frames,476).single,true)
+assert.equal(comparisonColumns(893),2)
+assert.equal(comparisonColumns(476),1)
+assert.deepEqual([719,720,1079,1080].map(comparisonColumns),[1,2,2,3])
+const batch=[version.file,'test/w.html']
+const extended=structuredClone(next.projects[0])
+extended.rounds[1].variants.push({...version,file:batch[1]})
+const combined=placeBatch(indexProject(extended),positions,batch,a.file)
+for(const f in positions)assert.deepEqual(combined[f],positions[f])
+assert.equal(combined[batch[0]].y,combined[batch[1]].y)
+assert(combined[batch[0]].x+390<combined[batch[1]].x)
+for(const f of batch)for(const other in positions)
+  assert(!intersects({...combined[f],w:390,h:740},{...positions[other],w:390,h:740}))
 const point={x:123,y:298,w:10,h:20}
 let camera={x:2,y:4,z:.25}
 for(const z of [.3,.4,.7,1,1.8,.25]){

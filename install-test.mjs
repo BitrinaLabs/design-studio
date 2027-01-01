@@ -41,6 +41,16 @@ function prepare(name){
   run(join(root,'components'),'init')
   const info=JSON.parse(run(root,'context'))
   assert.equal(info.root,root)
+  // Both positions must resolve the requested folder from a different cwd.
+  assert.deepEqual(JSON.parse(run(tools,'--project',root,'context')),info)
+  assert.deepEqual(JSON.parse(run(tools,'context','--project',root)),info)
+  assert(!existsSync(join(tools,'.design-studio')))
+  const local=join(dir,'WORKFLOW.md')
+  assert.deepEqual(info.workflow,{engine:join(tools,'node_modules','design-studio','WORKFLOW.md'),local,status:'same'})
+  write(local,'Правила этого проекта')
+  run(root,'init')
+  assert.equal(JSON.parse(run(root,'context')).workflow.status,'different')
+  assert.equal(read(local,'utf8'),'Правила этого проекта')
   assert.deepEqual(info.components,['components/Button.tsx'])
   assert.deepEqual(info.themes,['theme.css'])
   assert(info.instructions.includes('DESIGN.md'))
@@ -81,6 +91,8 @@ try{
   await p.goto(url)
   await p.locator('#welcome').waitFor()
   assert.equal((await state()).mode,'empty')
+  assert.equal((await state()).project,null)
+  assert.deepEqual((await state()).approved,[])
   await p.click('#startBrief')
   await p.fill('#prompt','Тарифы')
   await p.getByText('Команда',{exact:true}).click()
@@ -93,6 +105,12 @@ try{
   await p.keyboard.press('Escape')
   for(const path of ['.env','workspace.json','project.json','AGENTS.md','published.json','components/Button.tsx'])
     assert.equal((await fetch(url+path)).status,404,path)
+  // Follow the publisher's link while its gallery is still loading.
+  const gallery=Promise.withResolvers()
+  await p.route('**/ideas/film.html',async request=>{
+    await gallery.promise
+    await request.continue()
+  },{times:1})
   for(const {root,dir,original} of [one,two]){
     const style=root===two.root
     run(root,'create-project','project.json','directions.html','candidate.json',...style?['--focus=style']:[])
@@ -109,11 +127,19 @@ try{
     assert.equal(git(root,'status','--porcelain','--untracked-files=all').includes('.design-studio'),false)
   }
   await p.locator('#welcome').waitFor({state:'hidden'})
+  await p.waitForFunction(()=>document.querySelector('#status').textContent==='Загрузка…')
+  assert.equal(p.url(),url+'#film:ideas')
+  assert.equal((await state()).mode,'ideas')
   const first=JSON.parse(read(join(one.dir,'board/board.json'))).projects[0].rounds[0].variants[0].file
   assert.match((await fetch(url+first)).headers.get('content-type'),/^text\/plain/)
   const open=async()=>{
     await p.goto(url+'#film:'+first)
-    await p.frameLocator('article.live iframe').locator('#save').waitFor()
+    gallery.resolve()
+    await p.frameLocator('article.chosen iframe').locator('#save').waitFor()
+    if(!await p.locator('article.live').count()){
+      await p.click('article.chosen .play')
+      await p.click('#launch button:first-of-type')
+    }
     await p.waitForFunction(()=>JSON.parse(document.querySelector('#view').dataset.context).visible[0]?.hash)
   }
   await open()

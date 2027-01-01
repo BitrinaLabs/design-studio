@@ -5,4 +5,3 @@
 # Published prototype hashes depend on the exact bytes, even on a CRLF checkout.
 examples/board/**/*.html -text
 fixtures/**/*.html -text
-benchmark/original/*.html -text

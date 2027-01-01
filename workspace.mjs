@@ -80,7 +80,10 @@ export function context({root,dir}){
   const list=git(root,'ls-files','-z','--cached','--others','--exclude-standard','--','.')
   const paths=list.status===0?list.stdout.split('\0'):['AGENTS.md','DESIGN.md','README.md','package.json','src','components'].filter(f=>existsSync(join(root,f)))
   const relevant=pattern=>paths.filter(p=>!p.startsWith(folder+'/')&&pattern.test(p))
-  return {root,workspace:dir,
+  const current=join(engine,'WORKFLOW.md'),local=join(dir,'WORKFLOW.md')
+  const status=!existsSync(local)||!lstatSync(local).isFile()?'unavailable':
+    read(local)===read(current)?'same':'different'
+  return {root,workspace:dir,workflow:{engine:current,local,status},
     instructions:relevant(/(^|\/)(AGENTS|DESIGN|README)\.md$/i),
     themes:relevant(/(^|\/)(tokens?|theme|globals?|variables|tailwind\.config)[.\/]/i),
     components:relevant(/(^|\/)(components|ui)\/.*\.(jsx?|tsx?|vue|svelte|swift|kt|dart|html)$/i),
